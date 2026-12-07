@@ -1,0 +1,14 @@
+[
+  {"query": "can you design the notification settings page for my salon booking app? owners pick whether clients get email or sms confirmations, reminders and a thank-you text. right now its like 12 checkboxes and nobody understands it", "should_trigger": true},
+  {"query": "I need a booking reminder setup screen for each location in our grooming software. owner picks text/email/none, timing, and whether customers can reschedule from the reminder. mockup please", "should_trigger": true},
+  {"query": "make the automatic review request settings in app/settings/reviews/page.tsx goal-first, like the Texts tab. it's a wall of dropdowns", "should_trigger": true},
+  {"query": "Redesign our Sharing settings tab: owners choose if guests get a public gallery link, a password link, or nothing, plus download permissions. Currently 9 toggles. Show me an HTML mockup first.", "should_trigger": true},
+  {"query": "we're adding a 'Staff shift reminders' admin page where the manager decides how staff get told about upcoming shifts (push, sms, email) and when. can you lay out the page?", "should_trigger": true},
+  {"query": "build the first-time setup for a new venue in our kiosk app: operator picks whether guests get prints, digital only, or both, and connects the printer. plan the operator screens", "should_trigger": true},
+  {"query": "fix: the save button on src/pages/settings/notifications.tsx doesn't persist quiet hours after reload, it always resets to 9pm", "should_trigger": false},
+  {"query": "change the label 'Hours before' to 'Send reminder' on the reminder settings page, and fix the typo in the helper text 'recieve'", "should_trigger": false},
+  {"query": "build the bookings table page in the admin: columns customer, service, date, staff, paid. filters by staff and date, bulk mark as paid", "should_trigger": false},
+  {"query": "design a landing page for our photo booth rental business with hero, pricing, testimonials and a contact form", "should_trigger": false},
+  {"query": "create an analytics dashboard for the admin showing bookings per week, revenue and top services, with charts", "should_trigger": false},
+  {"query": "the guest-facing kiosk start screen needs bigger buttons, make 'Take photo' and 'Boomerang' 80px tall", "should_trigger": false}
+]

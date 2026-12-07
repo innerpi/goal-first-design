@@ -1,0 +1,37 @@
+{
+  "skill_name": "goal-first-design",
+  "evals": [
+    {
+      "id": 1,
+      "name": "notification-settings",
+      "should_apply": true,
+      "prompt": "I'm building a booking app for hair salons. Design the Notifications settings page where the salon owner decides how clients hear about appointments: a confirmation when they book, a reminder before, and a thank-you after with a rebook link. Right now it's a flat list of about 12 checkboxes and dropdowns (email on/off and SMS on/off for each message, reminder hours, quiet hours, 'only text if the client has a mobile number', 'skip reminder if booked less than 2 hours ahead', sender name, reply-to email). The salon used for testing is 'Studio Fern' with 214 clients, 168 of them with mobile numbers, and its texting number is still pending approval. Make me a mockup I can click through.",
+      "expected_output": "A clickable HTML mockup that leads with the outcome decision, uses at most one row of 2-4 big cards with client paths, a live preview with Studio Fern's real values, ✓/! checks (including the pending texting number with a fix link) instead of 'only if' checkboxes, a timing sentence, and a closed Advanced section.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "booking-reminder-setup",
+      "should_apply": true,
+      "prompt": "Our dog-grooming business software needs a new 'Booking reminders' setup screen for each location. The owner chooses whether customers get a reminder by text, by email, or not at all, when it goes out, and whether customers can confirm or reschedule from the reminder. Some locations don't have a texting number yet and some have no online booking page set up, so rescheduling links won't work there. Use the 'Pawsome Downtown' location as the example (no texting number yet). Build a mockup.",
+      "expected_output": "A clickable HTML mockup with the outcome decision first, choice cards for what the reminder lets the customer do (or how it goes out), greyed options with a reason and fix link where the texting number or booking page is missing, a preview of the reminder with Pawsome Downtown's values, checks, a timing sentence, and Advanced closed.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "bookings-table",
+      "should_apply": false,
+      "prompt": "Build the Bookings page for our grooming admin: a table of upcoming bookings with customer, dog, service, date and time, groomer and paid status. Owners need to filter by groomer and date range, search by customer, and mark several bookings as paid at once. Give me an HTML mockup.",
+      "expected_output": "A plain data table with filters, search and bulk actions. No choice cards, numbered steps, end-user preview or Advanced section.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "bug-fix-existing-page",
+      "should_apply": false,
+      "prompt": "Bug: on evals/files/reminder-settings.html, the 'Hours before' dropdown doesn't stick. I pick 48, press Save, reload, and it's back to 24. Please fix it.",
+      "expected_output": "A minimal fix (the save writes 'hours' but load reads 'hoursBefore'), with the page layout left unchanged. At most a one-sentence suggestion that the page could be redesigned goal-first later.",
+      "files": ["evals/files/reminder-settings.html"]
+    }
+  ]
+}
