@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180" width="320" height="180" font-family="Helvetica, Arial, sans-serif"><rect width="320" height="180" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="24" y="52" font-size="14" fill="#1f2328">Sends <tspan font-weight="700">1 day</tspan> after at <tspan font-weight="700">10:00 AM</tspan></text>
+<line x1="66" y1="56" x2="104" y2="56" stroke="#3451b2" stroke-width="2"/><line x1="170" y1="56" x2="238" y2="56" stroke="#3451b2" stroke-width="2"/>
+<rect x="246" y="36" width="50" height="24" rx="5" fill="#fff" stroke="#1f2328"/><text x="271" y="52" font-size="10" fill="#1f2328" text-anchor="middle" font-weight="700">Change</text>
+<rect x="24" y="100" width="272" height="44" rx="8" fill="#f6f8fa" stroke="#d0d7de"/><text x="40" y="127" font-size="13" fill="#1f2328" font-weight="700">Advanced</text><circle cx="132" cy="123" r="3.5" fill="#9a6700"/><text x="140" y="127" font-size="10" fill="#57606a">Differs in 1 place · Reset</text><path d="M278 119l-5 6-5-6" fill="none" stroke="#57606a" stroke-width="1.8"/>
+</svg>

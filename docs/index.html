@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal-first design</title>
+<meta name="description" content="A design method and Claude Code skill for admin and settings pages that lead with the decision that changes what a guest, staff member or customer gets. By Dan Goneau.">
+<meta property="og:title" content="Goal-first design">
+<meta property="og:description" content="Admin and settings pages that start with what the user wants to happen. A Claude Code skill by Dan Goneau.">
+<meta property="og:image" content="https://innerpi.github.io/goal-first-design/images/after-desktop-20261207-1115.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#ffffff; --bg2:#f6f7f9; --bg3:#eef0f3; --ink:#16181d; --ink2:#454b55; --ink3:#6b7280;
+  --line:#e3e6ea; --line2:#cfd4da; --accent:#2f4fd1; --accent-bg:#eef1fd;
+  --ok:#1a7f37; --ok-bg:#eaf6ee; --warn:#8a5a00; --warn-bg:#fff6e0; --bad:#b42318; --bad-bg:#fdecea;
+  --code:#f3f4f6; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
+  --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:"IBM Plex Serif",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1115; --bg2:#161a20; --bg3:#1d222a; --ink:#eceef1; --ink2:#b9bfc8; --ink3:#8b93a0;
+    --line:#262c35; --line2:#353c47; --accent:#8ea2ff; --accent-bg:#1b2140;
+    --ok:#56c27a; --ok-bg:#12261a; --warn:#e0b44f; --warn-bg:#2a2210; --bad:#f08a80; --bad-bg:#2c1513;
+    --code:#1a1f27; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1115; --bg2:#161a20; --bg3:#1d222a; --ink:#eceef1; --ink2:#b9bfc8; --ink3:#8b93a0;
+  --line:#262c35; --line2:#353c47; --accent:#8ea2ff; --accent-bg:#1b2140;
+  --ok:#56c27a; --ok-bg:#12261a; --warn:#e0b44f; --warn-bg:#2a2210; --bad:#f08a80; --bad-bg:#2c1513;
+  --code:#1a1f27; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-underline-offset:3px}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+img{max-width:100%;height:auto;display:block}
+code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);border:1px solid var(--line);border-radius:4px;padding:.08em .35em}
+.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;z-index:10}
+.skip:focus{left:8px}
+
+/* layout */
+.shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1320px;margin:0 auto}
+.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 20px 28px 28px;border-right:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px;color:var(--ink);text-decoration:none}
+.mark{width:26px;height:26px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
+.ver{font:500 12px var(--mono);color:var(--ink3);margin:0 0 24px 36px}
+.toc{list-style:none;margin:0;padding:0;font-size:14px}
+.toc li{margin:0}
+.toc a{display:flex;gap:10px;padding:6px 10px;border-radius:6px;color:var(--ink2);text-decoration:none}
+.toc a:hover{background:var(--bg2);color:var(--ink)}
+.toc a.on{background:var(--accent-bg);color:var(--accent);font-weight:500}
+.toc .n{font:500 11px var(--mono);color:var(--ink3);min-width:18px;padding-top:3px}
+.toc a.on .n{color:var(--accent)}
+.side-foot{margin-top:28px;padding-top:18px;border-top:1px solid var(--line);font-size:13px;color:var(--ink3);display:flex;flex-direction:column;gap:8px}
+.side-foot a{color:var(--ink2)}
+.theme{margin-top:6px;background:none;border:1px solid var(--line2);color:var(--ink2);font:500 12px var(--sans);border-radius:6px;padding:6px 10px;cursor:pointer;align-self:flex-start}
+main{padding:0 56px 96px;min-width:0}
+.col{max-width:780px}
+
+/* hero */
+.hero{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font:500 clamp(36px,5vw,56px)/1.05 var(--serif);letter-spacing:-.02em;margin:0 0 18px}
+.lede{font-size:20px;line-height:1.55;color:var(--ink2);margin:0 0 28px;max-width:680px}
+.meta{display:flex;flex-wrap:wrap;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;max-width:680px;margin-bottom:28px}
+.meta div{flex:1 1 140px;padding:12px 16px;border-right:1px solid var(--line)}
+.meta div:last-child{border-right:0}
+.meta dt{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.meta dd{margin:2px 0 0;font-weight:500}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font:600 14px var(--sans);text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
+.btn:hover{opacity:.9}
+
+/* sections */
+section{padding:64px 0 8px;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:0}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:8px}
+.sec-num{font:500 13px var(--mono);color:var(--ink3)}
+h2{font:500 32px/1.2 var(--serif);letter-spacing:-.015em;margin:0}
+h3{font:600 18px/1.35 var(--sans);margin:32px 0 8px;letter-spacing:-.005em}
+p{margin:0 0 16px}
+.intro{font-size:18px;color:var(--ink2);max-width:720px;margin:8px 0 28px}
+.principle{border-left:3px solid var(--accent);padding:18px 22px;background:var(--bg2);border-radius:0 10px 10px 0;font:400 21px/1.5 var(--serif);margin:28px 0;max-width:740px}
+
+/* figures */
+figure{margin:24px 0 32px}
+figcaption{font-size:13px;color:var(--ink3);margin-top:10px}
+.frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2);box-shadow:var(--shadow)}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:10px}
+.tag.before{background:var(--bad-bg);color:var(--bad)}
+.tag.after{background:var(--ok-bg);color:var(--ok)}
+.scroll-shot{max-height:620px;overflow:auto}
+.findings{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:8px 0 24px;padding:0;list-style:none}
+.findings li{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px;color:var(--ink2);background:var(--bg)}
+.findings b{display:block;font:500 12px var(--mono);color:var(--bad);margin-bottom:4px}
+
+/* demo */
+.demo-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:3px;background:var(--bg2)}
+.seg button{border:0;background:transparent;color:var(--ink2);font:500 13px var(--sans);padding:7px 14px;border-radius:6px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.demo{border:1px solid var(--line);border-radius:12px;background:var(--bg3);padding:20px;display:flex;justify-content:center;box-shadow:var(--shadow)}
+.demo iframe{width:100%;height:860px;border:0;border-radius:8px;background:#fff;transition:width .25s ease}
+.demo.phone iframe{width:375px;max-width:100%;border:10px solid #111;border-radius:34px;height:760px}
+.hint{font-size:13px;color:var(--ink3);margin:10px 0 0}
+
+/* parts */
+.parts{display:grid;gap:16px;margin-top:20px}
+.part{display:grid;grid-template-columns:240px 1fr;gap:24px;border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg)}
+.part img{border-radius:8px;width:100%}
+.part h3{margin:0 0 6px;display:flex;gap:10px;align-items:baseline}
+.part h3 .code{font:500 12px var(--mono);color:var(--accent);background:var(--accent-bg);padding:2px 7px;border-radius:5px}
+.part p{font-size:15px;color:var(--ink2);margin:0 0 10px}
+.uses{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
+.uses div{padding:10px 12px;border-radius:8px}
+.uses .u{background:var(--ok-bg)} .uses .s{background:var(--bg2)}
+.uses b{display:block;font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.uses .u b{color:var(--ok)} .uses .s b{color:var(--ink3)}
+.rules{margin:24px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.rules li{padding:12px 16px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:var(--bg2)}
+
+/* tables */
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;margin:16px 0 24px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;min-width:560px}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font:500 12px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3);background:var(--bg2)}
+tr:last-child td{border-bottom:0}
+td:first-child{font-weight:500;width:34%}
+.yes,.no,.part-fit{display:inline-block;font:500 11px var(--mono);padding:2px 7px;border-radius:5px;margin-right:6px;white-space:nowrap}
+.yes{background:var(--ok-bg);color:var(--ok)} .no{background:var(--bad-bg);color:var(--bad)} .part-fit{background:var(--warn-bg);color:var(--warn)}
+
+/* edge cases */
+.edges{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
+.edge{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
+.edge .c{font:500 12px var(--mono);color:var(--accent)}
+.edge h4{margin:2px 0 6px;font:600 15px var(--sans)}
+.edge p{margin:0;font-size:14px;color:var(--ink2)}
+.group-label{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:28px 0 0}
+
+/* tradeoffs */
+.trade{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.trade > div{border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+.trade h3{margin:0 0 12px;font-size:15px;display:flex;gap:8px;align-items:center}
+.trade ul{margin:0;padding-left:18px;color:var(--ink2);font-size:15px}
+.trade li{margin-bottom:10px}
+.trade .gain h3{color:var(--ok)} .trade .cost h3{color:var(--bad)}
+
+/* prompts */
+.prompts{display:grid;gap:10px;margin:16px 0}
+.prompt{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:var(--bg2);font:15px var(--mono)}
+.prompt.not{background:transparent;border-style:dashed}
+.prompt small{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.prompt small.t{color:var(--ok)} .prompt small.f{color:var(--ink3)}
+
+/* sources */
+.sources{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}
+.sources li{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.sources h4{margin:0 0 4px;font:600 15px var(--sans)}
+.sources p{margin:0 0 6px;font-size:14.5px;color:var(--ink2)}
+.sources cite{font-style:normal;font-size:13px;color:var(--ink3)}
+
+/* install */
+pre{margin:0;overflow-x:auto;font:14px/1.6 var(--mono);color:var(--ink)}
+.codeblock{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--code);padding:16px 18px;margin:12px 0 20px}
+.copy{position:absolute;top:10px;right:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink2);font:500 12px var(--sans);border-radius:6px;padding:5px 9px;cursor:pointer}
+.codeblock pre{padding-right:64px}
+
+/* tests */
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.result{border:1px solid var(--line);border-radius:10px;padding:16px}
+.result .k{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
+.result h4{margin:4px 0 6px;font:600 15px var(--sans)}
+.result p{margin:0;font-size:14px;color:var(--ink2)}
+.pass{color:var(--ok);font-weight:600}
+
+footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
+
+/* responsive */
+@media (max-width:1040px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  .toc{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
+  .toc a{white-space:nowrap}
+  .ver,.side-foot{display:none}
+  .brand{margin-bottom:12px}
+  main{padding:0 16px 64px}
+}
+@media (max-width:720px){
+  .ba,.trade,.uses{grid-template-columns:1fr}
+  .part{grid-template-columns:1fr}
+  .part img{max-width:320px}
+  .hero{padding-top:40px}
+  .lede{font-size:18px}
+  h2{font-size:27px}
+  .demo{padding:10px}
+  .demo iframe{height:720px}
+  .prompt{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+  <aside class="side" aria-label="Contents">
+    <a class="brand" href="#top">
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="#fff"/></svg></span>
+      Goal-first design
+    </a>
+    <p class="ver">v1.0.0 · Dec 2026</p>
+    <nav>
+      <ol class="toc">
+        <li><a href="#overview"><span class="n">01</span>Overview</a></li>
+        <li><a href="#case-study"><span class="n">02</span>Before and after</a></li>
+        <li><a href="#demo"><span class="n">03</span>Live mockup</a></li>
+        <li><a href="#parts"><span class="n">04</span>The six parts</a></li>
+        <li><a href="#page-types"><span class="n">05</span>When to use it</a></li>
+        <li><a href="#edge-cases"><span class="n">06</span>Edge cases</a></li>
+        <li><a href="#trade-offs"><span class="n">07</span>Trade-offs</a></li>
+        <li><a href="#prompts"><span class="n">08</span>How to ask for it</a></li>
+        <li><a href="#principles"><span class="n">09</span>Principles</a></li>
+        <li><a href="#install"><span class="n">10</span>Install</a></li>
+        <li><a href="#testing"><span class="n">11</span>Testing</a></li>
+      </ol>
+    </nav>
+    <div class="side-foot">
+      <span>By Dan Goneau</span>
+      <a href="https://github.com/innerpi/goal-first-design">Source on GitHub</a>
+      <a href="https://github.com/innerpi/goal-first-design/blob/main/LICENSE">MIT License</a>
+      <button class="theme" id="theme" type="button">Toggle theme</button>
+    </div>
+  </aside>
+
+  <main id="content">
+    <header class="hero" id="top">
+      <p class="eyebrow">Design method · Claude Code skill</p>
+      <h1>Goal-first design for admin and settings pages</h1>
+      <p class="lede">Settings pages usually ask owners to configure a system. A goal-first page asks what they want to happen to their customer, shows what will actually happen, and checks what is ready before anyone hits Save.</p>
+      <dl class="meta">
+        <div><dt>Author</dt><dd>Dan Goneau</dd></div>
+        <div><dt>Version</dt><dd>1.0.0</dd></div>
+        <div><dt>Applies to</dt><dd>Admin, settings, setup</dd></div>
+        <div><dt>License</dt><dd>MIT</dd></div>
+      </dl>
+      <div class="cta">
+        <a class="btn" href="#install">Install the skill</a>
+        <a class="btn ghost" href="#demo">Try the live mockup</a>
+        <a class="btn ghost" href="https://github.com/innerpi/goal-first-design">GitHub</a>
+      </div>
+    </header>
+
+    <section id="overview" aria-labelledby="h-overview">
+      <div class="col">
+        <div class="sec-head"><span class="sec-num">01</span><h2 id="h-overview">Overview</h2></div>
+        <p class="intro">Most settings pages are a long list of checkboxes and dropdowns. Each one makes sense on its own, but the owner has to combine them in their head to work out what their customer will actually get.</p>
+        <blockquote class="principle">Put the decision that changes the outcome first, and show its result in the end user's terms. Everything else gets smaller, gets a sensible default, or moves out of the way.</blockquote>
+        <p>The skill teaches Claude to build pages this way. It finds the one choice that changes what someone else gets (a guest, a staff member or a customer), shows that person's path, previews what they will see, checks readiness for them, reports status as a timeline, and puts rare settings in a closed Advanced section.</p>
+        <p>It is just as clear about when <strong>not</strong> to do this. Bug fixes, data tables, dashboards and marketing pages keep their usual layouts, because the pattern only earns its space when a choice changes someone else's experience.</p>
+      </div>
+    </section>
+
+    <section id="case-study" aria-labelledby="h-case">
+      <div class="sec-head"><span class="sec-num">02</span><h2 id="h-case">Before and after</h2></div>
+      <div class="col">
+        <p class="intro">The case study is the Texts tab in <a href="https://boothroll.com">boothroll.com</a>, which texts photo booth guests after an event: a link to their photos, a request for a Google review, or both.</p>
+      </div>
+      <h3>What was wrong with the old page</h3>
+      <ul class="findings">
+        <li><b>F1</b>The page never said what the text was for. "Review only" was a small checkbox mid-list.</li>
+        <li><b>F2</b>The guest's experience was split across four settings the owner had to combine in their head.</li>
+        <li><b>F3</b>Status read like a system log, above the settings that caused it, with no fix button.</li>
+        <li><b>F4</b>Every row had equal weight. Trivial settings looked as important as the main decision.</li>
+        <li><b>F5</b>"Business default" labels on all 15 rows hid what was actually different.</li>
+      </ul>
+      <div class="ba">
+        <figure>
+          <span class="tag before">Before</span>
+          <div class="frame scroll-shot" tabindex="0" aria-label="Before screenshot, scrollable">
+            <img src="images/before-automatic-tab-blurred-20261207-1115.png" alt="The old Automatic tab: a log of skipped sends, then a long list of checkboxes and dropdowns, each labelled Business default" width="1020" height="1912" loading="lazy">
+          </div>
+          <figcaption>The old "Automatic" tab: 15 equal-weight controls. A second tab, "This event", held only the event name.</figcaption>
+        </figure>
+        <figure>
+          <span class="tag after">After</span>
+          <div class="frame scroll-shot" tabindex="0" aria-label="After screenshot, scrollable">
+            <img src="images/after-desktop-20261207-1115.png" alt="The redesigned Texts tab: a status sentence and timeline, then numbered sections with choice cards, a preview of the text and the page it opens, checks, timing and a closed Advanced section" width="1600" height="2677" loading="lazy">
+          </div>
+          <figcaption>One page. Status at the top, then how, what, what guests see, and when. Rare settings closed in Advanced.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <span class="tag after">After · Phone, 375px</span>
+        <div class="frame" style="max-width:300px">
+          <div class="scroll-shot" tabindex="0" aria-label="Phone screenshot, scrollable"><img src="images/after-phone-20261207-1115.png" alt="The redesigned Texts tab at phone width with cards stacked into full-width rows" width="750" height="8416" loading="lazy"></div>
+        </div>
+        <figcaption>At phone width the cards stack, the timeline scrolls inside its box, and the page never scrolls sideways.</figcaption>
+      </figure>
+    </section>
+
+    <section id="demo" aria-labelledby="h-demo">
+      <div class="sec-head"><span class="sec-num">03</span><h2 id="h-demo">Live mockup</h2></div>
+      <div class="col"><p class="intro">This is the actual mockup, not a picture of it. The album is private, so two options are greyed out with a reason, one check shows a problem, and the status sentence says what to do. Pick a different way to send, open Advanced, or use the arrow keys on the cards.</p></div>
+      <div class="demo-bar">
+        <div class="seg" role="group" aria-label="Preview width">
+          <button type="button" aria-pressed="true" data-w="desktop">Desktop</button>
+          <button type="button" aria-pressed="false" data-w="phone">Phone</button>
+        </div>
+        <a href="mockup.html" target="_blank" rel="noopener">Open full screen ↗</a>
+      </div>
+      <div class="demo" id="demoFrame">
+        <iframe src="mockup.html" title="Interactive mockup of the redesigned Texts tab" loading="lazy"></iframe>
+      </div>
+      <p class="hint">Sample data. The business name and email are placeholders, and the event name is a sample.</p>
+    </section>
+
+    <section id="parts" aria-labelledby="h-parts">
+      <div class="sec-head"><span class="sec-num">04</span><h2 id="h-parts">The six parts</h2></div>
+      <div class="col"><p class="intro">Use only the parts a page needs. A page with two of the six is still goal-first if the outcome decision comes first.</p></div>
+      <div class="parts">
+        <article class="part">
+          <img src="images/parts/p1-numbered-sections.svg" alt="Three numbered sections stacked down the page" width="320" height="180">
+          <div><h3><span class="code">P1</span>Numbered sections</h3>
+            <p>Tell a first-time owner where to start. Headings are the questions the owner answers: how should it go out, what should it do, what will they see, when. Numbers mark reading order, not a locked wizard.</p>
+            <div class="uses"><div class="u"><b>Use</b>The order of the sections matters.</div><div class="s"><b>Skip</b>Sections are independent. Use plain headings.</div></div></div>
+        </article>
+        <article class="part">
+          <img src="images/parts/p2-choice-cards.svg" alt="Three choice cards, one selected, one greyed out with a fix link" width="320" height="180">
+          <div><h3><span class="code">P2</span>Choice cards for the main decision</h3>
+            <p>Each card has an icon, a short title, a one-line promise and the end user's path ("A text with a link → How was the booth? → Great → Google review"). "There are 3 options" sits above the row. One row of big cards per page.</p>
+            <div class="uses"><div class="u"><b>Use</b>2 to 4 options with different outcomes for the end user.</div><div class="s"><b>Skip</b>5+ options, wording-only differences, or a plain on/off.</div></div></div>
+        </article>
+        <article class="part">
+          <img src="images/parts/p3-live-preview.svg" alt="Two phone screens: the text message, then the page it opens" width="320" height="180">
+          <div><h3><span class="code">P3</span>Live preview with real values</h3>
+            <p>Show exactly what the end user receives, using this item's real name, link and count, and update it as choices change. A template filled with real values is enough. Ask before building a rendering engine.</p>
+            <div class="uses"><div class="u"><b>Use</b>Someone receives or sees something that changes with the settings.</div><div class="s"><b>Skip</b>Nothing visible results, or it would repeat the settings back.</div></div></div>
+        </article>
+        <article class="part">
+          <img src="images/parts/p4-checks.svg" alt="A list of checks with one warning first and a Fix link, and three passing checks" width="320" height="180">
+          <div><h3><span class="code">P4</span>✓ / ! checks</h3>
+            <p>Replace "only send if..." settings with the app checking those facts itself. Problems first, each with what it affects and a fix link. Passing checks stay visible so the owner sees what was checked.</p>
+            <div class="uses"><div class="u"><b>Use</b>The outcome depends on facts the app already knows.</div><div class="s"><b>Skip</b>No such facts, or just one (show it inline).</div></div></div>
+        </article>
+        <article class="part">
+          <img src="images/parts/p5-status-timeline.svg" alt="A green status sentence above a timeline of skipped, next and pending sends" width="320" height="180">
+          <div><h3><span class="code">P5</span>Status sentence and timeline</h3>
+            <p>One plain sentence at the top: what happened, why, and what to do, with one fix button. A short timeline shows done, skipped, next and pending, each with a word and an icon. Raw logs go behind Details.</p>
+            <div class="uses"><div class="u"><b>Use</b>The thing runs over time on its own.</div><div class="s"><b>Skip</b>It takes effect instantly, or the history is a long list.</div></div></div>
+        </article>
+        <article class="part">
+          <img src="images/parts/p6-timing-advanced.svg" alt="A timing sentence with a Change button, and a closed Advanced row" width="320" height="180">
+          <div><h3><span class="code">P6</span>Timing sentence and Advanced</h3>
+            <p>"Sends 1 day after the event at 10:00 AM" with a Change button. Rare settings live in a closed Advanced section whose header says whether anything differs from defaults.</p>
+            <div class="uses"><div class="u"><b>Use</b>There is a schedule, or there are rarely changed settings.</div><div class="s"><b>Skip</b>No time element, or only one or two rare settings.</div></div></div>
+        </article>
+      </div>
+      <h3>Rules that hold across all six</h3>
+      <ul class="rules">
+        <li><strong>Grey out</strong> an option the owner can fix, with the reason and a fix link. <strong>Hide</strong> one that can never apply. Never hide one because of a temporary problem.</li>
+        <li>Never put anything in Advanced that can <strong>silently stop the outcome</strong>.</li>
+        <li><strong>Read-only roles</strong> see the outcome, not greyed-out controls. Grey means "you can fix this".</li>
+        <li>Cards work by keyboard like <strong>radio buttons</strong>. Status never relies on colour alone. Test at <strong>375px</strong>.</li>
+        <li>Only the <strong>structure</strong> carries over. Fonts, colours and components follow each product's own design.</li>
+      </ul>
+    </section>
+
+    <section id="page-types" aria-labelledby="h-types">
+      <div class="sec-head"><span class="sec-num">05</span><h2 id="h-types">When to use it, and when not</h2></div>
+      <div class="col"><p class="intro">The test is one question: <strong>does a choice on this page change what someone else experiences?</strong> It applies to new pages and deliberate redesigns. During a bug fix, the skill keeps the existing layout and suggests the pattern in one sentence.</p></div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Page type</th><th scope="col">What to use</th></tr></thead>
+          <tbody>
+            <tr><td>Settings with one big decision</td><td><span class="yes">Full</span>Notifications, reminders, automated texts, sharing, follow-ups. The pattern's home.</td></tr>
+            <tr><td>First-time setup, onboarding</td><td><span class="yes">Full</span>A real step-by-step flow is fine here, since it runs once. Checks become a "you're ready" list.</td></tr>
+            <tr><td>Kiosk operator settings</td><td><span class="yes">Full</span>Behind the PIN, operators are owners.</td></tr>
+            <tr><td>Integration settings</td><td><span class="part-fit">Partial</span>Only the ✓ / ! checks and a sync status sentence. No cards.</td></tr>
+            <tr><td>Simple toggles</td><td><span class="part-fit">Partial</span>A grouped list of switches with one-line descriptions. Advanced only if there are several rare settings.</td></tr>
+            <tr><td>Destructive actions</td><td><span class="part-fit">Partial</span>A "what will happen" list and a typed or held confirmation. Never a choice card.</td></tr>
+            <tr><td>Bug fixes, small changes</td><td><span class="no">No</span>Keep the layout. Suggest the pattern in one sentence.</td></tr>
+            <tr><td>Data tables and lists</td><td><span class="no">No</span>Filters, search and bulk actions.</td></tr>
+            <tr><td>Dashboards</td><td><span class="no">No</span>Normal dashboard practice.</td></tr>
+            <tr><td>Store product pages</td><td><span class="no">No</span>The theme's own variant picker is correct.</td></tr>
+            <tr><td>Marketing pages</td><td><span class="no">No</span>Not a settings problem.</td></tr>
+            <tr><td>Guest kiosk screens</td><td><span class="no">No</span>Guests see outcomes, never settings.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="edge-cases" aria-labelledby="h-edges">
+      <div class="sec-head"><span class="sec-num">06</span><h2 id="h-edges">Edge cases</h2></div>
+      <div class="col"><p class="intro">Each of these came from trying to break the rule: an adversarial review of the first draft, run before the rule was written down.</p></div>
+      <p class="group-label">Structure</p>
+      <div class="edges">
+        <div class="edge"><span class="c">E1</span><h4>A choice inside a choice</h4><p>Show the follow-up under the chosen card, as a normal control. Never cards inside cards.</p></div>
+        <div class="edge"><span class="c">E2</span><h4>Two equally big decisions</h4><p>Two numbered sections in the order people think of them. Big cards for at most one.</p></div>
+        <div class="edge"><span class="c">E3</span><h4>Defaults vs one item</h4><p>Same layout at both levels. Name the level in the title. Mark only what differs.</p></div>
+        <div class="edge"><span class="c">E4</span><h4>Power users</h4><p>No Next buttons, no "Are you sure?" on routine changes, Save always reachable, keyboard end to end.</p></div>
+        <div class="edge"><span class="c">E5</span><h4>Very long pages</h4><p>Past two screen heights, move rare settings to Advanced or split. Status stays on top.</p></div>
+        <div class="edge"><span class="c">E6</span><h4>Used by habit</h4><p>No outcome to show and no decision to explain means a plain form is correct.</p></div>
+        <div class="edge"><span class="c">E7</span><h4>Card paths too long</h4><p>Past about four steps, simplify the options before shrinking the text.</p></div>
+      </div>
+      <p class="group-label">States</p>
+      <div class="edges">
+        <div class="edge"><span class="c">E8</span><h4>Empty state</h4><p>Defaults already chosen, and a sentence saying what happens if they save now.</p></div>
+        <div class="edge"><span class="c">E9</span><h4>Loading</h4><p>Keep the layout. Placeholders inside cards and preview. No jumping content.</p></div>
+        <div class="edge"><span class="c">E10</span><h4>Errors</h4><p>One plain sentence with a fix button. No raw codes. A single failed check is a ! row.</p></div>
+        <div class="edge"><span class="c">E11</span><h4>Grey out vs hide</h4><p>Grey with a reason when fixable. Hide when it can never apply. Never hide for a temporary problem.</p></div>
+      </div>
+      <p class="group-label">People, scale and scope</p>
+      <div class="edges">
+        <div class="edge"><span class="c">E12</span><h4>Read-only roles</h4><p>Show the outcome, not greyed-out controls.</p></div>
+        <div class="edge"><span class="c">E13</span><h4>Bulk edits</h4><p>Preview one real sample. "Applies to 20 albums. 3 have problems."</p></div>
+        <div class="edge"><span class="c">E14</span><h4>Several languages</h4><p>Preview in the end user's language. Let card titles wrap.</p></div>
+        <div class="edge"><span class="c">E15</span><h4>Phone width</h4><p>Test at 375px. Cards stack, the timeline scrolls in its box, the page never scrolls sideways.</p></div>
+        <div class="edge"><span class="c">E16</span><h4>Bug fix on an old page</h4><p>Keep the layout, make the fix, suggest the pattern in one sentence.</p></div>
+        <div class="edge"><span class="c">E17</span><h4>Expensive previews</h4><p>A template with real values is enough. Ask before building a rendering engine.</p></div>
+      </div>
+    </section>
+
+    <section id="trade-offs" aria-labelledby="h-trade">
+      <div class="sec-head"><span class="sec-num">07</span><h2 id="h-trade">Trade-offs</h2></div>
+      <div class="col"><p class="intro">The pattern costs something. These are the costs, and how the skill keeps them in check.</p></div>
+      <div class="trade">
+        <div class="gain"><h3>What you gain</h3><ul>
+          <li>Owners see the result before they save, not after a customer complains.</li>
+          <li>"Only if..." settings disappear into automatic checks.</li>
+          <li>The main decision is impossible to miss.</li>
+          <li>Problems arrive with a fix button.</li>
+          <li>One consistent structure across products, in each product's own look.</li>
+        </ul></div>
+        <div class="cost"><h3>What it costs</h3><ul>
+          <li><strong>Previews take build time</strong> and can cost more than the page. The skill accepts a template with real values and asks before going further.</li>
+          <li><strong>Every check needs a real data source.</strong> The app has to know the facts it reports.</li>
+          <li><strong>More vertical space</strong> than a dense form.</li>
+          <li><strong>Slower for power users if built carelessly.</strong> The skill keeps every section open, Save reachable and the keyboard working.</li>
+          <li><strong>It does not fit everything.</strong> Used by habit on simple pages it adds clutter, so the skill says when to skip it.</li>
+        </ul></div>
+      </div>
+    </section>
+
+    <section id="prompts" aria-labelledby="h-prompts">
+      <div class="sec-head"><span class="sec-num">08</span><h2 id="h-prompts">How to ask for it</h2></div>
+      <div class="col"><p class="intro">Claude loads the skill on its own for settings and admin pages. You can also name it.</p>
+      <div class="prompts">
+        <div class="prompt"><span>Make this goal-first.</span><small class="t">Uses skill</small></div>
+        <div class="prompt"><span>Redesign the reminder settings like the Texts tab.</span><small class="t">Uses skill</small></div>
+        <div class="prompt"><span>Use a guided layout for the sharing settings. Show me a clickable mockup first.</span><small class="t">Uses skill</small></div>
+        <div class="prompt"><span>This settings page is a wall of checkboxes. Declutter it.</span><small class="t">Uses skill</small></div>
+        <div class="prompt not"><span>The Save button on the notifications page doesn't keep quiet hours. Fix it.</span><small class="f">Fix only</small></div>
+        <div class="prompt not"><span>Build the bookings table with filters and bulk "mark paid".</span><small class="f">Not this pattern</small></div>
+      </div></div>
+    </section>
+
+    <section id="principles" aria-labelledby="h-principles">
+      <div class="sec-head"><span class="sec-num">09</span><h2 id="h-principles">Principles</h2></div>
+      <div class="col"><p class="intro">Nothing here is new on its own. The pattern applies well-established interaction design ideas to admin pages, where they are often forgotten.</p>
+      <ul class="sources">
+        <li><h4>Goals before tasks</h4><p>Goal-directed design separates what a person wants to achieve from the steps software makes them take. Choice cards name the goal and show the end user's steps.</p><cite>Alan Cooper, Robert Reimann, David Cronin and Christopher Noessel, <em>About Face: The Essentials of Interaction Design</em>, 4th ed., Wiley, 2014.</cite></li>
+        <li><h4>Show outcomes, not just options</h4><p>The gulf of evaluation is the gap between what a system did and what a person can tell it did. The preview and the status sentence close it.</p><cite>Don Norman, <em>The Design of Everyday Things</em>, revised ed., Basic Books, 2013.</cite></li>
+        <li><h4>Progressive disclosure</h4><p>Show the most important options first and move rare ones to a secondary place. The closed Advanced section is a direct application.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive Disclosure</a>, Nielsen Norman Group, 2006.</cite></li>
+        <li><h4>Recognition rather than recall; visibility of system status</h4><p>Cards with paths let owners recognise the right option instead of remembering what four settings combine to. The status sentence keeps them informed.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a>, Nielsen Norman Group.</cite></li>
+        <li><h4>Defaults that are right</h4><p>Most people keep the defaults they are given. Per-item pages start from defaults and mark only what differs.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/the-power-of-defaults/">The Power of Defaults</a>, Nielsen Norman Group, 2005.</cite></li>
+        <li><h4>Forms and wizards</h4><p>Ask in the order people think, and make every question count. Wizards suit novice or one-time tasks, which is why settings pages get numbered sections and first-time setup may get a real step-by-step flow.</p><cite>Luke Wroblewski, <em>Web Form Design: Filling in the Blanks</em>, Rosenfeld Media, 2008. Caroline Jarrett and Gerry Gaffney, <em>Forms that Work</em>, Morgan Kaufmann, 2008. Nielsen Norman Group, <a href="https://www.nngroup.com/articles/wizards/">Wizards: Definition and Design Recommendations</a>. GOV.UK Service Manual, <a href="https://www.gov.uk/service-manual/design/form-structure">Structuring forms</a>.</cite></li>
+        <li><h4>Accessible by construction</h4><p>Choice cards are a radio group: one tab stop, arrow keys to move, the selection announced. Status uses words and icons, never colour alone.</p><cite>W3C, <a href="https://www.w3.org/WAI/ARIA/apg/patterns/radio/">WAI-ARIA Authoring Practices: Radio Group Pattern</a>. W3C, <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, success criteria 1.4.1, 1.4.3 and 2.5.8.</cite></li>
+      </ul></div>
+    </section>
+
+    <section id="install" aria-labelledby="h-install">
+      <div class="sec-head"><span class="sec-num">10</span><h2 id="h-install">Install</h2></div>
+      <div class="col">
+        <p class="intro">You need <a href="https://claude.com/claude-code">Claude Code</a>. The skill installs into <code>~/.claude/skills/goal-first-design</code>.</p>
+        <h3>One line</h3>
+        <div class="codeblock"><pre id="c1">curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/install.sh | bash</pre><button class="copy" type="button" data-c="c1">Copy</button></div>
+        <p>If you already have a copy, the installer moves it aside with a date in its name instead of deleting it.</p>
+        <h3>Manual copy</h3>
+        <div class="codeblock"><pre id="c2">git clone https://github.com/innerpi/goal-first-design.git
+mkdir -p ~/.claude/skills
+cp -R goal-first-design/goal-first-design ~/.claude/skills/</pre><button class="copy" type="button" data-c="c2">Copy</button></div>
+        <h3>Make it your default</h3>
+        <p>Add this line to <code>~/.claude/CLAUDE.md</code>, then restart Claude Code:</p>
+        <div class="codeblock"><pre id="c3">When building or redesigning a page, use the `goal-first-design` skill. Not for bug fixes.</pre><button class="copy" type="button" data-c="c3">Copy</button></div>
+      </div>
+    </section>
+
+    <section id="testing" aria-labelledby="h-testing">
+      <div class="sec-head"><span class="sec-num">11</span><h2 id="h-testing">Testing</h2></div>
+      <div class="col"><p class="intro">The skill was tested with fresh Claude agents that had never seen it, on pages where it should apply and pages where it should not. Full results are in <a href="https://github.com/innerpi/goal-first-design/blob/main/evals/RESULTS.md">evals/RESULTS.md</a>.</p></div>
+      <div class="results" id="results">
+        <div class="result"><span class="k">Behaviour · should apply</span><h4>Notification settings</h4><p><span class="pass">Pass.</span> Used the skill. Outcome cards with client paths, "only text if mobile" became a check, status on top.</p></div>
+        <div class="result"><span class="k">Behaviour · should apply</span><h4>Booking-reminder setup</h4><p><span class="pass">Pass.</span> Used the skill. Missing texting number and booking page became ! rows and greyed options with fix links.</p></div>
+        <div class="result"><span class="k">Behaviour · should not apply</span><h4>Bookings table</h4><p><span class="pass">Pass.</span> Skill not used. Plain table with filters, search and bulk actions.</p></div>
+        <div class="result"><span class="k">Behaviour · should not apply</span><h4>Bug fix</h4><p><span class="pass">Pass.</span> Skill not used. Two-line fix, layout untouched.</p></div>
+        <div class="result"><span class="k">Trigger test · real install</span><h4>12 of 12 correct</h4><p>6 settings and setup requests triggered the skill. Bug fix, label change, table, landing page, dashboard and guest kiosk did not.</p></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>Goal-first design by <strong>Dan Goneau</strong>. Released under the MIT License. Case study from boothroll.com; all names, counts and contact details in the mockup are samples.</p>
+    </footer>
+  </main>
+</div>
+<script>
+// Theme toggle (remembered per browser)
+(function(){
+  const root=document.documentElement;
+  try{const t=localStorage.getItem('gfd-theme'); if(t) root.dataset.theme=t;}catch(e){}
+  document.getElementById('theme').addEventListener('click',()=>{
+    const dark=root.dataset.theme? root.dataset.theme==='dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme=dark?'light':'dark';
+    try{localStorage.setItem('gfd-theme',root.dataset.theme);}catch(e){}
+  });
+})();
+// Demo width
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+  document.getElementById('demoFrame').classList.toggle('phone',b.dataset.w==='phone');
+}));
+// Copy buttons
+document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Copied';}
+  catch(e){b.textContent='Select and copy';}
+  setTimeout(()=>b.textContent='Copy',1600);
+}));
+// Highlight the current section in the contents
+const links=[...document.querySelectorAll('.toc a')];
+const obs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}});},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('main section').forEach(s=>obs.observe(s));
+</script>
+</body>
+</html>
