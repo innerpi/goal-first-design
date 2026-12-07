@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings</title>
+<style>
+  :root {
+    --bg: #f7f7f8;
+    --surface: #ffffff;
+    --text: #1c1d21;
+    --muted: #6b6f7a;
+    --border: #e4e5e9;
+    --row-hover: #f3f4f6;
+    --row-selected: #eef3ff;
+    --accent: #2f5bd3;
+    --accent-text: #ffffff;
+    --paid-bg: #e7f5ec;
+    --paid-text: #1f7a43;
+    --unpaid-bg: #fdf1e3;
+    --unpaid-text: #9a5b0c;
+    --focus: 0 0 0 3px rgba(47, 91, 211, .25);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 96px; }
+  header.top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 2px; }
+  .sub { color: var(--muted); margin: 0; }
+  .btn {
+    font: inherit; font-weight: 500; border-radius: 8px; padding: 8px 14px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  }
+  .btn:hover { background: var(--row-hover); }
+  .btn:focus-visible, input:focus-visible, select:focus-visible { outline: none; box-shadow: var(--focus); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.primary:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn.link { border: 0; background: none; color: var(--accent); padding: 8px 6px; }
+  .btn.link:hover { text-decoration: underline; background: none; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; font-weight: 500; color: var(--muted); }
+  .field input, .field select {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; height: 36px;
+  }
+  .field.search { flex: 1 1 240px; }
+  .field.search input { width: 100%; padding-left: 32px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236b6f7a' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 10px center; }
+  .range { display: flex; align-items: center; gap: 6px; }
+  .range span { color: var(--muted); }
+
+  .bulkbar {
+    display: none; align-items: center; gap: 12px; padding: 10px 16px;
+    background: var(--row-selected); border-bottom: 1px solid var(--border);
+  }
+  .bulkbar.show { display: flex; }
+  .bulkbar strong { font-weight: 600; }
+  .bulkbar .note { color: var(--muted); }
+  .bulkbar .spacer { flex: 1; }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 820px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; background: #fafafb; white-space: nowrap; }
+  tbody tr:hover { background: var(--row-hover); }
+  tbody tr.selected { background: var(--row-selected); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.check, th.check { width: 44px; padding-right: 0; }
+  input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  .primary-line { font-weight: 500; }
+  .secondary-line { color: var(--muted); font-size: 13px; }
+  .when { white-space: nowrap; }
+  .groomer { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 600; color: #fff; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+  .badge.paid { background: var(--paid-bg); color: var(--paid-text); }
+  .badge.unpaid { background: var(--unpaid-bg); color: var(--unpaid-text); }
+  .day-row td { background: #fafafb; font-size: 12px; font-weight: 600; color: var(--muted); padding: 8px 16px; }
+
+  .empty { padding: 48px 16px; text-align: center; color: var(--muted); display: none; }
+  .empty.show { display: block; }
+  .footer { display: flex; justify-content: space-between; padding: 12px 16px; color: var(--muted); border-top: 1px solid var(--border); font-size: 13px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 16px); opacity: 0; pointer-events: none;
+    background: #1c1d21; color: #fff; border-radius: 10px; padding: 10px 12px 10px 16px;
+    display: flex; align-items: center; gap: 12px; transition: opacity .18s ease, transform .18s ease;
+    box-shadow: 0 6px 24px rgba(0,0,0,.18);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast .btn.link { color: #9db6ff; }
+
+  @media (max-width: 640px) {
+    .page { padding: 20px 16px 96px; }
+    header.top { flex-direction: column; align-items: stretch; }
+    .field, .field.search { flex: 1 1 100%; }
+    .range input { flex: 1; min-width: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="top">
+    <div>
+      <h1>Bookings</h1>
+      <p class="sub" id="summary">Upcoming appointments</p>
+    </div>
+    <button class="btn primary" type="button">New booking</button>
+  </header>
+
+  <section class="card" aria-label="Upcoming bookings">
+    <div class="filters" role="search">
+      <div class="field search">
+        <label for="q">Customer</label>
+        <input id="q" type="search" placeholder="Search by customer name" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="groomer">Groomer</label>
+        <select id="groomer">
+          <option value="">All groomers</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="from">Date range</label>
+        <div class="range">
+          <input id="from" type="date" aria-label="From date">
+          <span>to</span>
+          <input id="to" type="date" aria-label="To date">
+        </div>
+      </div>
+      <button class="btn link" id="clear" type="button" hidden>Clear filters</button>
+    </div>
+
+    <div class="bulkbar" id="bulkbar" aria-live="polite">
+      <strong id="selCount">0 selected</strong>
+      <span class="note" id="selNote"></span>
+      <span class="spacer"></span>
+      <button class="btn link" id="deselect" type="button">Deselect</button>
+      <button class="btn primary" id="markPaid" type="button">Mark as paid</button>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="check"><input type="checkbox" id="selectAll" aria-label="Select all shown bookings"></th>
+            <th>Customer</th>
+            <th>Dog</th>
+            <th>Service</th>
+            <th>Date &amp; time</th>
+            <th>Groomer</th>
+            <th>Payment</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty">No bookings match these filters.</div>
+    <div class="footer"><span id="countLine"></span><span id="unpaidLine"></span></div>
+  </section>
+</div>
+
+<div class="toast" id="toast" role="status">
+  <span id="toastMsg"></span>
+  <button class="btn link" id="undo" type="button">Undo</button>
+</div>
+
+<script>
+  const GROOMERS = {
+    Maya:   '#7a5af8',
+    Jordan: '#0e9384',
+    Priya:  '#dd6b20',
+    Sam:    '#3b6fd8'
+  };
+
+  const bookings = [
+    { id: 1,  customer: 'Alicia Moreno',   phone: '(555) 555-0142', dog: 'Biscuit', breed: 'Cockapoo',          service: 'Full groom',          date: '2026-12-08', time: '09:00', groomer: 'Maya',   paid: false },
+    { id: 2,  customer: 'Ben Okafor',      phone: '(555) 555-0178', dog: 'Luna',    breed: 'Golden Retriever',  service: 'Bath & brush',        date: '2026-12-08', time: '10:30', groomer: 'Jordan', paid: true  },
+    { id: 3,  customer: 'Chloe Tremblay',  phone: '(555) 555-0119', dog: 'Pepper',  breed: 'Miniature Schnauzer', service: 'Full groom',        date: '2026-12-08', time: '13:00', groomer: 'Priya',  paid: false },
+    { id: 4,  customer: 'David Chen',      phone: '(555) 555-0163', dog: 'Mochi',   breed: 'Shih Tzu',          service: 'Puppy trim',          date: '2026-12-09', time: '09:30', groomer: 'Maya',   paid: false },
+    { id: 5,  customer: 'Emma Walsh',      phone: '(555) 555-0107', dog: 'Rocket',  breed: 'Border Collie',     service: 'Deshedding treatment', date: '2026-12-09', time: '11:00', groomer: 'Sam',    paid: true  },
+    { id: 6,  customer: 'Farah Siddiqui',  phone: '(555) 555-0151', dog: 'Teddy',   breed: 'Goldendoodle',      service: 'Full groom',          date: '2026-12-10', time: '10:00', groomer: 'Jordan', paid: false },
+    { id: 7,  customer: 'Alicia Moreno',   phone: '(555) 555-0142', dog: 'Ziggy',   breed: 'Dachshund',         service: 'Nail trim',           date: '2026-12-10', time: '14:30', groomer: 'Priya',  paid: true  },
+    { id: 8,  customer: 'George Lindqvist',phone: '(555) 555-0190', dog: 'Bear',    breed: 'Bernese Mountain Dog', service: 'Bath & brush',     date: '2026-12-11', time: '09:00', groomer: 'Sam',    paid: false },
+    { id: 9,  customer: 'Hannah Price',    phone: '(555) 555-0124', dog: 'Coco',    breed: 'Bichon Frise',      service: 'Full groom',          date: '2026-12-11', time: '12:00', groomer: 'Maya',   paid: false },
+    { id: 10, customer: 'Isaac Romero',    phone: '(555) 555-0136', dog: 'Nova',    breed: 'Australian Shepherd', service: 'Deshedding treatment', date: '2026-12-12', time: '10:30', groomer: 'Jordan', paid: true },
+    { id: 11, customer: 'Julia Nakamura',  phone: '(555) 555-0185', dog: 'Waffles', breed: 'Corgi',             service: 'Bath & brush',        date: '2026-12-12', time: '15:00', groomer: 'Priya',  paid: false },
+    { id: 12, customer: 'Kevin Byrne',     phone: '(555) 555-0158', dog: 'Max',     breed: 'Standard Poodle',   service: 'Full groom',          date: '2026-12-15', time: '09:00', groomer: 'Maya',   paid: false },
+    { id: 13, customer: 'Lena Fischer',    phone: '(555) 555-0112', dog: 'Olive',   breed: 'Havanese',          service: 'Puppy trim',          date: '2026-12-15', time: '11:30', groomer: 'Sam',    paid: false },
+    { id: 14, customer: 'Ben Okafor',      phone: '(555) 555-0178', dog: 'Luna',    breed: 'Golden Retriever',  service: 'Nail trim',           date: '2026-12-16', time: '16:00', groomer: 'Jordan', paid: false },
+    { id: 15, customer: 'Maria Gonzales',  phone: '(555) 555-0147', dog: 'Daisy',   breed: 'Yorkshire Terrier', service: 'Full groom',          date: '2026-12-17', time: '10:00', groomer: 'Priya',  paid: true  },
+    { id: 16, customer: 'Nate Sullivan',   phone: '(555) 555-0199', dog: 'Gus',     breed: 'Labrador Retriever', service: 'Bath & brush',       date: '2026-12-18', time: '13:30', groomer: 'Maya',   paid: false }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const selected = new Set();
+  let lastMarked = [];
+  let toastTimer;
+
+  // Populate groomer filter
+  Object.keys(GROOMERS).forEach(name => {
+    const o = document.createElement('option');
+    o.value = name; o.textContent = name;
+    $('groomer').appendChild(o);
+  });
+
+  const fmtDay = d => new Date(d + 'T00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  const fmtShort = d => new Date(d + 'T00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const fmtTime = t => {
+    const [h, m] = t.split(':').map(Number);
+    return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
+  };
+  const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function filtered() {
+    const q = $('q').value.trim().toLowerCase();
+    const g = $('groomer').value;
+    const from = $('from').value;
+    const to = $('to').value;
+    return bookings
+      .filter(b => !q || b.customer.toLowerCase().includes(q))
+      .filter(b => !g || b.groomer === g)
+      .filter(b => !from || b.date >= from)
+      .filter(b => !to || b.date <= to)
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+
+  function render() {
+    const list = filtered();
+    const visibleIds = new Set(list.map(b => b.id));
+    // Drop selections that are filtered out so bulk actions only touch what the owner can see
+    [...selected].forEach(id => { if (!visibleIds.has(id)) selected.delete(id); });
+
+    let html = '';
+    let lastDate = '';
+    list.forEach(b => {
+      if (b.date !== lastDate) {
+        html += `<tr class="day-row"><td colspan="7">${fmtDay(b.date)}</td></tr>`;
+        lastDate = b.date;
+      }
+      const sel = selected.has(b.id);
+      html += `
+        <tr class="${sel ? 'selected' : ''}" data-id="${b.id}">
+          <td class="check"><input type="checkbox" ${sel ? 'checked' : ''} aria-label="Select booking for ${esc(b.customer)}"></td>
+          <td><div class="primary-line">${esc(b.customer)}</div><div class="secondary-line">${b.phone}</div></td>
+          <td><div class="primary-line">${esc(b.dog)}</div><div class="secondary-line">${esc(b.breed)}</div></td>
+          <td>${esc(b.service)}</td>
+          <td class="when"><div class="primary-line">${fmtShort(b.date)}</div><div class="secondary-line">${fmtTime(b.time)}</div></td>
+          <td><span class="groomer"><span class="avatar" style="background:${GROOMERS[b.groomer]}">${b.groomer[0]}</span>${b.groomer}</span></td>
+          <td><span class="badge ${b.paid ? 'paid' : 'unpaid'}">${b.paid ? 'Paid' : 'Unpaid'}</span></td>
+        </tr>`;
+    });
+    $('rows').innerHTML = html;
+    $('empty').classList.toggle('show', list.length === 0);
+
+    const unpaid = list.filter(b => !b.paid).length;
+    $('countLine').textContent = `${list.length} of ${bookings.length} bookings`;
+    $('unpaidLine').textContent = `${unpaid} unpaid`;
+    $('summary').textContent = `${bookings.length} upcoming, ${bookings.filter(b => !b.paid).length} unpaid`;
+
+    const anyFilter = $('q').value || $('groomer').value || $('from').value || $('to').value;
+    $('clear').hidden = !anyFilter;
+
+    updateSelectionUI(list);
+  }
+
+  function updateSelectionUI(list = filtered()) {
+    const n = selected.size;
+    const unpaidSel = bookings.filter(b => selected.has(b.id) && !b.paid).length;
+    const alreadyPaid = n - unpaidSel;
+
+    $('bulkbar').classList.toggle('show', n > 0);
+    $('selCount').textContent = `${n} selected`;
+    $('selNote').textContent = alreadyPaid > 0 ? `${alreadyPaid} already paid` : '';
+    $('markPaid').textContent = unpaidSel > 0 ? `Mark ${unpaidSel} as paid` : 'Mark as paid';
+    $('markPaid').disabled = unpaidSel === 0;
+
+    const all = $('selectAll');
+    all.checked = list.length > 0 && list.every(b => selected.has(b.id));
+    all.indeterminate = n > 0 && !all.checked;
+  }
+
+  // Row checkbox and row click toggle selection
+  $('rows').addEventListener('click', e => {
+    const tr = e.target.closest('tr[data-id]');
+    if (!tr) return;
+    const id = Number(tr.dataset.id);
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+    tr.classList.toggle('selected', selected.has(id));
+    tr.querySelector('input').checked = selected.has(id);
+    updateSelectionUI();
+  });
+
+  $('selectAll').addEventListener('change', e => {
+    const list = filtered();
+    if (e.target.checked) list.forEach(b => selected.add(b.id));
+    else selected.clear();
+    render();
+  });
+
+  $('deselect').addEventListener('click', () => { selected.clear(); render(); });
+
+  $('markPaid').addEventListener('click', () => {
+    lastMarked = bookings.filter(b => selected.has(b.id) && !b.paid);
+    lastMarked.forEach(b => { b.paid = true; });
+    selected.clear();
+    render();
+    showToast(`${lastMarked.length} booking${lastMarked.length === 1 ? '' : 's'} marked as paid`);
+  });
+
+  $('undo').addEventListener('click', () => {
+    lastMarked.forEach(b => { b.paid = false; });
+    lastMarked = [];
+    hideToast();
+    render();
+  });
+
+  function showToast(msg) {
+    $('toastMsg').textContent = msg;
+    $('toast').classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 6000);
+  }
+  function hideToast() { $('toast').classList.remove('show'); }
+
+  ['q', 'groomer', 'from', 'to'].forEach(id => $(id).addEventListener('input', render));
+  $('clear').addEventListener('click', () => {
+    ['q', 'groomer', 'from', 'to'].forEach(id => { $(id).value = ''; });
+    render();
+  });
+
+  render();
+</script>
+</body>
+</html>

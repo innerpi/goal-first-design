@@ -1,0 +1,561 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Notifications Mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f7; --card:#fff; --line:#e3e5e8; --line2:#cfd3d8;
+  --ink:#16191d; --soft:#4b525b; --dim:#6b727c;
+  --accent:#2f6b57; --accent-bg:#e8f1ed;
+  --ok:#2f6b57; --ok-bg:#e8f1ed; --ok-line:#c7ddd3;
+  --warn:#8a5a00; --warn-mark:#b7791f; --warn-bg:#fdf3e1; --warn-line:#f0dcb3;
+  --muted-bg:#eef0f2;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:Inter,system-ui,-apple-system,sans-serif;color:var(--ink);font-size:14px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+.mock{max-width:1040px;margin:12px auto 0;padding:8px 12px;border:1px dashed var(--line2);border-radius:8px;font-size:12px;color:var(--dim);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mock label{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 100px}
+header.page h1{font-size:24px;margin:8px 0 2px;font-weight:700}
+header.page p{margin:0 0 18px;color:var(--soft)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px 24px;margin-bottom:16px}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;margin:0 0 10px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
+.step h2{font-size:18px;margin:0;font-weight:600}
+.sub{color:var(--soft);margin:0 0 16px}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;font-weight:600;padding:9px 14px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--ink);border-color:var(--line2)}
+a,.link{color:var(--accent);font-weight:500}
+.link{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;font-size:inherit}
+:focus-visible{outline:3px solid #7fb3a1;outline-offset:2px}
+
+/* status */
+.banner{display:flex;gap:12px;align-items:flex-start;border-radius:8px;padding:14px 16px;border:1px solid var(--warn-line);background:var(--warn-bg)}
+.banner.good{border-color:var(--ok-line);background:var(--ok-bg)}
+.banner.neutral{border-color:var(--line);background:var(--muted-bg)}
+.banner .ico{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;background:var(--warn-mark)}
+.banner.good .ico{background:var(--ok)} .banner.neutral .ico{background:var(--dim)}
+.banner b{display:block}
+.banner p{margin:3px 0 0;color:var(--soft)}
+.banner .grow{flex:1}
+.statusrow{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.statusrow .banner{flex:1 1 380px}
+.tlhead{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 8px}
+.timeline{list-style:none;margin:0;padding:0 0 4px;display:flex;overflow-x:auto;gap:0}
+.timeline li{flex:1 0 150px;position:relative;padding:0 8px;text-align:center}
+.timeline li:before{content:"";position:absolute;top:12px;left:-50%;width:100%;height:2px;background:var(--line2)}
+.timeline li:first-child:before{display:none}
+.dot{position:relative;z-index:1;width:26px;height:26px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-size:12px;font-weight:700;background:#fff;border:2px solid var(--line2);color:var(--dim)}
+.dot.done{background:var(--ok);border-color:var(--ok);color:#fff}
+.dot.next{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg);color:var(--accent)}
+.dot.off{background:var(--muted-bg)}
+.timeline .t{font-weight:600;font-size:13px}
+.timeline .who{font-size:12px;color:var(--soft)}
+.timeline .d{font-size:12px;color:var(--dim)}
+.timeline .s{font-size:12px;margin-top:3px;font-weight:500}
+.s.done{color:var(--ok)} .s.next{color:var(--accent)} .s.pend{color:var(--dim)} .s.off{color:var(--dim)}
+.timeline .note{font-size:11px;color:var(--warn);margin-top:2px}
+
+/* choice cards: native radios */
+.cards{border:0;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cards legend{padding:0;margin:0 0 12px;color:var(--soft)}
+.choice{position:relative;display:flex;flex-direction:column;border:1.5px solid var(--line2);border-radius:10px;padding:18px 16px 14px;cursor:pointer;background:#fff;transition:border-color .15s,box-shadow .15s}
+.choice:hover{border-color:var(--accent)}
+.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.choice:has(input:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.choice:has(input:focus-visible){outline:3px solid #7fb3a1;outline-offset:2px}
+.choice .big{width:44px;height:44px;border-radius:12px;background:var(--accent-bg);color:var(--accent);display:grid;place-items:center;margin-bottom:12px}
+.choice:has(input:checked) .big{background:var(--ink);color:#fff}
+.choice .ttl{font-size:16px;font-weight:600}
+.choice .promise{color:var(--soft);font-size:13px;margin:4px 0 14px}
+.path{border-top:1px dashed var(--line2);padding-top:12px;margin-top:auto;font-size:12.5px;color:var(--soft)}
+.path .pl{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:8px}
+.ps{display:flex;gap:8px;align-items:center;margin-bottom:4px}
+.ps i{width:22px;height:22px;border-radius:50%;background:var(--muted-bg);display:grid;place-items:center;font-style:normal;font-size:11px;flex:none}
+.arrow{margin:0 0 4px 8px;color:var(--line2);font-size:11px;line-height:1}
+.branch{display:flex;flex-direction:column;gap:4px;margin-left:30px}
+.pill{font-size:11.5px;padding:3px 8px;border-radius:20px;background:var(--muted-bg);color:var(--soft);display:inline-block;width:fit-content}
+.pill.g{background:var(--accent-bg);color:var(--accent)}
+.selmark{margin-top:12px;text-align:center;font-size:12px;font-weight:600;padding:7px;border-radius:6px;border:1px solid var(--line2);color:var(--soft)}
+.choice:has(input:checked) .selmark{background:var(--ink);border-color:var(--ink);color:#fff}
+.onhold{font-size:12px;color:var(--warn);margin:-6px 0 10px}
+
+/* messages */
+.msgs{list-style:none;margin:0;padding:0}
+.msg{display:grid;grid-template-columns:90px 1fr auto;gap:14px;align-items:start;padding:16px 0;border-top:1px solid var(--line)}
+.msg:first-child{border-top:0;padding-top:4px}
+.msg .moment{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;padding-top:3px}
+.msg .mt{font-weight:600;font-size:15px}
+.msg .when{color:var(--soft);margin-top:2px}
+.msg .when select{border:0;border-bottom:2px solid var(--accent);background:transparent;font-weight:600;padding:0 2px;cursor:pointer;color:var(--ink)}
+.msg .rule{font-size:12.5px;color:var(--dim);margin-top:4px}
+.msg.is-off .mt,.msg.is-off .when,.msg.is-off .rule{color:var(--dim)}
+.msg.is-off .when select{pointer-events:none;border-color:var(--line2)}
+.switch{position:relative;display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:12.5px;color:var(--soft)}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch .tr{width:40px;height:24px;border-radius:20px;background:var(--line2);position:relative;transition:background .15s;flex:none}
+.switch .tr:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.switch input:checked + .tr{background:var(--accent)}
+.switch input:checked + .tr:after{left:19px}
+.switch input:focus-visible + .tr{outline:3px solid #7fb3a1;outline-offset:2px}
+
+/* preview */
+.pvgrid{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;margin:0 8px 10px 0;flex-wrap:wrap}
+.seg label{padding:7px 12px;cursor:pointer;font-size:13px;border-right:1px solid var(--line2);position:relative}
+.seg label:last-child{border-right:0}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label:has(input:checked){background:var(--ink);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid #7fb3a1;outline-offset:-3px}
+.seg label.dis{color:var(--dim);text-decoration:line-through}
+.devices{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin-top:6px}
+.dev{flex:1 1 230px;max-width:300px}
+.dev .cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600;margin-bottom:6px}
+.dev.later{opacity:.75}
+.phone{border-radius:24px;background:#16191d;padding:8px}
+.phone .scr{border-radius:17px;background:#fff;min-height:250px;overflow:hidden}
+.phone .bar{background:#f2f2f5;padding:12px 8px 8px;text-align:center;font-size:11px;border-bottom:1px solid #e3e3e8}
+.phone .av{width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;margin:0 auto 3px;display:grid;place-items:center;font-weight:600;font-size:11px}
+.bubble{margin:14px 10px;background:#e9e9eb;border-radius:16px;padding:9px 11px;font-size:12.5px;line-height:1.4;font-family:-apple-system,Helvetica,sans-serif;word-break:break-word}
+.bubble u{color:#0a63d6;text-decoration:none}
+.mail{border:1px solid var(--line2);border-radius:10px;background:#fff;overflow:hidden;font-size:12.5px}
+.mail .mh{background:var(--muted-bg);padding:9px 12px;border-bottom:1px solid var(--line)}
+.mail .mh div{color:var(--soft);word-break:break-word}
+.mail .mh b{color:var(--ink)}
+.mail .mb{padding:14px 12px}
+.mail .brand{font-weight:700;margin-bottom:8px}
+.mail .cta{display:inline-block;margin-top:10px;background:var(--accent);color:#fff;border-radius:6px;padding:7px 12px;font-weight:600}
+.pvempty{padding:24px;border:1px dashed var(--line2);border-radius:10px;color:var(--dim);text-align:center}
+.checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border-radius:8px;background:#fafbfb;border:1px solid var(--line)}
+.chk .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;font-weight:700;color:#fff}
+.m.ok{background:var(--ok)} .m.warn{background:var(--warn-mark)}
+.chk b{display:block;font-size:13px}
+.chk span{font-size:12.5px;color:var(--soft)}
+.offcard{text-align:center;padding:32px 20px}
+.offcard h2{margin:0 0 6px;font-size:18px}
+
+/* advanced */
+details.adv summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary .at{font-weight:600;font-size:16px}
+details.adv summary .diff{font-size:12.5px;color:var(--soft)}
+details.adv summary .chev:after{content:"▾";margin-left:6px}
+details.adv[open] summary .chev:after{content:"▴"}
+.advbody{margin-top:14px;border-top:1px solid var(--line)}
+.arow{display:flex;justify-content:space-between;gap:16px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;align-items:center}
+.arow .al b{display:block}
+.arow .al span{font-size:12.5px;color:var(--dim)}
+.arow input[type=text],.arow input[type=email],.arow select{border:1px solid var(--line2);border-radius:6px;padding:8px 10px;background:#fff;min-width:0}
+.arow input[type=text],.arow input[type=email]{width:260px;max-width:100%}
+.qh{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px}
+
+/* save bar */
+.savebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 16px;z-index:5}
+.savebar .in{max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.savebar .msgtxt{font-size:13px;color:var(--dim)}
+.savebar .msgtxt.dirty{color:var(--warn);font-weight:500}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (max-width:860px){.cards{grid-template-columns:1fr}.pvgrid{grid-template-columns:1fr}}
+@media (max-width:560px){
+  .card{padding:18px 16px}
+  .msg{grid-template-columns:1fr auto}
+  .msg .moment{grid-column:1/-1;padding:0}
+  .dev{max-width:none}
+  .timeline li{flex-basis:132px}
+}
+</style>
+</head>
+<body>
+
+<div class="mock" role="note">
+  <b>Mockup control, not part of the page.</b>
+  Texting number:
+  <label><input type="radio" name="mockApproval" value="pending" checked> Pending approval</label>
+  <label><input type="radio" name="mockApproval" value="approved"> Approved</label>
+</div>
+
+<main class="wrap">
+  <header class="page">
+    <h1>Client notifications</h1>
+    <p>Studio Fern · Business setting, applies to every booking · 214 clients</p>
+  </header>
+
+  <!-- STATUS -->
+  <section class="card" aria-labelledby="statusL">
+    <p class="label" id="statusL">Status</p>
+    <div class="statusrow">
+      <div class="banner" id="banner" role="status" aria-live="polite">
+        <div class="ico" id="bIco" aria-hidden="true">!</div>
+        <div class="grow"><b id="bT"></b><p id="bP"></p></div>
+      </div>
+      <button type="button" class="btn ghost" id="bBtn">Check approval status</button>
+    </div>
+    <div class="tlhead"><span class="label" style="margin:0">Today and tomorrow</span><button type="button" class="link">Details</button></div>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="card" aria-labelledby="s1">
+    <div class="step"><div class="num" aria-hidden="true">1</div><h2 id="s1">How should clients hear from you?</h2></div>
+    <fieldset class="cards" id="channel">
+      <legend>There are 3 options. Each one changes what lands on your clients' phones.</legend>
+
+      <label class="choice">
+        <input type="radio" name="channel" value="textfirst" checked>
+        <span class="big" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span>
+        <span class="ttl">Text, email as backup</span>
+        <span class="promise">Clients with a mobile number get a text. Everyone else gets an email.</span>
+        <span class="onhold" data-hold>Texts are on hold until your number is approved. Email covers everyone until then.</span>
+        <span class="path">
+          <span class="pl">What the client gets</span>
+          <span class="ps"><i>1</i>Books an appointment</span><span class="arrow">↓</span>
+          <span class="ps"><i>?</i>Has a mobile number?</span>
+          <span class="branch"><span class="pill g">Yes, 168 clients → text</span><span class="pill">No, 46 clients → email</span></span>
+        </span>
+        <span class="selmark">Choose</span>
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="channel" value="email">
+        <span class="big" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+        <span class="ttl">Email only</span>
+        <span class="promise">Every client gets an email. No texts, even if they gave a mobile number.</span>
+        <span class="path">
+          <span class="pl">What the client gets</span>
+          <span class="ps"><i>1</i>Books an appointment</span><span class="arrow">↓</span>
+          <span class="ps"><i>@</i>Email in their inbox</span>
+          <span class="branch"><span class="pill g">All 214 clients → email</span></span>
+        </span>
+        <span class="selmark">Choose</span>
+      </label>
+
+      <label class="choice">
+        <input type="radio" name="channel" value="both">
+        <span class="big" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 11a2 2 0 01-2 2H7l-3 3V5a2 2 0 012-2h8a2 2 0 012 2z"/><rect x="11" y="13" width="10" height="8" rx="1.5"/><path d="M11 14.5l5 3 5-3"/></svg></span>
+        <span class="ttl">Text and email</span>
+        <span class="promise">Clients with a mobile number get both. Everyone else gets an email.</span>
+        <span class="onhold" data-hold>Texts are on hold until your number is approved. Email goes out now.</span>
+        <span class="path">
+          <span class="pl">What the client gets</span>
+          <span class="ps"><i>1</i>Books an appointment</span><span class="arrow">↓</span>
+          <span class="ps"><i>?</i>Has a mobile number?</span>
+          <span class="branch"><span class="pill g">Yes, 168 clients → text + email</span><span class="pill">No, 46 clients → email</span></span>
+        </span>
+        <span class="selmark">Choose</span>
+      </label>
+    </fieldset>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" aria-labelledby="s2">
+    <div class="step"><div class="num" aria-hidden="true">2</div><h2 id="s2">Which messages, and when?</h2></div>
+    <p class="sub">Each message follows the appointment. Turn off any you don't want.</p>
+    <ul class="msgs">
+      <li class="msg" id="row-confirm">
+        <div class="moment">When they book</div>
+        <div>
+          <div class="mt">Booking confirmation</div>
+          <div class="when">Sends right after they book, at any hour.</div>
+        </div>
+        <label class="switch"><input type="checkbox" role="switch" data-msg="confirm" checked><span class="tr"></span><span class="sr">Booking confirmation</span><span data-swl>On</span></label>
+      </li>
+      <li class="msg" id="row-remind">
+        <div class="moment">Before</div>
+        <div>
+          <div class="mt">Reminder</div>
+          <div class="when">Sends
+            <select id="remindHours" aria-label="Hours before the appointment">
+              <option value="2">2 hours</option><option value="4">4 hours</option><option value="12">12 hours</option><option value="24" selected>24 hours</option><option value="48">48 hours</option>
+            </select> before the appointment.</div>
+          <div class="rule" id="skipRule">If someone books after that time has passed, the reminder goes out right away. It is skipped if they book less than
+            <select id="skipUnder" aria-label="Skip the reminder for bookings made less than this far ahead">
+              <option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="4">4 hours</option><option value="0">(never skip)</option>
+            </select> ahead, since the confirmation already says when to come.</div>
+        </div>
+        <label class="switch"><input type="checkbox" role="switch" data-msg="remind" checked><span class="tr"></span><span class="sr">Reminder</span><span data-swl>On</span></label>
+      </li>
+      <li class="msg" id="row-thanks">
+        <div class="moment">After</div>
+        <div>
+          <div class="mt">Thank-you with a rebook link</div>
+          <div class="when">Sends 2 hours after the appointment ends. The link opens your booking page with the same stylist picked.</div>
+        </div>
+        <label class="switch"><input type="checkbox" role="switch" data-msg="thanks" checked><span class="tr"></span><span class="sr">Thank-you with a rebook link</span><span data-swl>On</span></label>
+      </li>
+    </ul>
+    <p class="sub" style="margin:10px 0 0;font-size:12.5px" id="quietHint"></p>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="previewCard" aria-labelledby="s3">
+    <div class="step"><div class="num" aria-hidden="true">3</div><h2 id="s3">What clients will see</h2></div>
+    <p class="sub">A sample booking: cut &amp; blow-dry with Alex, Tue Dec 8 at 10:00 AM.</p>
+    <div class="pvgrid">
+      <div>
+        <div>
+          <div class="seg" role="radiogroup" aria-label="Message to preview" id="pvMsg">
+            <label data-pm="confirm"><input type="radio" name="pvMsg" value="confirm" checked>Confirmation</label>
+            <label data-pm="remind"><input type="radio" name="pvMsg" value="remind">Reminder</label>
+            <label data-pm="thanks"><input type="radio" name="pvMsg" value="thanks">Thank-you</label>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Which client" id="pvClient">
+            <label><input type="radio" name="pvClient" value="mobile" checked>Maya, has a mobile</label>
+            <label><input type="radio" name="pvClient" value="nomobile">Theo, email only</label>
+          </div>
+        </div>
+        <div class="devices" id="devices"></div>
+        <p style="margin:12px 0 0"><button type="button" class="link">Edit the wording</button></p>
+      </div>
+      <div>
+        <p class="label">Checked for Studio Fern</p>
+        <ul class="checks" id="checks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card offcard hidden" id="offCard">
+    <h2>Clients won't hear from you about appointments</h2>
+    <p class="sub" style="margin:0">All three messages are off. Clients still see their booking on screen when they book, but get nothing afterwards.</p>
+  </section>
+
+  <!-- ADVANCED -->
+  <section class="card">
+    <details class="adv" id="adv">
+      <summary><span class="at">Advanced</span><span class="diff"><span id="advDiff"></span> <span class="chev" aria-hidden="true"></span></span></summary>
+      <div class="advbody">
+        <div class="arow">
+          <div class="al"><b>Quiet hours</b><span>Reminders and thank-yous due in this window wait until it ends. Confirmations always go right away.</span></div>
+          <div class="qh">
+            <label class="switch"><input type="checkbox" role="switch" id="quietOn" checked><span class="tr"></span><span class="sr">Quiet hours</span></label>
+            <select id="quietFrom" aria-label="Quiet hours start"><option value="20">8:00 PM</option><option value="21" selected>9:00 PM</option><option value="22">10:00 PM</option></select>
+            to
+            <select id="quietTo" aria-label="Quiet hours end"><option value="7">7:00 AM</option><option value="8" selected>8:00 AM</option><option value="9">9:00 AM</option></select>
+          </div>
+        </div>
+        <div class="arow">
+          <label class="al" for="sender"><b>Sender name</b><span>Starts every text and shows as the email sender.</span></label>
+          <input type="text" id="sender" value="Studio Fern">
+        </div>
+        <div class="arow">
+          <label class="al" for="replyTo"><b>Reply-to email</b><span>Where email replies from clients go.</span></label>
+          <input type="email" id="replyTo" value="hello@example.com">
+        </div>
+        <div class="arow" id="resetRow"><span class="al"><span>Back to the recommended settings for all of the above.</span></span><button type="button" class="btn ghost" id="reset">Reset</button></div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<div class="savebar"><div class="in">
+  <span class="msgtxt" id="dirty" aria-live="polite">No unsaved changes</span>
+  <span style="display:flex;gap:8px"><button type="button" class="btn ghost" id="cancel">Cancel</button><button type="button" class="btn" id="save">Save</button></span>
+</div></div>
+
+<script>
+const TOTAL=214, MOBILE=168, NOMOBILE=46;
+const NOW=new Date(2026,11,7,11,16);
+const DEFAULTS={quietOn:true,quietFrom:21,quietTo:8,sender:'Studio Fern',replyTo:'hello@example.com'};
+const S={
+  channel:'textfirst', msgs:{confirm:true,remind:true,thanks:true},
+  remindHours:24, skipUnder:2, approved:false,
+  pvMsg:'confirm', pvClient:'mobile',
+  quietOn:true, quietFrom:21, quietTo:8, sender:'Studio Fern', replyTo:'hello@example.com'
+};
+const saveKeys=['channel','msgs','remindHours','skipUnder','quietOn','quietFrom','quietTo','sender','replyTo'];
+const snap=()=>JSON.stringify(saveKeys.map(k=>S[k]));
+let saved=snap();
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NAMES={confirm:'confirmation',remind:'reminder',thanks:'thank-you'};
+
+function channelsFor(hasMobile,approved){
+  if(S.channel==='email'||!hasMobile)return['email'];
+  if(!approved)return['email'];
+  return S.channel==='both'?['text','email']:['text'];
+}
+const chLabel=a=>a.map(c=>c==='text'?'text':'email').join(' + ');
+function onList(){
+  const on=Object.keys(S.msgs).filter(k=>S.msgs[k]).map(k=>NAMES[k]);
+  if(on.length<=1)return on.join('');
+  return on.slice(0,-1).join(', ')+' and '+on[on.length-1];
+}
+function fmt(d){
+  const day=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}).replace(',','');
+  const t=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  return day+' · '+t;
+}
+function applyQuiet(d){
+  if(!S.quietOn)return{d,moved:false};
+  const h=d.getHours()+d.getMinutes()/60;
+  const inQ=S.quietFrom>S.quietTo?(h>=S.quietFrom||h<S.quietTo):(h>=S.quietFrom&&h<S.quietTo);
+  if(!inQ)return{d,moved:false};
+  const n=new Date(d); if(h>=S.quietFrom)n.setDate(n.getDate()+1);
+  n.setHours(S.quietTo,0,0,0); return{d:n,moved:true};
+}
+
+function renderStatus(){
+  const b=$('banner'), anyOn=Object.values(S.msgs).some(Boolean), list='their '+onList();
+  let cls='', t='', p='', btn=true, ico='!';
+  if(!anyOn){cls='neutral';t="Clients won't hear from you about appointments.";p='All three messages are off. Turn one on in step 2.';btn=false;ico='–';}
+  else if(S.channel==='email'){cls='good';ico='✓';btn=false;t=`Ready: all ${TOTAL} clients get ${list} by email.`;p='Texting is not used, so the pending texting number does not affect anything.';}
+  else if(!S.approved){
+    t=S.channel==='both'?'Emails are going out. Texts are on hold while your texting number waits for approval.':'Texts are on hold while your texting number waits for approval.';
+    p=S.channel==='both'
+      ?`All ${TOTAL} clients get ${list} by email now. After approval, the ${MOBILE} with a mobile number also get a text. Submitted Dec 3.`
+      :`Nobody misses a message: until it's approved, all ${TOTAL} clients get ${list} by email. After approval, the ${MOBILE} with a mobile number switch to texts on their own. Submitted Dec 3.`;
+  }else{
+    cls='good';ico='✓';btn=false;
+    t=S.channel==='both'?`Ready: ${MOBILE} clients get ${list} by text and email.`:`Ready: ${MOBILE} clients get ${list} by text.`;
+    p=`The other ${NOMOBILE} clients have no mobile number, so they get email.`;
+  }
+  b.className='banner '+cls; $('bIco').textContent=ico; $('bT').textContent=t; $('bP').textContent=p;
+  $('bBtn').classList.toggle('hidden',!btn);
+}
+
+function renderTimeline(){
+  const sam=new Date(2026,11,9,14,0);
+  let rem=new Date(sam.getTime()-S.remindHours*3600e3);
+  const q=applyQuiet(rem);
+  const ev=[
+    {k:'confirm',t:'Confirmation',who:'Priya S.',mob:true,d:new Date(2026,11,7,9,12),past:true},
+    {k:'remind',t:'Reminder',who:'Jordan K.',mob:true,d:new Date(2026,11,7,10,0),past:true},
+    {k:'thanks',t:'Thank-you',who:'Lena M.',mob:true,d:new Date(2026,11,7,18,30)},
+    {k:'remind',t:'Reminder',who:'Sam T.',mob:false,d:q.d,quiet:q.moved},
+  ].sort((a,b)=>a.d-b.d);
+  let nextSet=false;
+  $('timeline').innerHTML=ev.map(e=>{
+    let dot='',s='',st='',note='';
+    if(e.past||e.d<NOW){dot='done';st='done';s='✓ Sent by email';if(e.mob&&S.channel!=='email')note='Text was on hold';}
+    else if(!S.msgs[e.k]){dot='off';st='off';s='Off, will not send';}
+    else{
+      const ch=chLabel(channelsFor(e.mob,S.approved));
+      if(!nextSet){nextSet=true;dot='next';st='next';s='→ Next, by '+ch;}else{st='pend';s='Pending, by '+ch;}
+      if(e.quiet)note='Moved out of quiet hours';
+    }
+    const mark=dot==='done'?'✓':dot==='off'?'–':'';
+    return `<li><div class="dot ${dot}" aria-hidden="true">${mark}</div><div class="t">${e.t}</div><div class="who">${e.who}</div><div class="d">${fmt(e.d)}</div><div class="s ${st}">${s}</div>${note?`<div class="note">${note}</div>`:''}</li>`;
+  }).join('');
+}
+
+function renderCards(){
+  document.querySelectorAll('#channel .choice').forEach(c=>{
+    const inp=c.querySelector('input');
+    c.querySelector('.selmark').textContent=inp.checked?'Selected':'Choose';
+    const h=c.querySelector('[data-hold]'); if(h)h.classList.toggle('hidden',S.approved);
+  });
+}
+
+function renderMsgs(){
+  ['confirm','remind','thanks'].forEach(k=>{
+    const row=$('row-'+k), on=S.msgs[k];
+    row.classList.toggle('is-off',!on);
+    row.querySelector('[data-swl]').textContent=on?'On':'Off';
+    row.querySelectorAll('select').forEach(s=>s.disabled=!on);
+  });
+  $('quietHint').textContent=S.quietOn
+    ?`Quiet hours are on: reminders and thank-yous due between ${hr(S.quietFrom)} and ${hr(S.quietTo)} wait until ${hr(S.quietTo)}. Change this in Advanced.`
+    :'Quiet hours are off: reminders and thank-yous can arrive at any hour. Change this in Advanced.';
+}
+const hr=h=>{const d=new Date(2026,0,1,h);return d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});};
+
+function smsText(k,name){
+  const s=esc(S.sender||'Studio Fern');
+  if(k==='confirm')return `${s}: Hi ${name}, you're booked for a cut &amp; blow-dry with Alex on Tue Dec 8 at 10:00 AM. Change or cancel: <u>book.example.com/fern/c/4821</u> Reply STOP to opt out.`;
+  if(k==='remind')return `${s}: See you Tue Dec 8 at 10:00 AM for your cut &amp; blow-dry with Alex. Need to change it? <u>book.example.com/fern/c/4821</u>`;
+  return `${s}: Thanks for coming in, ${name}! Book your next visit with Alex in one tap: <u>book.example.com/fern/rebook/4821</u>`;
+}
+function mail(k,name){
+  const s=esc(S.sender||'Studio Fern'), r=esc(S.replyTo||'(none)');
+  const m={
+    confirm:{sub:"You're booked: Tue Dec 8 at 10:00 AM",body:`Hi ${name}, your cut &amp; blow-dry with Alex is booked for Tue Dec 8 at 10:00 AM.`,cta:'Change or cancel'},
+    remind:{sub:'See you Tue Dec 8 at 10:00 AM',body:`Hi ${name}, a reminder that your cut &amp; blow-dry with Alex is coming up on Tue Dec 8 at 10:00 AM.`,cta:'Change or cancel'},
+    thanks:{sub:`Thanks for visiting ${s}`,body:`Hi ${name}, thanks for coming in. When you're ready for your next visit, Alex has openings.`,cta:'Book your next visit'}
+  }[k];
+  return `<div class="mail"><div class="mh"><div><b>${s}</b> · replies go to ${r}</div><div><b>${m.sub}</b></div></div><div class="mb"><div class="brand">${s}</div>${m.body}<br><span class="cta">${m.cta}</span></div></div>`;
+}
+function device(ch,k,name,cap,later){
+  const inner=ch==='text'
+    ?`<div class="phone"><div class="scr"><div class="bar"><div class="av">SF</div>${esc(S.sender||'Studio Fern')}</div><div class="bubble">${smsText(k,name)}</div></div></div>`
+    :mail(k,name);
+  return `<div class="dev${later?' later':''}"><div class="cap">${cap}</div>${inner}</div>`;
+}
+function renderPreview(){
+  document.querySelectorAll('#pvMsg label').forEach(l=>l.classList.toggle('dis',!S.msgs[l.dataset.pm]));
+  const k=S.pvMsg, mob=S.pvClient==='mobile', name=mob?'Maya':'Theo';
+  if(!S.msgs[k]){$('devices').innerHTML=`<div class="pvempty">The ${NAMES[k]} is off, so ${name} gets nothing here. Turn it on in step 2.</div>`;return;}
+  const now=channelsFor(mob,S.approved), after=channelsFor(mob,true);
+  let html=now.map(c=>device(c,k,name,(c==='text'?'Text':'Email')+(S.approved||after.join()===now.join()?'':' · what '+name+' gets now'),false)).join('');
+  if(!S.approved&&after.join()!==now.join()){
+    html+=after.filter(c=>c==='text').map(c=>device(c,k,name,'Text · after approval',true)).join('');
+  }
+  $('devices').innerHTML=html;
+}
+
+function renderChecks(){
+  const rows=[];
+  if(S.channel!=='email'){
+    rows.push(S.approved
+      ?{ok:true,b:'Texting number approved',s:'Texts can go out.'}
+      :{ok:false,b:'Texting number waiting for approval',s:'Texts are held and sent as email until it is approved. Submitted Dec 3.',fix:'Check approval status'});
+    rows.push({ok:true,b:`${MOBILE} of ${TOTAL} clients have a mobile number`,s:`The other ${NOMOBILE} get email instead. This is checked for every booking.`,fix:'Ask for a mobile number when booking'});
+  }
+  rows.push({ok:true,b:`All ${TOTAL} clients have an email address`,s:'Email is required when booking.'});
+  if(S.msgs.thanks)rows.push({ok:true,b:'Rebook link works',s:'Opens book.example.com/fern with the same stylist picked.'});
+  rows.push(S.replyTo.trim()
+    ?{ok:true,b:'Reply-to address set',s:`Client replies go to ${esc(S.replyTo)}.`}
+    :{ok:false,b:'No reply-to address',s:'Clients who reply to an email will get a bounce.',fix:'Add a reply-to email',adv:true});
+  rows.sort((a,b)=>a.ok-b.ok);
+  $('checks').innerHTML=rows.map(r=>`<li class="chk"><div class="m ${r.ok?'ok':'warn'}" aria-hidden="true">${r.ok?'✓':'!'}</div><div><b><span class="sr">${r.ok?'Passed: ':'Problem: '}</span>${r.b}</b><span>${r.s}</span>${r.fix?`<br><button type="button" class="link" ${r.adv?'data-open-adv':''}>${r.fix}</button>`:''}</div></li>`).join('');
+  document.querySelectorAll('[data-open-adv]').forEach(x=>x.onclick=()=>{$('adv').open=true;$('replyTo').focus();});
+}
+
+function renderAdv(){
+  const n=Object.keys(DEFAULTS).filter(k=>S[k]!==DEFAULTS[k]).length;
+  $('advDiff').textContent=n?`${n} change${n>1?'s':''} from the recommended settings`:'Quiet hours, sender name, reply-to · all at recommended settings';
+  $('resetRow').classList.toggle('hidden',!n);
+  $('quietFrom').disabled=$('quietTo').disabled=!S.quietOn;
+}
+
+function render(){
+  const anyOn=Object.values(S.msgs).some(Boolean);
+  $('previewCard').classList.toggle('hidden',!anyOn);
+  $('offCard').classList.toggle('hidden',anyOn);
+  renderStatus();renderTimeline();renderCards();renderMsgs();renderPreview();renderChecks();renderAdv();
+  const d=snap()!==saved; $('dirty').textContent=d?'Unsaved changes':'No unsaved changes'; $('dirty').classList.toggle('dirty',d);
+}
+function syncInputs(){
+  document.querySelector(`input[name=channel][value=${S.channel}]`).checked=true;
+  document.querySelectorAll('[data-msg]').forEach(i=>i.checked=S.msgs[i.dataset.msg]);
+  $('remindHours').value=S.remindHours;$('skipUnder').value=S.skipUnder;
+  $('quietOn').checked=S.quietOn;$('quietFrom').value=S.quietFrom;$('quietTo').value=S.quietTo;
+  $('sender').value=S.sender;$('replyTo').value=S.replyTo;
+}
+
+document.querySelectorAll('input[name=channel]').forEach(i=>i.addEventListener('change',()=>{S.channel=i.value;render();}));
+document.querySelectorAll('[data-msg]').forEach(i=>i.addEventListener('change',()=>{S.msgs={...S.msgs,[i.dataset.msg]:i.checked};render();}));
+$('remindHours').addEventListener('change',e=>{S.remindHours=+e.target.value;render();});
+$('skipUnder').addEventListener('change',e=>{S.skipUnder=+e.target.value;render();});
+document.querySelectorAll('input[name=pvMsg]').forEach(i=>i.addEventListener('change',()=>{S.pvMsg=i.value;render();}));
+document.querySelectorAll('input[name=pvClient]').forEach(i=>i.addEventListener('change',()=>{S.pvClient=i.value;render();}));
+document.querySelectorAll('input[name=mockApproval]').forEach(i=>i.addEventListener('change',()=>{S.approved=i.value==='approved';render();}));
+$('quietOn').addEventListener('change',e=>{S.quietOn=e.target.checked;render();});
+$('quietFrom').addEventListener('change',e=>{S.quietFrom=+e.target.value;render();});
+$('quietTo').addEventListener('change',e=>{S.quietTo=+e.target.value;render();});
+$('sender').addEventListener('input',e=>{S.sender=e.target.value;render();});
+$('replyTo').addEventListener('input',e=>{S.replyTo=e.target.value;render();});
+$('reset').addEventListener('click',()=>{Object.assign(S,DEFAULTS);syncInputs();render();});
+$('save').addEventListener('click',()=>{saved=snap();render();$('dirty').textContent='Saved';});
+$('cancel').addEventListener('click',()=>{Object.assign(S,JSON.parse(JSON.stringify(Object.fromEntries(saveKeys.map((k,i)=>[k,JSON.parse(saved)[i]])))));syncInputs();render();});
+render();
+</script>
+</body>
+</html>

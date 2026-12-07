@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking reminders · Pawsome Downtown</title>
+<style>
+:root{
+  --bg:#f6f7f9; --surface:#fff; --line:#e3e6ea; --line-strong:#cfd4da;
+  --text:#1d2329; --muted:#5b6570; --accent:#2f5fd0; --accent-soft:#eef3fd;
+  --ok:#1f7a4a; --ok-soft:#e9f6ef; --warn:#9a5b00; --warn-soft:#fdf4e4; --off:#5b6570; --off-soft:#eef0f2;
+  --r:10px; --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--font)}
+a{color:var(--accent)}
+button{font:inherit}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.wrap{max-width:980px;margin:0 auto;padding:20px 16px 120px}
+.crumb{font-size:13px;color:var(--muted)}
+h1{font-size:24px;margin:4px 0 2px}
+.lede{color:var(--muted);margin:0 0 18px}
+.lede b{color:var(--text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Status */
+.status{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:var(--r);padding:16px;display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.status[data-kind=partial]{border-left-color:var(--warn)}
+.status[data-kind=stop]{border-left-color:#b3261e}
+.status[data-kind=off]{border-left-color:var(--off)}
+.status .ico{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--ok-soft);color:var(--ok)}
+.status[data-kind=partial] .ico{background:var(--warn-soft);color:var(--warn)}
+.status[data-kind=stop] .ico{background:#fbe9e7;color:#b3261e}
+.status[data-kind=off] .ico{background:var(--off-soft);color:var(--off)}
+.status .txt{flex:1 1 300px;min-width:0}
+.status .head{font-weight:650;margin:0}
+.status .sub{margin:2px 0 0;color:var(--muted)}
+.btn{border:1px solid var(--line-strong);background:var(--surface);color:var(--text);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:38px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.link{border:0;background:none;color:var(--accent);padding:4px 2px;min-height:0;text-decoration:underline}
+.timeline{list-style:none;margin:12px 0 0;padding:0;display:flex;gap:8px;overflow-x:auto}
+.timeline li{flex:1 0 150px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;background:var(--surface)}
+.timeline .when{font-weight:600}
+.timeline .st{display:inline-flex;gap:4px;align-items:center;font-weight:600;font-size:12px;padding:1px 7px;border-radius:99px;margin:2px 0}
+.st.sent{background:var(--ok-soft);color:var(--ok)}
+.st.next{background:var(--accent-soft);color:var(--accent)}
+.st.sched{background:var(--off-soft);color:var(--off)}
+.st.skip{background:var(--warn-soft);color:var(--warn)}
+.tl-mobile{display:none;font-size:13px;color:var(--muted);margin-top:8px}
+.details-link{font-size:13px;margin-top:6px;display:inline-block}
+
+/* Sections */
+section.step{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-top:16px}
+.step-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin:0 0 4px}
+.num{flex:none;width:24px;height:24px;border-radius:50%;background:var(--text);color:#fff;font-size:13px;font-weight:700;display:inline-grid;place-items:center;transform:translateY(-2px)}
+.step-h h2{font-size:17px;margin:0;flex:1 1 220px;min-width:0}
+.diff{font-size:12px;color:var(--muted);background:var(--off-soft);border-radius:99px;padding:1px 8px}
+.hint{color:var(--muted);margin:0 0 12px;font-size:14px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0}
+
+/* Channel options (secondary choice) */
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.opt{position:relative;display:flex;gap:10px;border:1px solid var(--line-strong);border-radius:8px;padding:12px;cursor:pointer;background:var(--surface)}
+.opt input,.card input{position:absolute;opacity:0;pointer-events:none}
+.opt:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:var(--accent-soft)}
+.opt:has(input:focus-visible),.card:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.opt svg{flex:none;margin-top:2px}
+.opt-title{font-weight:600;display:block}
+.opt-sub{display:block;font-size:13px;color:var(--muted)}
+.unavail{cursor:not-allowed;background:#fafbfc}
+.unavail .opt-title,.unavail .opt-sub,.unavail svg,.unavail .card-body{opacity:.55}
+.why{display:block;font-size:13px;color:var(--warn);margin-top:6px;font-weight:500}
+.group-note{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* Big cards */
+.count{font-weight:600;margin:0}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{position:relative;display:flex;flex-direction:column;border:1px solid var(--line-strong);border-radius:var(--r);padding:16px;cursor:pointer;background:var(--surface);transition:transform .12s,box-shadow .12s}
+.card:hover:not(.unavail){transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.06)}
+.card:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.card-body{display:flex;flex-direction:column;flex:1}
+.card-title{font-weight:650;font-size:16px;margin:8px 0 2px}
+.card-promise{font-size:14px;color:var(--muted);margin:0 0 10px}
+.path{list-style:none;margin:0 0 12px;padding:0;font-size:13px}
+.path li{position:relative;padding:3px 0 3px 18px}
+.path li::before{content:"";position:absolute;left:4px;top:11px;width:6px;height:6px;border-radius:50%;background:var(--line-strong)}
+.path li:last-child::before{background:var(--accent)}
+.pick{margin-top:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.card:has(input:checked) .pick{color:var(--accent)}
+.follow{margin-top:12px;padding:12px;border-radius:8px;background:var(--bg);font-size:14px}
+select,input[type=email]{font:inherit;border:1px solid var(--line-strong);border-radius:6px;padding:5px 8px;background:var(--surface);color:var(--text);min-height:34px;max-width:100%}
+
+/* Preview + checks */
+.pv-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+.pv-steps{display:grid;gap:14px}
+.pv-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 6px}
+.phone{background:#eef0f3;border-radius:16px;padding:14px;max-width:360px}
+.phone .from{font-size:12px;color:var(--muted);text-align:center;margin-bottom:8px}
+.bubble{background:#fff;border-radius:14px 14px 14px 4px;padding:10px 12px;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+.bubble.me{background:var(--accent);color:#fff;border-radius:14px 14px 4px 14px;margin:8px 0 8px auto;width:max-content;max-width:80%}
+.mail{border:1px solid var(--line);border-radius:8px;overflow:hidden;max-width:440px}
+.mail-h{background:var(--bg);padding:8px 12px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.mail-h b{color:var(--text)}
+.mail-b{padding:14px;font-size:14px}
+.appt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0;background:var(--bg)}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mbtn{display:inline-block;padding:7px 14px;border-radius:6px;font-weight:600;font-size:14px;border:1px solid var(--accent);color:var(--accent);background:#fff}
+.mbtn.solid{background:var(--accent);color:#fff}
+.tabs{display:flex;gap:6px;margin-bottom:8px}
+.tab{border:1px solid var(--line-strong);background:var(--surface);border-radius:99px;padding:3px 12px;font-size:13px;cursor:pointer;min-height:28px}
+.tab[aria-pressed=true]{background:var(--text);color:#fff;border-color:var(--text)}
+.landing{border:1px solid var(--line);border-radius:8px;padding:14px;max-width:440px;font-size:14px}
+.slots{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.slot{border:1px solid var(--line-strong);border-radius:6px;padding:4px 10px;font-size:13px}
+.edit-link{font-size:13px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px}
+.checks .m{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700}
+.checks .pass .m{background:var(--ok-soft);color:var(--ok)}
+.checks .fail .m{background:var(--warn-soft);color:var(--warn)}
+.checks .fail{border-color:#efd9b0;background:#fffcf6}
+.checks p{margin:0;color:var(--muted)}
+.checks b{display:block;color:var(--text)}
+
+.timing{font-size:16px;margin:0;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.timing b{background:var(--accent-soft);color:var(--accent);padding:1px 8px;border-radius:6px}
+.timing-edit{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:14px;align-items:center}
+.collapsed-note{margin-top:16px;padding:16px;border:1px dashed var(--line-strong);border-radius:var(--r);color:var(--muted);background:var(--surface)}
+
+details.adv{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.adv summary{padding:14px 18px;cursor:pointer;font-weight:600}
+details.adv summary span{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
+.adv-body{padding:0 18px 16px;display:grid;gap:12px;font-size:14px}
+.adv-body label{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+.mock{margin-top:28px;border:1px dashed var(--line-strong);border-radius:var(--r);padding:12px 16px;font-size:13px;color:var(--muted)}
+.mock label{display:inline-flex;gap:6px;align-items:center;margin-right:16px}
+
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px}
+.bar-in{max-width:980px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.bar-msg{flex:1;color:var(--muted);font-size:14px}
+
+@media (max-width:760px){
+  .opts,.cards,.pv-grid{grid-template-columns:1fr}
+  .timeline{display:none}
+  .tl-mobile{display:block}
+}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover:not(.unavail){transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="crumb">Settings › Locations › Pawsome Downtown</div>
+  <h1>Booking reminders</h1>
+  <p class="lede">For <b>Pawsome Downtown</b> only. Your other locations keep their own settings. Sections that differ from your business defaults are marked.</p>
+
+  <!-- Status sentence + timeline -->
+  <div class="status" id="status" aria-live="polite">
+    <div class="ico" id="stIco" aria-hidden="true">✓</div>
+    <div class="txt"><p class="head" id="stHead"></p><p class="sub" id="stSub"></p></div>
+    <button class="btn" id="stBtn" type="button"></button>
+    <div style="flex-basis:100%;min-width:0">
+      <ol class="timeline" id="timeline" aria-label="Recent and upcoming reminder sends"></ol>
+      <div class="tl-mobile" id="tlMobile"></div>
+      <a class="details-link" href="#">Details: every reminder sent</a>
+    </div>
+  </div>
+
+  <!-- 1. Channel -->
+  <section class="step" aria-labelledby="h1s">
+    <div class="step-h"><span class="num">1</span><h2 id="h1s">How should reminders reach customers?</h2><span class="diff" id="diffChannel" hidden>Changed for this location</span></div>
+    <fieldset id="channelGroup">
+      <legend class="sr-only">How should reminders reach customers?</legend>
+      <div class="opts">
+        <label class="opt" id="optText">
+          <input type="radio" name="channel" value="text" aria-describedby="textWhy">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+          <span><span class="opt-title">Text message</span><span class="opt-sub">Lands on their phone from your location's texting number.</span>
+          <span class="why" id="textWhy">Not available yet: Pawsome Downtown has no texting number. <a href="#">Get a texting number</a></span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="channel" value="email">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span><span class="opt-title">Email</span><span class="opt-sub">Arrives in their inbox with buttons to tap.</span></span>
+        </label>
+        <label class="opt">
+          <input type="radio" name="channel" value="off">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg>
+          <span><span class="opt-title">Don't send reminders</span><span class="opt-sub">Customers only get the confirmation from when they booked.</span></span>
+        </label>
+      </div>
+    </fieldset>
+    <p class="group-note" id="channelNote"></p>
+  </section>
+
+  <div class="collapsed-note" id="offNote" hidden></div>
+
+  <div id="later">
+  <!-- 2. What customers can do -->
+  <section class="step" aria-labelledby="h2s">
+    <div class="step-h"><span class="num">2</span><h2 id="h2s">What can customers do from the reminder?</h2><span class="diff" id="diffGoal" hidden>Changed for this location · <button class="btn link" type="button" id="resetGoal">Reset</button></span></div>
+    <fieldset>
+      <legend class="hint"><span class="count">There are 3 options.</span> Each one gives customers a different next step.</legend>
+      <div class="cards">
+        <label class="card">
+          <input type="radio" name="goal" value="remind">
+          <span class="card-body">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+            <span class="card-title">Just remind them</span>
+            <span class="card-promise">Customers get the date, time and address. Nothing to tap.</span>
+            <ol class="path"><li>Reminder arrives</li><li>Customer reads it</li><li>Shows up, or calls you to change</li></ol>
+          </span>
+          <span class="pick"></span>
+        </label>
+        <label class="card">
+          <input type="radio" name="goal" value="confirm">
+          <span class="card-body">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+            <span class="card-title">Remind + confirm</span>
+            <span class="card-promise">Customers tap Confirm, and the visit shows as confirmed on your schedule.</span>
+            <ol class="path"><li>Reminder arrives</li><li id="confirmStep">Taps Confirm</li><li>Marked Confirmed on your schedule</li></ol>
+          </span>
+          <span class="pick"></span>
+        </label>
+        <label class="card" id="cardResched">
+          <input type="radio" name="goal" value="reschedule" aria-describedby="reschedWhy">
+          <span class="card-body">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M10 15h6m-2-2 2 2-2 2"/></svg>
+            <span class="card-title">Confirm or reschedule</span>
+            <span class="card-promise">Customers confirm, or pick a new time themselves on your booking page.</span>
+            <ol class="path"><li>Reminder arrives</li><li>Confirm → marked Confirmed</li><li>Reschedule → picks a new time online</li><li>Old slot opens for other customers</li></ol>
+          </span>
+          <span class="why" id="reschedWhy" hidden></span>
+          <span class="pick"></span>
+        </label>
+      </div>
+    </fieldset>
+    <p class="group-note" id="goalNote" hidden></p>
+    <div class="follow" id="followResched" hidden>
+      <label>Customers can reschedule up to
+        <select id="cutoff"><option value="2">2 hours</option><option value="12">12 hours</option><option value="24">24 hours</option><option value="48">48 hours</option></select>
+        before the appointment. After that, the reminder shows your phone number instead.</label>
+    </div>
+  </section>
+
+  <!-- 3. Preview + checks -->
+  <section class="step" aria-labelledby="h3s">
+    <div class="step-h"><span class="num">3</span><h2 id="h3s">What customers will see</h2></div>
+    <p class="hint">Sample from a real booking: Jordan, for Biscuit's full groom on Tue Dec 8 at 10:30 AM.</p>
+    <div class="pv-grid">
+      <div class="pv-steps" id="preview"></div>
+      <div>
+        <p class="pv-label">Will it work?</p>
+        <ul class="checks" id="checks"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Timing -->
+  <section class="step" aria-labelledby="h4s">
+    <div class="step-h"><span class="num">4</span><h2 id="h4s">When it goes out</h2></div>
+    <p class="timing"><span id="timingText"></span><button class="btn" type="button" id="timingBtn" aria-expanded="false" aria-controls="timingEdit">Change</button></p>
+    <div class="timing-edit" id="timingEdit" hidden>
+      <label>Send <select id="when"><option value="2h">2 hours before</option><option value="1d">1 day before</option><option value="2d">2 days before</option></select></label>
+      <label id="timeWrap">at <select id="time"><option>8:00 AM</option><option>9:00 AM</option><option>10:00 AM</option><option>5:00 PM</option></select></label>
+    </div>
+  </section>
+  </div>
+
+  <!-- Advanced -->
+  <details class="adv">
+    <summary>Advanced <span id="advNote"></span></summary>
+    <div class="adv-body">
+      <div><button class="btn link" type="button" id="resetAdv">Reset Advanced to business defaults</button></div>
+      <label><input type="checkbox" id="notifyDesk"> Email the front desk when a customer confirms or reschedules</label>
+      <label>Customer replies go to <input type="email" id="replyTo"></label>
+      <label><input type="checkbox" id="showGroomer"> Include the groomer's name in the reminder</label>
+    </div>
+  </details>
+
+  <div class="mock">
+    <b>Mockup only:</b> try another location's setup.
+    <label><input type="checkbox" id="mkText"> Location has a texting number</label>
+    <label><input type="checkbox" id="mkBook" checked> Location has an online booking page</label>
+  </div>
+</div>
+
+<div class="bar"><div class="bar-in">
+  <span class="bar-msg" id="barMsg">No unsaved changes</span>
+  <button class="btn" type="button" id="cancel">Cancel</button>
+  <button class="btn primary" type="button" id="save">Save</button>
+</div></div>
+
+<script>
+const LOC = { name:'Pawsome Downtown', hasText:false, hasBooking:true, booked:41, withEmail:35, withMobile:38,
+  address:'214 Main St', phone:'555-0100', textNumber:'555-0142', bookingUrl:'book.example.com/pawsome-downtown' };
+const DEF = { channel:'text', goal:'confirm', cutoff:'24', when:'1d', time:'9:00 AM', notifyDesk:true, replyTo:'hello@example.com', showGroomer:true };
+let S = { channel:'email', goal:'reschedule', cutoff:'24', when:'1d', time:'9:00 AM', notifyDesk:true, replyTo:'downtown@example.com', showGroomer:true };
+let saved = JSON.stringify(S);
+let landingTab = 'confirm';
+const $ = id => document.getElementById(id);
+
+function derived(){
+  const textUsable = LOC.hasText;
+  const reachable = S.channel === 'email' ? LOC.withEmail : S.channel === 'text' ? LOC.withMobile : 0;
+  const missing = LOC.booked - reachable;
+  const channelBroken = S.channel === 'text' && !textUsable;
+  const reschedPaused = S.goal === 'reschedule' && !LOC.hasBooking;
+  const goal = reschedPaused ? 'confirm' : S.goal;          // what customers actually get
+  return { textUsable, reachable, missing, channelBroken, reschedPaused, goal };
+}
+function whenPhrase(){ return S.when === '2h' ? '2 hours before' : S.when === '1d' ? '1 day before' : '2 days before'; }
+function sendSlot(day){ return S.when === '2h' ? day + ', 2 hrs before each visit' : day + ', ' + S.time; }
+
+function renderStatus(d){
+  const st = $('status'), btn = $('stBtn'); let kind, ico, head, sub, b = null;
+  const next = S.when === '2h' ? 'Next: 2 hours before each appointment today.' : `Next send: Tue Dec 8 at ${S.time}, 12 customers.`;
+  if (S.channel === 'off') {
+    kind='off'; ico='–'; head='Reminders are off for Pawsome Downtown.';
+    sub=`The ${LOC.booked} customers booked in the next 7 days won't get a reminder.`; b=['Turn on email reminders', () => setS({channel:'email'})];
+  } else if (d.channelBroken) {
+    kind='stop'; ico='!'; head='No reminders are going out: this location has no texting number yet.';
+    sub=`Switch to email and the next send reaches ${LOC.withEmail} of ${LOC.booked} booked customers.`; b=['Use email instead', () => setS({channel:'email'})];
+  } else {
+    const how = S.channel === 'text' ? 'Text' : 'Email';
+    kind = d.missing || d.reschedPaused ? 'partial' : 'ok'; ico = kind === 'ok' ? '✓' : '!';
+    head = `Ready: ${how.toLowerCase()} reminders go to ${d.reachable} of ${LOC.booked} customers booked in the next 7 days.`;
+    const gaps = [];
+    if (d.missing) gaps.push(`${d.missing} have no ${S.channel === 'text' ? 'mobile number' : 'email address'} on file and won't get one.`);
+    if (d.reschedPaused) gaps.push('Reschedule buttons are left out until the booking page is set up. Customers can still confirm.');
+    sub = next + ' ' + gaps.join(' ');
+    if (d.reschedPaused) b = ['Set up booking page', () => alert('Opens the booking page setup.')];
+    else if (d.missing) b = [`Add ${d.missing} missing ${S.channel === 'text' ? 'numbers' : 'emails'}`, () => alert('Opens the customer list filtered to missing contact details.')];
+  }
+  st.dataset.kind = kind; $('stIco').textContent = ico; $('stHead').textContent = head; $('stSub').textContent = sub;
+  btn.hidden = !b; if (b) { btn.textContent = b[0]; btn.onclick = b[1]; }
+
+  const live = S.channel !== 'off' && !d.channelBroken;
+  const rows = [
+    ['Sat Dec 5, 9:00 AM','sent','✓ Sent','8 reminders'],
+    ['Sun Dec 6, 9:00 AM','skip','! Sent, 2 skipped','10 sent. 2 had no email.'],
+    ['Mon Dec 7, 9:00 AM','sent','✓ Sent','11 reminders'],
+    [sendSlot('Tue Dec 8'), live?'next':'sched', live?'→ Next':'– Won\'t send', live?'12 customers':'Reminders are off'],
+    [sendSlot('Wed Dec 9'), 'sched', live?'○ Scheduled':'– Won\'t send', live?'9 customers':'Reminders are off']
+  ];
+  $('timeline').innerHTML = rows.map(r => `<li><div class="when">${r[0]}</div><span class="st ${r[1]}">${r[2]}</span><div>${r[3]}</div></li>`).join('');
+  $('tlMobile').textContent = `Last: sent Mon Dec 7 · Next: ${live ? sendSlot('Tue Dec 8') : 'none, reminders are off'}`;
+}
+
+function renderChannel(d){
+  document.querySelectorAll('input[name=channel]').forEach(i => i.checked = i.value === S.channel);
+  const t = document.querySelector('input[value=text]');
+  t.disabled = !d.textUsable && S.channel !== 'text';
+  $('optText').classList.toggle('unavail', !d.textUsable);
+  $('textWhy').hidden = d.textUsable;
+  $('channelNote').textContent = d.textUsable ? '' : 'Text is unavailable because Pawsome Downtown has no texting number yet. Email works now.';
+  $('diffChannel').hidden = S.channel === DEF.channel;
+}
+
+function renderGoal(d){
+  document.querySelectorAll('input[name=goal]').forEach(i => { i.checked = i.value === S.goal; i.closest('.card').querySelector('.pick').textContent = i.value === S.goal ? 'Selected' : 'Choose'; });
+  const r = document.querySelector('input[value=reschedule]');
+  r.disabled = !LOC.hasBooking && S.goal !== 'reschedule';
+  $('cardResched').classList.toggle('unavail', !LOC.hasBooking);
+  const why = $('reschedWhy'); why.hidden = LOC.hasBooking;
+  why.innerHTML = (d.reschedPaused ? 'Paused: ' : 'Not available: ') + 'Pawsome Downtown has no online booking page yet. <a href="#">Set up the booking page</a>';
+  $('goalNote').hidden = LOC.hasBooking;
+  $('goalNote').textContent = 'Rescheduling needs an online booking page, which this location does not have yet.';
+  $('confirmStep').textContent = S.channel === 'text' ? 'Replies YES to confirm' : 'Taps Confirm';
+  $('followResched').hidden = S.goal !== 'reschedule' || !LOC.hasBooking;
+  $('cutoff').value = S.cutoff;
+  $('diffGoal').hidden = S.goal === DEF.goal;
+}
+
+function renderPreview(d){
+  const day = S.when === '2h' ? 'today at 10:30 AM' : S.when === '1d' ? 'tomorrow, Tue Dec 8 at 10:30 AM' : 'on Tue Dec 8 at 10:30 AM';
+  const groomer = S.showGroomer ? ' with Sam' : '';
+  const g = d.goal; let msg;
+  if (S.channel === 'text') {
+    const act = g === 'remind' ? `Need to change it? Call ${LOC.phone}.` : g === 'confirm' ? 'Reply YES to confirm.' : 'Reply YES to confirm, or reschedule here: book.example.com/r/7KQ2';
+    msg = `<p class="pv-label">1. The reminder (text)</p><div class="phone"><div class="from">From ${LOC.name} · ${LOC.textNumber}</div>
+      <div class="bubble">${LOC.name}: Hi Jordan, a reminder that Biscuit has a full groom${groomer} ${day}. ${LOC.address}. ${act} Reply STOP to opt out.</div></div>`;
+  } else {
+    const btns = g === 'remind' ? `<p>Need to change it? Call ${LOC.phone}.</p>` :
+      `<div class="mbtns"><span class="mbtn solid">Confirm</span>${g === 'reschedule' ? '<span class="mbtn">Reschedule</span>' : ''}</div>`;
+    msg = `<p class="pv-label">1. The reminder (email)</p><div class="mail"><div class="mail-h">From <b>${LOC.name}</b> · Reply-to ${esc(S.replyTo)}<br>Subject: <b>Reminder: Biscuit's groom ${day.replace(/, Tue Dec 8/,'')}</b></div>
+      <div class="mail-b">Hi Jordan,<br>A reminder about Biscuit's appointment.<div class="appt"><b>Full groom${groomer}</b><br>${day.charAt(0).toUpperCase()+day.slice(1)}<br>${LOC.address} · ${LOC.phone}</div>${btns}</div></div>`;
+  }
+  let land = '';
+  if (g !== 'remind') {
+    const tab = g === 'confirm' ? 'confirm' : landingTab;
+    const tabs = g === 'reschedule' ? `<div class="tabs" role="group" aria-label="Which tap to preview">
+      <button type="button" class="tab" data-tab="confirm" aria-pressed="${tab==='confirm'}">Confirm</button>
+      <button type="button" class="tab" data-tab="reschedule" aria-pressed="${tab==='reschedule'}">Reschedule</button></div>` : '';
+    const body = tab === 'confirm'
+      ? (S.channel === 'text'
+          ? `<div class="phone"><div class="bubble me">YES</div><div class="bubble">Thanks Jordan, Biscuit is confirmed for Tue Dec 8 at 10:30 AM. See you at ${LOC.address}.</div></div>`
+          : `<div class="landing"><b>✓ Biscuit is confirmed</b><br>Tue Dec 8 at 10:30 AM, ${LOC.address}.</div>`)
+        + `<p class="hint" style="margin:6px 0 0">Your schedule shows the appointment as <b>Confirmed</b>.</p>`
+      : `<div class="landing"><b>Pick a new time for Biscuit's full groom</b><div class="slots"><span class="slot">Wed 9:00 AM</span><span class="slot">Wed 1:30 PM</span><span class="slot">Thu 11:00 AM</span><span class="slot">Fri 10:30 AM</span></div>
+         <span style="color:var(--muted);font-size:13px">${LOC.bookingUrl} · Open until ${S.cutoff} hours before the visit</span></div>
+         <p class="hint" style="margin:6px 0 0">The Tue 10:30 AM slot opens for other customers once Jordan picks a new time.</p>`;
+    land = `<div><p class="pv-label">2. After they ${S.channel === 'text' && tab === 'confirm' ? 'reply' : 'tap'}</p>${tabs}${body}</div>`;
+  }
+  $('preview').innerHTML = `<div>${msg}<a class="edit-link" href="#">Edit the wording</a></div>${land}`;
+  $('preview').querySelectorAll('.tab').forEach(b => b.onclick = () => { landingTab = b.dataset.tab; render(); });
+}
+
+function renderChecks(d){
+  const rows = [];
+  if (!LOC.hasText) rows.push([0,'No texting number for this location','Text reminders are unavailable. Email still works.','Get a texting number']);
+  else rows.push([1,'Texting number connected', `Texts come from ${LOC.textNumber}.`]);
+  if (S.channel === 'text') rows.push([d.missing?0:1, `${LOC.withMobile} of ${LOC.booked} booked customers have a mobile number`, d.missing ? `${d.missing} won't get a reminder.` : 'Everyone booked will get one.', 'Add missing numbers']);
+  else rows.push([d.missing?0:1, `${LOC.withEmail} of ${LOC.booked} booked customers have an email address`, d.missing ? `${d.missing} won't get a reminder.` : 'Everyone booked will get one.', 'Add missing emails']);
+  if (LOC.hasBooking) rows.push([1,'Online booking page is live', `Reschedule links open ${LOC.bookingUrl}.`]);
+  else rows.push([0,'No online booking page', S.goal === 'reschedule' ? 'Reschedule buttons are left out. Customers can still confirm.' : 'The reschedule option is unavailable.', 'Set up the booking page']);
+  rows.push([1,'Address and phone on file', `${LOC.address} and ${LOC.phone} appear in every reminder.`]);
+  rows.sort((a,b) => a[0] - b[0]);
+  $('checks').innerHTML = rows.map(r => `<li class="${r[0]?'pass':'fail'}"><span class="m" aria-hidden="true">${r[0]?'✓':'!'}</span>
+    <div><b><span class="sr-only">${r[0]?'Passed: ':'Problem: '}</span>${r[1]}</b><p>${r[2]}${r[3]?` <a href="#">${r[3]}</a>`:''}</p></div></li>`).join('');
+}
+
+function renderTiming(){
+  $('timingText').innerHTML = S.when === '2h' ? `Sends <b>2 hours before</b> each appointment.` : `Sends <b>${whenPhrase()}</b> the appointment at <b>${S.time}</b>.`;
+  $('when').value = S.when; $('time').value = S.time; $('timeWrap').hidden = S.when === '2h';
+}
+
+function renderAdv(){
+  $('notifyDesk').checked = S.notifyDesk; if ($('replyTo').value !== S.replyTo) $('replyTo').value = S.replyTo; $('showGroomer').checked = S.showGroomer;
+  const n = ['notifyDesk','replyTo','showGroomer'].filter(k => S[k] !== DEF[k]).length;
+  $('advNote').textContent = n ? `· Differs from your business defaults in ${n} place${n>1?'s':''}` : '· Same as your business defaults';
+  $('resetAdv').hidden = !n;
+}
+
+function render(){
+  const d = derived();
+  renderStatus(d); renderChannel(d);
+  const off = S.channel === 'off';
+  $('later').hidden = off; $('offNote').hidden = !off;
+  $('offNote').textContent = `Customers at ${LOC.name} won't get a reminder before their appointment. ${LOC.booked} customers are booked in the next 7 days.`;
+  if (!off) { renderGoal(d); renderPreview(d); renderChecks(d); renderTiming(); }
+  renderAdv();
+  const dirty = JSON.stringify(S) !== saved;
+  $('barMsg').textContent = dirty ? 'Unsaved changes' : 'No unsaved changes';
+}
+function setS(p){ Object.assign(S, p); render(); }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+document.querySelectorAll('input[name=channel]').forEach(i => i.onchange = () => setS({channel:i.value}));
+document.querySelectorAll('input[name=goal]').forEach(i => i.onchange = () => setS({goal:i.value}));
+$('cutoff').onchange = e => setS({cutoff:e.target.value});
+$('resetGoal').onclick = () => setS({goal:DEF.goal});
+$('timingBtn').onclick = () => { const o = $('timingEdit').hidden; $('timingEdit').hidden = !o; $('timingBtn').setAttribute('aria-expanded', o); $('timingBtn').textContent = o ? 'Done' : 'Change'; };
+$('when').onchange = e => setS({when:e.target.value});
+$('time').onchange = e => setS({time:e.target.value});
+$('notifyDesk').onchange = e => setS({notifyDesk:e.target.checked});
+$('showGroomer').onchange = e => setS({showGroomer:e.target.checked});
+$('replyTo').oninput = e => { S.replyTo = e.target.value; render(); };
+$('resetAdv').onclick = () => setS({notifyDesk:DEF.notifyDesk, replyTo:DEF.replyTo, showGroomer:DEF.showGroomer});
+$('mkText').onchange = e => { LOC.hasText = e.target.checked; render(); };
+$('mkBook').onchange = e => { LOC.hasBooking = e.target.checked; render(); };
+$('save').onclick = () => { saved = JSON.stringify(S); render(); $('barMsg').textContent = 'Saved'; };
+$('cancel').onclick = () => { S = JSON.parse(saved); render(); };
+render();
+</script>
+</body>
+</html>
