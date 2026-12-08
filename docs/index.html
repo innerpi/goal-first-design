@@ -8,7 +8,7 @@
 <meta property="og:title" content="Goal-first design">
 <meta property="og:description" content="Admin and settings pages that start with what the user wants to happen. A Claude Code skill by Dan Goneau.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta property="og:image" content="https://innerpi.github.io/goal-first-design/images/hero-20261207-2055.png">
+<meta property="og:image" content="https://innerpi.github.io/goal-first-design/images/hero-20261207-2153.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
@@ -20,21 +20,21 @@
   --code:#f3f4f6; --shadow:0 1px 2px rgba(16,24,40,.05),0 8px 24px rgba(16,24,40,.06);
   --sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --serif:"IBM Plex Serif",Georgia,serif; --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
-  color-scheme:light;
+  --dim:none; color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
     --bg:#0f1115; --bg2:#161a20; --bg3:#1d222a; --ink:#eceef1; --ink2:#b9bfc8; --ink3:#8b93a0;
     --line:#262c35; --line2:#353c47; --accent:#8ea2ff; --accent-bg:#1b2140;
     --ok:#56c27a; --ok-bg:#12261a; --warn:#e0b44f; --warn-bg:#2a2210; --bad:#f08a80; --bad-bg:#2c1513;
-    --code:#1a1f27; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;
+    --code:#1a1f27; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); --dim:brightness(.88); color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f1115; --bg2:#161a20; --bg3:#1d222a; --ink:#eceef1; --ink2:#b9bfc8; --ink3:#8b93a0;
   --line:#262c35; --line2:#353c47; --accent:#8ea2ff; --accent-bg:#1b2140;
   --ok:#56c27a; --ok-bg:#12261a; --warn:#e0b44f; --warn-bg:#2a2210; --bad:#f08a80; --bad-bg:#2c1513;
-  --code:#1a1f27; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); color-scheme:dark;
+  --code:#1a1f27; --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25); --dim:brightness(.88); color-scheme:dark;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
@@ -80,6 +80,7 @@ h1{font:500 clamp(36px,5vw,56px)/1.05 var(--serif);letter-spacing:-.02em;margin:
 .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:8px;font:600 14px var(--sans);text-decoration:none;border:1px solid var(--ink);background:var(--ink);color:var(--bg)}
 .btn.ghost{background:transparent;color:var(--ink);border-color:var(--line2)}
 .btn:hover{opacity:.9}
+.hero .frame{margin-top:32px}
 
 /* sections */
 section{padding:64px 0 8px;border-bottom:1px solid var(--line)}
@@ -96,13 +97,14 @@ p{margin:0 0 16px}
 figure{margin:24px 0 32px}
 figcaption{font-size:13px;color:var(--ink3);margin-top:10px}
 .frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2);box-shadow:var(--shadow)}
-.ba{display:grid;gap:16px}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
 .tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:10px}
 .tag.before{background:var(--bad-bg);color:var(--bad)}
 .tag.after{background:var(--ok-bg);color:var(--ok)}
 .scroll-shot{max-height:620px;overflow:auto}
 a.frame{display:block}
 .frame img{width:100%}
+.frame img,.part img{filter:var(--dim)}
 .findings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 24px;padding:0;list-style:none}
 .findings li{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px;color:var(--ink2);background:var(--bg)}
 :is(.findings,.edges,.results)>:last-child:nth-child(odd){grid-column:1/-1}
@@ -175,7 +177,7 @@ td:first-child{font-weight:500;width:34%}
 
 /* install */
 .codeblock{border:1px solid var(--line);border-radius:10px;background:var(--code);margin:12px 0 20px}
-.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--ink3)}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--ink2)}
 .copy{border:1px solid var(--line2);background:var(--bg);color:var(--ink2);font:500 12px var(--sans);border-radius:6px;padding:4px 9px;cursor:pointer}
 pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 var(--mono);color:var(--ink)}
 
@@ -186,24 +188,32 @@ pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:
 .result h3{margin:4px 0 6px;font:600 15px var(--sans)}
 .result p{margin:0;font-size:14px;color:var(--ink2)}
 .pass{color:var(--ok);font-weight:600}
+.limits{margin:16px 0 0;font-size:14.5px;color:var(--ink2);max-width:780px}
 
 footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
 
 /* responsive */
 @media (max-width:1040px){
   .shell{grid-template-columns:1fr}
-  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);padding:16px}
+  html{scroll-padding-top:110px}
+  .side{z-index:5;height:auto;background:var(--bg);border-right:0;border-bottom:1px solid var(--line);padding:12px 16px 8px}
+  .side nav{mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
   .toc{display:flex;overflow-x:auto;gap:4px;padding-bottom:4px}
   .toc a{white-space:nowrap}
   .ver,.side-foot{display:none}
-  .brand{margin-bottom:12px}
+  .brand{margin-bottom:8px}
   main{padding:0 16px 64px}
+  .ba{grid-template-columns:1fr}
 }
 @media (max-width:720px){
   .trade,.uses,.findings,.edges,.results{grid-template-columns:1fr}
   .part{grid-template-columns:1fr}
   .part img{max-width:320px}
   .hero{padding-top:40px}
+  .meta{display:grid;grid-template-columns:1fr 1fr}
+  .meta div{border-right:0}
+  .meta div:nth-child(n+3){border-top:1px solid var(--line)}
+  .seg{display:none}
   .lede{font-size:18px}
   h2{font-size:27px}
   .demo{padding:10px}
@@ -262,6 +272,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
         <a class="btn ghost" href="#demo">Try the live mockup</a>
         <a class="btn ghost" href="https://github.com/innerpi/goal-first-design">GitHub</a>
       </div>
+      <div class="frame"><img src="images/hero-20261207-2153.png" alt="The redesigned Texts tab: a row of three buttons for how the text goes out, then three outcome cards. Photos + review is selected, Send their photos is greyed out with a Make album public link, and Ask for a review is available." width="1200" height="630"></div>
     </header>
 
     <section id="overview" aria-labelledby="h-overview">
@@ -291,30 +302,30 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
         <figure>
           <span class="tag before">Before</span>
           <a class="frame" href="images/before-automatic-tab-blurred-20261207-1115.png">
-            <img src="images/before-automatic-tab-blurred-20261207-1115.png" alt="The old Automatic tab: a log of skipped sends, then a long list of checkboxes and dropdowns, each labelled Business default" width="1020" height="1912" loading="lazy">
+            <img src="images/before-first-screen-20261207-2153.png" alt="First screen of the old Automatic tab: a checkbox, a log of skipped sends, then a list of dropdowns, each labelled Business default" width="760" height="1000" loading="lazy">
           </a>
-          <figcaption>The old "Automatic" tab: 15 equal-weight controls. A second tab, "This event", held only the event name. <a href="images/before-automatic-tab-blurred-20261207-1115.png">Open full size</a></figcaption>
+          <figcaption>The old "Automatic" tab: 15 equal-weight controls. A second tab, "<a href="images/before-this-event-tab-20261207-1115.png">This event</a>", held only the event name. <a href="images/before-automatic-tab-blurred-20261207-1115.png">Open full size</a></figcaption>
         </figure>
         <figure>
           <span class="tag after">After</span>
-          <a class="frame" href="images/after-desktop-20261207-2055.png">
-            <img src="images/after-desktop-20261207-2055.png" alt="The redesigned Texts tab: a status sentence and timeline, then numbered sections with choice cards, a preview of the text and the page it opens, checks, timing and a closed Advanced section" width="2200" height="3817" loading="lazy">
+          <a class="frame" href="images/after-desktop-20261207-2153.png">
+            <img src="images/after-first-screen-20261207-2153.png" alt="First screen of the redesigned Texts tab: an on-hold status with Send the review text instead and Make album public buttons, a timeline of tries, then numbered sections with choice cards" width="1100" height="1050" loading="lazy">
           </a>
-          <figcaption>One page. Status at the top, then how, what, what guests see, and when. Rare settings closed in Advanced. <a href="images/after-desktop-20261207-2055.png">Open full size</a></figcaption>
+          <figcaption>One page. Status at the top, then how, what, what guests see, and when. Rare settings closed in Advanced. <a href="images/after-desktop-20261207-2153.png">Open full size</a></figcaption>
         </figure>
       </div>
       <figure>
         <span class="tag after">After · Phone, 375px</span>
         <div class="frame" style="max-width:300px">
-          <div class="scroll-shot" tabindex="0" role="region" aria-label="Phone screenshot, scrollable"><img src="images/after-phone-20261207-2055.png" alt="The redesigned Texts tab at phone width with cards stacked into full-width rows" width="750" height="5293" loading="lazy"></div>
+          <div class="scroll-shot" tabindex="0" role="region" aria-label="Phone screenshot, scrollable"><img src="images/after-phone-20261207-2153.png" alt="The redesigned Texts tab at phone width with cards stacked into compact rows" width="750" height="5943" loading="lazy"></div>
         </div>
-        <figcaption>At phone width the cards become compact rows, the two previews sit side by side, the timeline shows only the last and next send, and Save stays in reach. <a href="images/after-phone-20261207-2055.png">Open full size</a></figcaption>
+        <figcaption>At phone width the cards become compact rows, the preview shows one screen at a time, and Save stays in reach. <a href="images/after-phone-20261207-2153.png">Open full size</a></figcaption>
       </figure>
     </section>
 
     <section id="demo" aria-labelledby="h-demo">
       <div class="sec-head"><span class="sec-num">03</span><h2 id="h-demo">Live mockup</h2></div>
-      <div class="col"><p class="intro">This is the actual mockup, not a picture of it. The album is private, so the saved choice is on hold, one option is greyed out with a reason and a fix link, and the status sentence says what to do. Press Make album public to unlock every card, then pick a card and watch the preview, checks and status change. Try "Don't text" too.</p></div>
+      <div class="col"><p class="intro">This is the actual mockup, not a picture of it. It opens on hold because the album is private: the status offers "Send the review text instead" as the main fix and "Make album public…", which asks first, and one option is greyed out with the reason. Change a setting and an "After you save" line appears under the status, so you see the result before you save.</p></div>
       <div class="demo-bar">
         <div class="seg" role="group" aria-label="Preview width">
           <button type="button" aria-pressed="true" data-w="desktop">Desktop</button>
@@ -352,7 +363,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
         </article>
         <article class="part">
           <img src="images/parts/p4-checks.svg" alt="A list of checks with one warning first and a Fix link, and three passing checks" width="320" height="180">
-          <div><h3><span class="code">P4</span>✓ / ! checks</h3>
+          <div><h3><span class="code">P4</span>Readiness checks (✓ / !)</h3>
             <p>Replace "only send if..." settings with the app checking those facts itself. Problems first, each with what it affects and a fix link. Passing checks stay visible so the owner sees what was checked.</p>
             <div class="uses"><div class="u"><b>Use</b>The outcome depends on facts the app already knows.</div><div class="s"><b>Skip</b>No such facts, or just one (show it inline).</div></div></div>
         </article>
@@ -386,12 +397,13 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
         <table>
           <thead><tr><th scope="col">Page type</th><th scope="col">What to use</th></tr></thead>
           <tbody>
-            <tr><td>Settings with one big decision</td><td><span class="yes">Full</span>Notifications, reminders, automated texts, sharing, follow-ups. The pattern's home.</td></tr>
+            <tr><td>Settings with one big decision</td><td><span class="yes">Full</span>Notifications to customers or guests, reminders, automated texts, sharing, follow-ups. The pattern's home.</td></tr>
             <tr><td>First-time setup, onboarding</td><td><span class="yes">Full</span>A real step-by-step flow is fine here, since it runs once. Checks become a "you're ready" list.</td></tr>
             <tr><td>Kiosk operator settings</td><td><span class="yes">Full</span>Behind the PIN, operators are owners.</td></tr>
             <tr><td>Integration settings</td><td><span class="part-fit">Partial</span>Only the ✓ / ! checks and a sync status sentence. No cards.</td></tr>
-            <tr><td>Simple toggles</td><td><span class="part-fit">Partial</span>A grouped list of switches with one-line descriptions. Advanced only if there are several rare settings.</td></tr>
             <tr><td>Destructive actions</td><td><span class="part-fit">Partial</span>A "what will happen" list and a typed or held confirmation. Never a choice card.</td></tr>
+            <tr><td>Simple toggles</td><td><span class="no">No</span>A grouped list of switches with one-line descriptions. Advanced only if there are several rare settings.</td></tr>
+            <tr><td>Owner's own notifications (email me when…)</td><td><span class="no">No</span>A plain toggle list grouped by event.</td></tr>
             <tr><td>Bug fixes, small changes</td><td><span class="no">No</span>Keep the layout. Suggest the pattern in one sentence.</td></tr>
             <tr><td>Data tables and lists</td><td><span class="no">No</span>Filters, search and bulk actions.</td></tr>
             <tr><td>Dashboards</td><td><span class="no">No</span>Normal dashboard practice.</td></tr>
@@ -495,7 +507,7 @@ mkdir -p ~/.claude/skills
 cp -R goal-first-design/goal-first-design ~/.claude/skills/</pre></div>
         <h3>Make it your default</h3>
         <p>Add this line to <code>~/.claude/CLAUDE.md</code>, then restart Claude Code:</p>
-        <div class="codeblock"><div class="code-head"><span>CLAUDE.md</span><button class="copy" type="button">Copy</button></div><pre>When building or redesigning a page, use the `goal-first-design` skill. Not for bug fixes.</pre></div>
+        <div class="codeblock"><div class="code-head"><span>CLAUDE.md</span><button class="copy" type="button">Copy</button></div><pre>When building or redesigning a settings, admin or setup page, use the `goal-first-design` skill. Not for bug fixes.</pre></div>
       </div>
     </section>
 
@@ -503,11 +515,12 @@ cp -R goal-first-design/goal-first-design ~/.claude/skills/</pre></div>
       <div class="sec-head"><span class="sec-num">11</span><h2 id="h-testing">Testing</h2></div>
       <div class="col"><p class="intro">Every test ran Claude Code headless in a fresh project with the skill installed, 3 runs per case. Timed-out runs are reported separately, not counted as passes. Full method, limits and raw results are in <a href="https://github.com/innerpi/goal-first-design/blob/main/evals/RESULTS-20261207-2141.md">evals/RESULTS-20261207-2141.md</a>.</p></div>
       <div class="results" id="results">
-        <div class="result"><span class="k">Trigger test · real install</span><h3>18 of 18 correct</h3><p>54 of 54 runs. Includes 6 near-misses: dark-mode toggle, owner's own email alerts, API keys, users and roles (no), a three-toggle privacy page and an onboarding wizard (yes).</p></div>
+        <div class="result"><span class="k">Trigger test · clean project</span><h3>18 of 18 correct</h3><p>54 of 54 runs. Includes 6 near-misses: dark-mode toggle, owner's own email alerts, API keys, users and roles (no), a three-toggle privacy page and an onboarding wizard (yes).</p></div>
         <div class="result"><span class="k">Behaviour · should apply</span><h3>40 of 42 assertions</h3><p>Notification settings and booking reminders, 3 runs each, against 7 written checks. Without the skill: 21 of 42.</p></div>
         <div class="result"><span class="k">Blind grading</span><h3>8.8 vs 5.3 out of 10</h3><p>A separate agent scored the pages without knowing which used the skill. Every page built with the skill scored above every page built without it.</p></div>
         <div class="result"><span class="k">Behaviour · should not apply</span><h3>Never used</h3><p>A bookings table and a bug fix. The skill was not used, and the bug fix left the layout alone.</p></div>
       </div>
+      <p class="limits">These tests have limits. The samples are small (3 runs each). The grader is the same model that built the pages, and its rubric mirrors the skill. The trigger runs loaded only project-level skills, so the skill had less competition than in normal use. In all 3 API-keys runs Claude read SKILL.md without invoking it, which the test counts as not triggered. See <a href="https://github.com/innerpi/goal-first-design/blob/main/evals/RESULTS-20261207-2141.md#limits">Limits in the results file</a>.</p>
     </section>
 
     <footer>

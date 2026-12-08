@@ -4,7 +4,7 @@
 
 By Dan Goneau · MIT License · [Showcase and live demo](https://innerpi.github.io/goal-first-design/)
 
-![The redesigned Texts tab: a compact "how it goes out" choice, then three outcome cards, one selected and one greyed out with a fix link](docs/images/hero-20261207-2055.png)
+![The redesigned Texts tab: a row of three buttons for how the text goes out, then three outcome cards, one selected and one greyed out with a Make album public link](docs/images/hero-20261207-2153.png)
 
 ## What it does
 
@@ -35,9 +35,9 @@ The case study is the Texts tab in [boothroll.com](https://boothroll.com), which
 
 | Desktop | Phone (375px) |
 |---|---|
-| <img src="docs/images/after-desktop-20261207-2055.png" alt="The redesigned Texts tab at desktop width" width="520"> | <img src="docs/images/after-phone-20261207-2055.png" alt="The redesigned Texts tab at phone width, with cards as compact rows" width="220"> |
+| <img src="docs/images/after-desktop-20261207-2153.png" alt="The redesigned Texts tab at desktop width" width="520"> | <img src="docs/images/after-phone-20261207-2153.png" alt="The redesigned Texts tab at phone width, with cards as compact rows" width="220"> |
 
-[Open the live mockup](https://innerpi.github.io/goal-first-design/mockup.html). It starts with a real problem: the album is private, so the saved choice is on hold. Press **Make album public**, then click the cards. The preview, checks and status sentence change with each choice.
+[Open the live mockup](https://innerpi.github.io/goal-first-design/mockup.html): it opens on hold because the album is private, offers **Send the review text instead** as the main fix and **Make album public…** (which asks first), and greys out one option. Any unsaved change shows an "After you save" line under the status.
 
 ## The six parts
 
@@ -48,7 +48,7 @@ Use only the parts a page needs.
 | <img src="docs/images/parts/p1-numbered-sections.svg" width="160" alt="Three numbered sections stacked down the page"> | **1. Numbered sections** | The order matters: how, then what, then preview, then when | Sections are independent |
 | <img src="docs/images/parts/p2-choice-cards.svg" width="160" alt="Three choice cards, one selected, one greyed out with a fix link"> | **2. Choice cards** | The main decision has 2 to 4 options with different outcomes. Each card shows what the end user goes through. | 5+ options, wording-only differences or a plain on/off |
 | <img src="docs/images/parts/p3-live-preview.svg" width="160" alt="Two phone screens: the text message, then the page it opens"> | **3. Live preview** | Someone receives or sees something that changes with the settings. Use real values. | Nothing visible results |
-| <img src="docs/images/parts/p4-checks.svg" width="160" alt="A list of checks, one warning first with a Fix link, three passing"> | **4. ✓ / ! checks** | The outcome depends on facts the app already knows. Problems first, each with a fix link. | No such facts |
+| <img src="docs/images/parts/p4-checks.svg" width="160" alt="A list of checks, one warning first with a Fix link, three passing"> | **4. Readiness checks (✓ / !)** | The outcome depends on facts the app already knows. Problems first, each with a fix link. | No such facts |
 | <img src="docs/images/parts/p5-status-timeline.svg" width="160" alt="A green status sentence above a timeline of skipped, next and pending sends"> | **5. Status sentence and timeline** | The thing runs over time on its own. One plain sentence at the top, with a fix button. | It takes effect instantly |
 | <img src="docs/images/parts/p6-timing-advanced.svg" width="160" alt="A timing sentence with a Change button, and a closed Advanced row"> | **6. Timing sentence and Advanced** | There is a schedule, or there are rarely changed settings | No time element, or only one or two rare settings |
 
@@ -143,7 +143,7 @@ cp -R goal-first-design/goal-first-design ~/.claude/skills/
 Restart Claude Code. To make it your default, add this line to `~/.claude/CLAUDE.md`:
 
 ```markdown
-When building or redesigning a page, use the `goal-first-design` skill. Not for bug fixes.
+When building or redesigning a settings, admin or setup page, use the `goal-first-design` skill. Not for bug fixes.
 ```
 
 ## What's in this repo
@@ -158,7 +158,7 @@ goal-first-design/              The skill (this folder is what gets installed)
     accessibility.md            Keyboard, screen reader, contrast, touch
     mockups.md                  How to build and check a clickable mockup
   examples/
-    texts-tab-mockup-20261207-2055.html   The worked example
+    texts-tab-mockup-20261207-2153.html   The worked example
 docs/                           The showcase site (GitHub Pages)
   archive/                      Earlier versions of the worked example
 scripts/sync-mockup.sh          Copies the newest example to docs/mockup.html
@@ -177,7 +177,7 @@ Every test ran Claude Code headless (`claude -p`) in a fresh project with the sk
 | Blind grading of those pages by a separate agent that did not know which used the skill | 8.8 out of 10 with the skill, 5.3 without |
 | Should not apply: a bookings table and a bug fix | Skill never used. The bug fix kept the layout. |
 
-The results file also lists what these tests do not prove, such as small samples and a grader that is the same model. Details, raw results and every page the agents built: [`evals/RESULTS-20261207-2141.md`](evals/RESULTS-20261207-2141.md).
+Limits: the samples are small (3 runs each), the grader is the same model and its rubric mirrors the skill, the trigger runs loaded only project-level skills, and in all 3 API-keys runs Claude read SKILL.md without invoking it. Details, raw results and every page the agents built: [`evals/RESULTS-20261207-2141.md`](evals/RESULTS-20261207-2141.md).
 
 ## Credits
 
