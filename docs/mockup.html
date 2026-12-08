@@ -4,392 +4,441 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Texts Tab Mockup</title>
+<!--
+  Worked example for the goal-first-design skill.
+  Copy its structure, not its look: fonts and colours belong to the app being designed.
+  All behaviour lives in one state object (draft) and one render() function at the bottom.
+-->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f7f5f0; --card:#ffffff; --line:#e7e2d8; --line2:#d8d1c3;
-  --ink:#1b1a18; --soft:#5f5a52; --dim:#8f887c;
-  --gold:#b08d57; --gold-bg:#f6efe2; --green:#3f7a55; --green-bg:#e9f3ec;
-  --amber:#b7791f; --amber-bg:#fbf1e0; --red:#b4483c;
+  --bg:#f7f5f0; --card:#fff; --line:#e7e2d8; --line2:#d8d1c3;
+  --ink:#1b1a18; --soft:#5f5a52; --dim:#6f695f;
+  --accent:#b08d57; --accent-ink:#8a6a35; --accent-bg:#f6efe2;
+  --good:#3f7a55; --good-bg:#e9f3ec; --warn:#8a5a00; --warn-bg:#fbf1e0;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:Montserrat,system-ui,sans-serif;
 }
 *{box-sizing:border-box}
-body{margin:0;font-family:Montserrat,sans-serif;color:var(--ink);font-size:14px}
-.top{background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:14px 28px;flex-wrap:wrap;gap:10px}
-.top h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:26px;margin:0}
-.nav{display:flex;gap:26px;font-size:11px;letter-spacing:.16em;color:var(--dim)}
-.nav span.on{color:var(--ink);border-bottom:2px solid var(--gold);padding-bottom:10px}
-.wrap{max-width:1080px;margin:0 auto;padding:18px 0 10px}
-.page{background:var(--bg);border-radius:8px;overflow:hidden;color:var(--ink)}
-.page .wrap,.page .save{padding-left:16px;padding-right:16px}
-.label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 10px}
-h2{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:28px;margin:0 0 4px}
-.sub{color:var(--soft);margin:0 0 20px;line-height:1.5}
-.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:26px 28px;margin-bottom:18px}
-.step{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
-.step h3{font-family:"Cormorant Garamond",serif;font-size:23px;font-weight:500;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans)}
+button{font:inherit;color:inherit;cursor:pointer}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px}
+
+/* frame */
+.top{background:var(--card);border-bottom:1px solid var(--line);padding:14px 28px 0}
+.top h1{font:500 26px var(--serif);margin:0 0 10px}
+.tabs{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
+.tabs a{font-size:11px;letter-spacing:.16em;color:var(--dim);text-decoration:none;padding:6px 0 12px;white-space:nowrap}
+.tabs a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px 28px;margin-bottom:16px}
+.label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:500}
+.step{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.step h2{font:500 23px var(--serif);margin:0}
+.num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.hint{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:11px 16px;border-radius:3px}
+.btn.ghost{background:var(--card);color:var(--ink)}
+.link{background:none;border:0;padding:0;color:var(--accent-ink);text-decoration:underline;font-weight:600}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.sr{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 
 /* status */
-.status{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
-.banner{flex:1 1 320px;background:var(--amber-bg);border:1px solid #efd9b4;border-radius:6px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
-.banner.good{background:var(--green-bg);border-color:#cfe5d6}
-.banner b{display:block;margin-bottom:3px}
-.banner p{margin:0;color:var(--soft);line-height:1.45}
-.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;font:600 11px Montserrat;letter-spacing:.14em;text-transform:uppercase;padding:11px 16px;border-radius:3px;cursor:pointer}
-.btn.ghost{background:#fff;color:var(--ink)}
-.timeline{display:flex;align-items:flex-start;margin-top:18px;overflow-x:auto;padding-bottom:4px}
-.tl{flex:1;min-width:110px;text-align:center;position:relative}
-.tl:before{content:"";position:absolute;top:13px;left:-50%;width:100%;height:2px;background:var(--line2);z-index:0}
-.tl:first-child:before{display:none}
-.dot{width:28px;height:28px;border-radius:50%;margin:0 auto 8px;position:relative;z-index:1;display:grid;place-items:center;background:#fff;border:2px solid var(--line2)}
-.dot.skip{background:var(--amber-bg);border-color:var(--amber)}
-.dot.next{border-color:var(--gold);box-shadow:0 0 0 4px var(--gold-bg)}
-.dot.sent{background:var(--green);border-color:var(--green)}
-.tl .t{font-weight:600;font-size:12px}
-.tl .d{font-size:11px;color:var(--dim);margin-top:2px}
-.tl .s{font-size:11px;margin-top:4px}
-.s.skip{color:var(--amber)} .s.next{color:var(--gold);font-weight:600}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.banner>svg{font-size:22px;margin-top:1px;color:var(--dim)}
+.banner.warn{background:var(--warn-bg);border-color:#efd9b4}.banner.warn>svg{color:var(--warn)}
+.banner.good{background:var(--good-bg);border-color:#cfe5d6}.banner.good>svg{color:var(--good)}
+.banner b{display:block}
+.banner p{margin:2px 0 0;color:var(--soft)}
+.banner .btn{margin-top:12px}
+.timeline{display:flex;list-style:none;margin:18px 0 0;padding:0}
+.timeline li{flex:1;text-align:center;position:relative;font-size:11.5px;color:var(--dim)}
+.timeline li+li:before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--line2)}
+.dot{width:28px;height:28px;border-radius:50%;margin:0 auto 6px;position:relative;display:grid;place-items:center;background:var(--card);border:2px solid var(--line2);font-size:14px}
+.timeline b{display:block;color:var(--ink);font-size:12px}
+.timeline .held .dot{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.timeline .held em{color:var(--warn)}
+.timeline .next .dot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.timeline .next em{color:var(--accent-ink);font-weight:600}
+.timeline em{font-style:normal;display:block;margin-top:2px}
 
-/* segmented */
-.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.opt{border:1.5px solid var(--line2);border-radius:6px;padding:16px;cursor:pointer;background:#fff;display:flex;gap:12px;align-items:flex-start;transition:.15s}
-.opt:hover{border-color:var(--gold)}
-.opt.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
-.opt .ic{width:36px;height:36px;border-radius:50%;background:var(--gold-bg);display:grid;place-items:center;flex:none;color:var(--gold)}
-.opt.on .ic{background:var(--ink);color:#fff}
-.opt b{display:block;margin-bottom:3px;font-size:14px}
-.opt span{color:var(--soft);font-size:12.5px;line-height:1.4}
-.field{margin-top:18px}
-.field label{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
-.field input{width:100%;max-width:520px;border:1px solid var(--line2);border-radius:4px;padding:12px 14px;font:14px Montserrat;background:#fcfbf8}
-.hint{font-size:12px;color:var(--dim);margin-top:6px}
+/* step 1: compact gating choice */
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--line2);border-radius:40px;cursor:pointer;font-weight:500}
+.seg label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}
+.seg label:has(:focus-visible){outline:3px solid var(--accent-ink);outline-offset:3px}
 
-/* goals */
+/* step 2: outcome cards */
+.changed{font-size:12px;color:var(--soft);margin-left:auto}
 .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.goal{border:1.5px solid var(--line2);border-radius:8px;padding:20px 16px 16px;cursor:pointer;background:#fff;position:relative;display:flex;flex-direction:column;transition:.15s}
-.goal:hover{border-color:var(--gold);transform:translateY(-2px)}
-.goal.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 8px 24px rgba(0,0,0,.06)}
-.goal.off{opacity:.45;cursor:not-allowed;transform:none}
-.goal .big{width:58px;height:58px;border-radius:14px;background:var(--gold-bg);color:var(--gold);display:grid;place-items:center;margin-bottom:14px}
-.goal.on .big{background:var(--ink);color:#fff}
-.goal h4{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0 0 4px}
-.goal .promise{color:var(--soft);margin:0 0 16px;line-height:1.45;font-size:13px}
-.tag{position:absolute;top:14px;right:14px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:var(--gold);color:#fff;padding:4px 8px;border-radius:20px}
-.why{font-size:12px;color:var(--amber);margin:-6px 0 12px;display:none}
-.goal.off .why{display:block}
-.flow{border-top:1px dashed var(--line2);padding-top:14px;margin-top:auto}
-.flow .fl{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:10px}
-.fstep{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--soft);margin-bottom:6px}
-.fstep i{width:24px;height:24px;border-radius:50%;background:#f2eee6;display:grid;place-items:center;flex:none;font-style:normal;font-size:12px}
-.arrow{margin:0 0 6px 11px;color:var(--line2);font-size:12px;line-height:1}
-.branch{display:flex;gap:6px;flex-wrap:wrap;margin-left:34px}
-.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#f2eee6;color:var(--soft)}
-.pill.g{background:var(--green-bg);color:var(--green)}
-.pill.b{background:#f7e7e4;color:var(--red)}
-.pill.p{background:var(--gold-bg);color:#8a6a35}
-.choose{margin-top:16px;text-align:center;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;padding:10px;border-radius:3px;border:1px solid var(--line2);color:var(--soft)}
-.goal.on .choose{background:var(--ink);border-color:var(--ink);color:#fff}
+.goal{position:relative;border:1.5px solid var(--line2);border-radius:8px;background:var(--card);display:flex;flex-direction:column}
+.goal label{display:flex;flex-direction:column;gap:6px;padding:20px 18px 18px;cursor:pointer;flex:1}
+.goal .big{width:52px;height:52px;border-radius:14px;background:var(--accent-bg);color:var(--accent-ink);display:grid;place-items:center;font-size:26px;margin-bottom:8px}
+.goal .title{font:600 23px/1.15 var(--serif)}
+.goal .promise{color:var(--soft);font-size:13px}
+.path{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:auto;padding-top:14px;border-top:1px dashed var(--line2);font-size:12px;color:var(--soft)}
+.path span+span:before{content:"→ ";color:var(--accent)}
+.goal:hover{border-color:var(--accent)}
+.goal:has(:checked){border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 8px 24px rgba(0,0,0,.06)}
+.goal:has(:checked) .big{background:var(--ink);color:#fff}
+.goal:has(:checked) label:after{content:"Selected";position:absolute;top:16px;right:16px;font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;background:var(--ink);color:#fff;padding:4px 8px;border-radius:20px}
+.goal:has(:focus-visible){outline:3px solid var(--accent-ink);outline-offset:3px}
+.goal:has(:disabled){border-style:dashed}
+.goal:has(:disabled) label{cursor:not-allowed}
+.goal:has(:disabled) label>*{opacity:.5}
+.why{margin:0;padding:10px 18px 14px;font-size:12.5px;color:var(--warn)}
 
-/* preview */
-.pv{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:start}
-.phones{display:flex;gap:18px;align-items:center}
-.phone{width:210px;height:420px;border-radius:30px;background:#111;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
-.scr{width:100%;height:100%;border-radius:22px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
-.sms .bar{background:#f4f4f6;padding:16px 10px 10px;text-align:center;font-size:11px;border-bottom:1px solid #e5e5ea}
-.sms .bar .av{width:30px;height:30px;border-radius:50%;background:#c9c9ce;margin:0 auto 4px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:12px}
-.bubble{margin:16px 10px;background:#e9e9eb;border-radius:16px;padding:10px 12px;font-size:11.5px;line-height:1.4;font-family:-apple-system,Helvetica,sans-serif}
-.bubble a{color:#0a63d6}
-.edit{font-size:12px;color:var(--gold);text-decoration:underline;cursor:pointer;margin-top:8px;display:inline-block}
-.gp{padding:22px 14px;text-align:center;flex:1;display:flex;flex-direction:column;background:#fbfaf7}
-.gp .logo{font-family:"Cormorant Garamond",serif;font-weight:600;font-size:18px;margin-bottom:12px}
-.gp .q{font-family:"Cormorant Garamond",serif;font-size:17px;margin:0 0 12px}
-.gp .row{border:1px solid var(--line2);border-radius:10px;padding:10px;margin-bottom:8px;text-align:left;font-size:11.5px;background:#fff}
-.gp .row b{display:block;font-size:12px}
-.gp .row small{color:var(--dim)}
-.gp .ph{background:#1f3a2e;color:#fff;border-radius:10px;padding:11px;font-size:11.5px;font-weight:600;margin-top:6px}
-.gp .ph.big{margin-top:auto;margin-bottom:auto}
-.gp .tiny{font-size:10.5px;color:var(--dim);text-decoration:underline;margin-top:10px}
-.between{color:var(--gold);font-size:22px}
-.checks{display:flex;flex-direction:column;gap:10px}
-.chk{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:#faf8f3;border:1px solid var(--line)}
-.chk .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:12px;color:#fff}
-.m.ok{background:var(--green)} .m.warn{background:var(--amber)}
-.chk b{display:block;font-size:13px}
-.chk span{font-size:12.5px;color:var(--soft);line-height:1.4}
+/* step 3: preview and checks */
+.pv{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start}
+.phones{display:flex;gap:16px}
+.phone{width:200px;height:380px;border-radius:28px;background:#111;padding:9px;font-size:11px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
+.scr{height:100%;border-radius:20px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
+.sms-bar{background:#f4f4f6;border-bottom:1px solid #e5e5ea;padding:14px 8px 8px;text-align:center}
+.av{width:28px;height:28px;border-radius:50%;background:#c9c9ce;color:#fff;display:grid;place-items:center;margin:0 auto 4px;font-weight:600}
+.bubble{margin:14px 10px;background:#e9e9eb;border-radius:16px;padding:9px 11px;font-family:-apple-system,Helvetica,sans-serif}
+.bubble u{color:#0a63d6}
+.page{background:#fbfaf7;padding:20px 12px 14px;text-align:center;gap:8px}
+.page .logo{font:600 1.6em var(--serif)}
+.page .q{font:500 1.5em/1.2 var(--serif);margin:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:1}
+.grid i{border-radius:4px;background:linear-gradient(135deg,#d9cbb3,#a89276)}
+.grid i:nth-child(3n){background:linear-gradient(135deg,#c7ccd4,#7f8896)}
+.cta{display:block;background:#1f3a2e;color:#fff;border-radius:9px;padding:9px;font-weight:600}
+.cta.alt{background:#fff;color:#1f3a2e;border:1px solid #1f3a2e}
+.stars{font-size:2em;color:#c9972b;letter-spacing:.1em;margin-top:auto}
+.page .small{color:var(--dim);margin:0 0 auto}
+.wording{margin-top:16px;max-width:416px}
+.wording label{display:block}
+.wording input{width:100%;border:1px solid var(--line2);border-radius:4px;padding:11px 13px;font:inherit;background:#fcfbf8}
+.wording .hint{display:flex;justify-content:space-between;gap:12px}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.checks li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:#faf8f3;border:1px solid var(--line)}
+.checks .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--good)}
+.checks .warn .m{background:var(--warn)}
+.checks .warn{background:var(--warn-bg);border-color:#efd9b4}
+.checks b{display:block;font-size:13px}
+.checks span{font-size:12.5px;color:var(--soft)}
 
-/* when */
+/* step 4, advanced, save */
 .when{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.sentence{font-family:"Cormorant Garamond",serif;font-size:22px}
-.sentence em{font-style:normal;border-bottom:2px solid var(--gold)}
-.adv{display:flex;justify-content:space-between;align-items:center;cursor:pointer}
-.adv .advt{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:500;margin:0}
-.adv-body{display:none;margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
-.adv-body.open{display:block}
-.adv-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
-.adv-row span:last-child{color:var(--soft)}
-.toggle{width:36px;height:20px;border-radius:20px;background:var(--green);position:relative;flex:none}
-.toggle:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;right:2px}
-.diff{font-size:12px;color:var(--soft);display:flex;align-items:center;gap:8px}
-.gd{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
-.save{padding:0 0 10px;display:flex;justify-content:flex-end;gap:10px}
-.hidden{display:none!important}
-.opt:focus-visible,.goal:focus-visible,.adv:focus-visible,.btn:focus-visible,.edit:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-.adv{background:none;border:0;width:100%;font:inherit;color:inherit;text-align:left;padding:0}
-.edit{background:none;border:0;padding:0;font:inherit;font-size:12px}
-@media (prefers-reduced-motion:reduce){.goal,.opt{transition:none}.goal:hover{transform:none}}
+.sentence{font:500 22px var(--serif);margin:0}
+.sentence em{font-style:normal;box-shadow:inset 0 -2px var(--accent)}
+.adv summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary:after{content:"▾";color:var(--dim)}
+.adv[open] summary:after{content:"▴"}
+.adv summary span:first-child{font:500 21px var(--serif)}
+.adv summary span+span{margin-left:auto;font-size:12px;color:var(--dim)}
+.adv ul{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
+.adv li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.adv li span:last-child{color:var(--soft)}
+.switch{appearance:none;width:36px;height:20px;border-radius:20px;background:var(--line2);position:relative;margin:0;cursor:pointer;flex:none}
+.switch:checked{background:var(--good)}
+.switch:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
+.switch:checked:after{left:18px}
+.savebar{position:sticky;bottom:0;display:flex;justify-content:flex-end;align-items:center;gap:10px;padding:12px 0;background:var(--bg);border-top:1px solid var(--line)}
+.savebar span{margin-right:auto;font-size:12.5px;color:var(--warn);font-weight:500}
 
-@media (max-width:900px){.pv{grid-template-columns:1fr}.phones{justify-content:center}}
+@media (max-width:900px){.pv{grid-template-columns:1fr}}
 @media (max-width:640px){
-  .seg,.goals{grid-template-columns:1fr}
-  .pv{grid-template-columns:1fr}
-  .phones{justify-content:center}
-  .phones{flex-direction:column;gap:10px}
-  .between{transform:rotate(90deg)}
-  .phone{width:200px;height:400px}
-  .nav{display:none}
-  .card{padding:20px 16px}
+  .top{padding:12px 16px 0}
+  .card{padding:18px 16px}
+  .timeline li:not(.keep),.timeline li:before{display:none}
+  .timeline .keep+.keep:before{display:block}
+  .goals{grid-template-columns:1fr;gap:10px}
+  .goal label{display:grid;grid-template-columns:40px 1fr;column-gap:12px;row-gap:2px;padding:14px}
+  .goal .big{width:40px;height:40px;font-size:20px;border-radius:10px;margin:0;grid-row:span 3}
+  .goal .title{font-size:20px;padding-right:72px}
+  .path{padding-top:8px;margin-top:4px}
+  .goal:has(:checked) label:after{top:14px;right:14px}
+  .why{padding:0 14px 12px 66px}
+  .goal:has(:disabled) :is(.promise,.path){display:none}
+  .phones{gap:10px}
+  .phone{width:calc(50% - 5px);height:300px;font-size:9.5px;border-radius:22px;padding:7px}
+  .scr{border-radius:16px}
+  .sentence{font-size:20px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="page">
 
-<div class="top">
-  <h1>2026.12.05 - Roaming Photographer</h1>
-  <div class="nav"><span>PHOTOS</span><span>TEMPLATES</span><span>GIFS</span><span>VIDEOS</span><span class="on">TEXTS</span><span>SHARING STATION</span></div>
-</div>
+<svg hidden>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-both" viewBox="0 0 24 24"><path d="M2 9a2 2 0 012-2h1.5L7 5h5l1.5 2H15a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2z"/><circle cx="9.5" cy="12" r="3"/><path d="M20 3l.9 1.9 2.1.3-1.5 1.4.4 2.1-1.9-1-1.9 1 .4-2.1L17 5.2l2.1-.3z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></symbol>
+</svg>
 
-<div class="wrap">
+<header class="top">
+  <h1>Holiday Gala · Dec 5</h1>
+  <nav class="tabs" aria-label="Event">
+    <a href="#">PHOTOS</a><a href="#">TEMPLATES</a><a href="#">GIFS</a><a href="#">VIDEOS</a><a href="#" aria-current="page">TEXTS</a><a href="#">SHARING STATION</a>
+  </nav>
+</header>
 
-  <!-- STATUS -->
-  <div class="card">
-    <p class="label">Status</p>
-    <div class="status">
-      <div class="banner" id="banner" role="status" aria-live="polite">
-        <svg id="bIcon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b7791f" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></svg>
-        <div><b id="bannerT">Nothing has gone out yet: this album is private.</b><p id="bannerP">Private albums can't share photos. Pick "Google review" below and the next send on Dec 8 will ask the 42 guests for a review.</p></div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:6px;min-width:150px">
-        <div style="font-family:'Cormorant Garamond',serif;font-size:34px;line-height:1">42</div>
-        <div style="font-size:12px;color:var(--dim)">guests left a phone number</div>
+<main class="wrap">
+
+  <section class="card" aria-labelledby="h-status">
+    <h2 class="label" id="h-status">Status</h2>
+    <div class="banner" id="banner" role="status">
+      <svg><use id="bannerIcon" href="#i-alert"/></svg>
+      <div>
+        <b id="bannerTitle"></b>
+        <p id="bannerBody"></p>
+        <button type="button" class="btn" id="bannerFix" data-fix>Make album public</button>
       </div>
     </div>
-    <div class="timeline">
-      <div class="tl"><div class="dot skip"><svg width="12" height="12" viewBox="0 0 24 24" stroke="#b7791f" stroke-width="3"><path d="M5 19L19 5"/></svg></div><div class="t">Notice email</div><div class="d">Dec 5 · 7:00 PM</div><div class="s skip">Skipped</div></div>
-      <div class="tl"><div class="dot skip"><svg width="12" height="12" viewBox="0 0 24 24" stroke="#b7791f" stroke-width="3"><path d="M5 19L19 5"/></svg></div><div class="t">Main send</div><div class="d">Dec 6 · 10:00 AM</div><div class="s skip">Skipped</div></div>
-      <div class="tl"><div class="dot skip"><svg width="12" height="12" viewBox="0 0 24 24" stroke="#b7791f" stroke-width="3"><path d="M5 19L19 5"/></svg></div><div class="t">Catch-up 1</div><div class="d">Dec 7 · 10:00 AM</div><div class="s skip">Skipped</div></div>
-      <div class="tl"><div class="dot next" id="nextDot"></div><div class="t">Catch-up 2</div><div class="d">Dec 8 · 10:00 AM</div><div class="s next" id="nextS">Next</div></div>
-      <div class="tl"><div class="dot"></div><div class="t">Catch-up 3</div><div class="d">Dec 9 · 10:00 AM</div><div class="s" style="color:var(--dim)">Pending</div></div>
-    </div>
-  </div>
+    <ol class="timeline" id="timeline"></ol>
+  </section>
 
-  <!-- STEP 1 -->
-  <div class="card">
-    <div class="step"><div class="num">1</div><h3 id="modeH">How should this text go out?</h3></div>
-    <div class="seg" id="mode" role="radiogroup" aria-labelledby="modeH">
-      <div class="opt on" data-m="auto" role="radio" aria-checked="true" tabindex="0">
-        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
-        <div><b>Automatically</b><span>boothroll sends it for you the day after the event.</span></div>
-      </div>
-      <div class="opt" data-m="manual" role="radio" aria-checked="false" tabindex="-1">
-        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
-        <div><b>I'll send it myself</b><span>You choose the guests and press Send. Replaces the automatic send.</span></div>
-      </div>
-      <div class="opt" data-m="off" role="radio" aria-checked="false" tabindex="-1">
-        <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg></div>
-        <div><b>Don't text</b><span>No texts for this event.</span></div>
-      </div>
-    </div>
-    <div class="field" id="nameField">
-      <label>Event name guests will see</label>
-      <input value="the Holiday Gala">
-      <div class="hint">Guests read: "Thanks for visiting the photo booth at <b>the Holiday Gala</b>!"</div>
-    </div>
-  </div>
+  <section class="card" aria-labelledby="h-mode">
+    <div class="step"><span class="num">1</span><h2 id="h-mode">How should this text go out?</h2></div>
+    <fieldset class="seg" aria-labelledby="h-mode">
+      <label><input class="sr" type="radio" name="mode" value="auto"><svg><use href="#i-clock"/></svg>Automatically</label>
+      <label><input class="sr" type="radio" name="mode" value="manual"><svg><use href="#i-send"/></svg>I'll send it myself</label>
+      <label><input class="sr" type="radio" name="mode" value="off"><svg><use href="#i-off"/></svg>Don't text</label>
+    </fieldset>
+    <p class="hint" id="modeHint"></p>
+  </section>
+
+  <p class="card" id="offNote">Guests won't get a text for this event. Pick another option above to turn texts back on.</p>
 
   <div id="rest">
-  <!-- STEP 2 -->
-  <div class="card">
-    <div class="step"><div class="num">2</div><h3 id="goalH">What should the text do?</h3></div>
-    <p class="sub" style="margin-top:-8px">There are three options. Each one sends guests down a different path.</p>
-    <div class="goals" id="goals" role="radiogroup" aria-labelledby="goalH">
-
-      <div class="goal off" data-g="photos" role="radio" aria-checked="false" aria-disabled="true" tabindex="-1" aria-describedby="why-photos">
-        <div class="big"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 8a2 2 0 012-2h2l2-2h6l2 2h2a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><circle cx="12" cy="13" r="4"/></svg></div>
-        <h4>Send their photos</h4>
-        <p class="promise">Guests get a link straight to their photos.</p>
-        <div class="why" id="why-photos">Not available: this album is private.</div>
-        <div class="flow">
-          <div class="fl">What the guest gets</div>
-          <div class="fstep"><i>💬</i>A text with a link</div><div class="arrow">↓</div>
-          <div class="fstep"><i>📷</i>Taps "See your photos"</div><div class="arrow">↓</div>
-          <div class="fstep"><i>🖼</i>Opens the album</div>
-        </div>
-        <div class="choose">Choose</div>
-      </div>
-
-      <div class="goal off" data-g="both" role="radio" aria-checked="false" aria-disabled="true" tabindex="-1" aria-describedby="why-both">
-        <span class="tag">Most popular</span>
-        <div class="big"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 9a2 2 0 012-2h1.5L7 5h5l1.5 2H15a2 2 0 012 2v7a2 2 0 01-2 2H4a2 2 0 01-2-2z"/><circle cx="9.5" cy="12" r="3"/><path d="M19 4l1 2 2 .3-1.5 1.5.4 2.2L19 9l-1.9 1 .4-2.2L16 6.3l2-.3z" fill="currentColor" stroke="none"/></svg></div>
-        <h4>Photos + review</h4>
-        <p class="promise">Guests get their photos, and happy guests are asked for a Google review.</p>
-        <div class="why" id="why-both">Not available: this album is private.</div>
-        <div class="flow">
-          <div class="fl">What the guest gets</div>
-          <div class="fstep"><i>💬</i>A text with a link</div><div class="arrow">↓</div>
-          <div class="fstep"><i>❓</i>"How was the booth?"</div>
-          <div class="branch"><span class="pill g">Great → Google review</span><span class="pill b">Not great → private note to you</span><span class="pill p">Photos → album</span></div>
-        </div>
-        <div class="choose">Choose</div>
-      </div>
-
-      <div class="goal on" data-g="review" role="radio" aria-checked="true" tabindex="0" aria-describedby="why-review">
-        <div class="big"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg></div>
-        <h4>Google review</h4>
-        <p class="promise">Ask guests for a review only. No photos link. Works on private albums.</p>
-        <div class="why" id="why-review">Not available: add your Google review link in Settings.</div>
-        <div class="flow">
-          <div class="fl">What the guest gets</div>
-          <div class="fstep"><i>💬</i>A text with a link</div><div class="arrow">↓</div>
-          <div class="fstep"><i>❓</i>"How was the booth?"</div>
-          <div class="branch"><span class="pill g">Great → Google review</span><span class="pill b">Not great → private note to you</span></div>
-        </div>
-        <div class="choose">Selected</div>
-      </div>
-
+  <section class="card" aria-labelledby="h-goal">
+    <div class="step">
+      <span class="num">2</span><h2 id="h-goal">What should the text do?</h2>
+      <span class="changed" id="changed">Changed for this album · <button type="button" class="link" id="reset">Reset</button></span>
     </div>
-  </div>
+    <fieldset class="goals" aria-labelledby="h-goal">
+      <div class="goal">
+        <input class="sr" type="radio" name="goal" value="photos" id="g-photos" aria-labelledby="t-photos">
+        <label for="g-photos">
+          <span class="big"><svg><use href="#i-camera"/></svg></span>
+          <span class="title" id="t-photos">Send their photos</span>
+          <span class="promise" id="p-photos">A link straight to their photos.</span>
+          <span class="path"><span>Text</span><span>Opens the album</span><span>Saves photos</span></span>
+        </label>
+        <p class="why" id="w-photos">Needs a public album. <button type="button" class="link" data-fix>Make album public</button></p>
+      </div>
+      <div class="goal">
+        <input class="sr" type="radio" name="goal" value="both" id="g-both" aria-labelledby="t-both">
+        <label for="g-both">
+          <span class="big"><svg><use href="#i-both"/></svg></span>
+          <span class="title" id="t-both">Photos + review</span>
+          <span class="promise" id="p-both">Their photos, with a link to review you on Google below them.</span>
+          <span class="path"><span>Text</span><span>Opens the album</span><span>Review link under the photos</span></span>
+        </label>
+        <p class="why" id="w-both">Needs a public album. <button type="button" class="link" data-fix>Make album public</button></p>
+      </div>
+      <div class="goal">
+        <input class="sr" type="radio" name="goal" value="review" id="g-review" aria-labelledby="t-review">
+        <label for="g-review">
+          <span class="big"><svg><use href="#i-star"/></svg></span>
+          <span class="title" id="t-review">Ask for a review</span>
+          <span class="promise" id="p-review">A link to review you on Google. No photos, so it works on private albums.</span>
+          <span class="path"><span>Text</span><span>Your Google review page</span></span>
+        </label>
+        <p class="why" id="w-review">Needs your Google review link. <button type="button" class="link">Add it in Settings</button></p>
+      </div>
+    </fieldset>
+  </section>
 
-  <!-- STEP 3 -->
-  <div class="card">
-    <div class="step"><div class="num">3</div><h3>What guests will see</h3></div>
+  <section class="card" aria-labelledby="h-preview">
+    <div class="step"><span class="num">3</span><h2 id="h-preview">What guests will see</h2></div>
     <div class="pv">
       <div>
         <div class="phones">
-          <div class="phone"><div class="scr sms">
-            <div class="bar"><div class="av">GB</div>GoBooth Photo Booth</div>
-            <div class="bubble" id="bubble">GoBooth Photo Booth: Thanks for visiting the photo booth at the Holiday Gala! We'd love your feedback: <a>boothroll.com/e/AbCdEf</a> Reply STOP to opt out.</div>
+          <div class="phone"><div class="scr">
+            <div class="sms-bar"><span class="av">GB</span>GoBooth Photo Booth</div>
+            <p class="bubble" id="bubble"></p>
           </div></div>
-          <div class="between">→</div>
-          <div class="phone"><div class="scr"><div class="gp" id="gp"></div></div></div>
+          <div class="phone"><div class="scr page" id="landing"></div></div>
         </div>
-        <button type="button" class="edit">Edit the wording</button>
+        <div class="wording">
+          <label class="label" for="evName">Event name guests see</label>
+          <input id="evName" value="the Holiday Gala">
+          <p class="hint"><span id="smsLength"></span><button type="button" class="link">Edit the full wording</button></p>
+        </div>
       </div>
       <div>
-        <p class="label">Checked for this album</p>
-        <div class="checks">
-          <div class="chk"><div class="m ok">✓</div><div><b>118 photos</b><span>Photos are uploaded.</span></div></div>
-          <div class="chk"><div class="m warn">!</div><div><b>Album is private</b><span>Photo links can't open, so the photo options are turned off. The review text still works.</span></div></div>
-          <div class="chk"><div class="m ok">✓</div><div><b>Google review link set</b><span>Great sends guests to GoBooth - Photo Booth Rental on Google.</span></div></div>
-          <div class="chk"><div class="m ok">✓</div><div><b>42 guests with phone numbers</b><span>Collected at the booth.</span></div></div>
-        </div>
+        <h3 class="label">Checked for this album</h3>
+        <ul class="checks" id="checks"></ul>
       </div>
     </div>
-  </div>
+  </section>
 
-  <!-- STEP 4 -->
-  <div class="card" id="whenCard">
-    <div class="step"><div class="num">4</div><h3>When</h3></div>
+  <section class="card" aria-labelledby="h-when">
+    <div class="step"><span class="num">4</span><h2 id="h-when">When</h2></div>
     <div class="when">
-      <div class="sentence">Sends <em>1 day</em> after the event at <em>10:00 AM</em></div>
-      <button class="btn ghost">Change</button>
+      <p class="sentence" id="whenSentence"></p>
+      <button type="button" class="btn ghost" id="whenButton"></button>
     </div>
-    <div class="hint" style="margin-top:10px">You'll get an email the evening before with a Cancel link.</div>
+    <p class="hint" id="whenHint">If a send is held, it tries again each day at the same time, up to 3 times. Each guest gets at most one text.</p>
+  </section>
   </div>
 
-  <!-- ADVANCED -->
-  <div class="card">
-    <button type="button" class="adv" id="advH" aria-expanded="false" aria-controls="advB">
-      <span class="advt">Advanced</span>
-      <span class="diff"><span class="gd"></span>This album differs from your defaults in 1 place · <u>Reset</u> <span id="chev" aria-hidden="true">▾</span></span>
-    </button>
-    <div class="adv-body" id="advB">
-      <div class="adv-row"><span>Email me the evening before</span><div class="toggle"></div></div>
-      <div class="adv-row"><span>Notice time</span><span>7:00 PM</span></div>
-      <div class="adv-row"><span>Include a Cancel link in the notice</span><div class="toggle"></div></div>
-      <div class="adv-row"><span>Notice and failure emails go to</span><span>owner@example.com</span></div>
-      <div class="adv-row"><span>Guests can unlock password albums with a texted code</span><div class="toggle"></div></div>
-    </div>
-  </div>
-  </div>
+  <details class="card adv">
+    <summary><span>Advanced</span><span>Same as your defaults</span></summary>
+    <ul>
+      <li><label for="a-notice">Email me the evening before each send, with a Cancel link</label><input class="switch" type="checkbox" role="switch" id="a-notice" checked></li>
+      <li><span>Sender name</span><span>GoBooth Photo Booth</span></li>
+      <li><span>Failure emails go to</span><span>owner@example.com</span></li>
+    </ul>
+  </details>
 
-  <div class="card hidden" id="offCard" style="text-align:center;padding:40px">
-    <h2>No texts for this event</h2>
-    <p class="sub" style="margin:0">Guests who left a phone number won't hear from you.</p>
+  <div class="savebar">
+    <span id="dirtyNote">Unsaved changes</span>
+    <button type="button" class="btn ghost" id="cancel">Cancel</button>
+    <button type="button" class="btn" id="save">Save</button>
   </div>
-</div>
-
-<div class="save"><button class="btn ghost">Cancel</button><button class="btn">Save</button></div>
-</div>
+</main>
 
 <script>
-const gpHtml={
- review:`<div class="logo">GoBooth</div><p class="q">How was the photo booth?</p>
-  <div class="row"><b>⭐ Great!</b><small>Leave us a Google review</small></div>
-  <div class="row"><b>Could be better</b><small>Tell us privately</small></div>`,
- both:`<div class="logo">GoBooth</div><p class="q">How was the photo booth?</p>
-  <div class="row"><b>⭐ Great!</b><small>Leave us a Google review</small></div>
-  <div class="row"><b>Could be better</b><small>Tell us privately</small></div>
-  <div class="ph">See your photos</div>`,
- photos:`<div class="logo">GoBooth</div><p class="q">Your photos are ready</p>
-  <div class="ph big">See your photos</div><div class="tiny">Send us private feedback</div>`
+// Facts the app already knows. They are not settings, so they show up as checks.
+const facts = { albumPublic: false, photos: 118, guests: 42, reviewLink: true };
+
+const GOALS = {
+  photos: { title: 'Send their photos', needsPublic: true, sms: 'Your photos are ready:',
+            result: 'Each guest gets a link to their photos.' },
+  both:   { title: 'Photos + review', needsPublic: true, sms: 'Your photos are ready:',
+            result: 'Each guest gets their photos, with a link to review you on Google below them.' },
+  review: { title: 'Ask for a review', needsPublic: false, sms: "We'd love a quick review:",
+            result: 'Each guest gets a link to your Google review page.' },
 };
-const sms={
- review:'We\'d love your feedback:',
- both:'Your photos:',
- photos:'Your photos:'
+const MODE_HINTS = {
+  auto: 'boothroll sends it for you, on the schedule in step 4.',
+  manual: 'You pick the guests and press Send. Nothing goes out on its own.',
+  off: 'No texts for this event.',
 };
-function setGoal(g){
-  document.querySelectorAll('.goal').forEach(c=>{
-    c.classList.toggle('on',c.dataset.g===g);
-    c.setAttribute('aria-checked',c.dataset.g===g);
-    c.querySelector('.choose').textContent=c.dataset.g===g?'Selected':'Choose';
-  });
-  document.getElementById('gp').innerHTML=gpHtml[g];
-  document.getElementById('bubble').innerHTML=`GoBooth Photo Booth: Thanks for visiting the photo booth at the Holiday Gala! ${sms[g]} <a>boothroll.com/e/AbCdEf</a> Reply STOP to opt out.`;
-  const good=g==='review';
-  document.getElementById('banner').classList.toggle('good',good);
-  document.getElementById('bIcon').innerHTML=good?'<circle cx="12" cy="12" r="10"/><path d="M7 12l3.5 3.5L17 9"/>':'<circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/>';
-  document.getElementById('bIcon').setAttribute('stroke',good?'#3f7a55':'#b7791f');
-  document.getElementById('bannerT').textContent=good?'Ready: the review text goes to 42 guests on Dec 8 at 10:00 AM.':'Nothing has gone out yet: this album is private.';
-  document.getElementById('bannerP').textContent=good?'Guests who tap Great go to your Google page. Anyone unhappy sends you a private note instead.':'Pick "Google review" below and the next send will ask the 42 guests for a review.';
+const SENDS = [['Send', 'Dec 6'], ['Retry 1', 'Dec 7'], ['Retry 2', 'Dec 8'], ['Retry 3', 'Dec 9']];
+const PAST = 2; // Dec 6 and Dec 7 have already happened.
+
+const defaults = { mode: 'auto', goal: 'both' };
+let saved = { ...defaults };
+let draft = { ...saved };
+
+const $ = id => document.getElementById(id);
+const isBlocked = s => s.mode !== 'off' && GOALS[s.goal].needsPublic && !facts.albumPublic;
+const canPick = goal => GOALS[goal].needsPublic ? facts.albumPublic : facts.reviewLink;
+const isDirty = () => draft.mode !== saved.mode || draft.goal !== saved.goal;
+
+function status(s) {
+  const goal = GOALS[s.goal];
+  if (s.mode === 'off') return { tone: '', icon: 'i-info', title: "Texts are off. Guests won't get a text for this event." };
+  if (isBlocked(s)) return {
+    tone: 'warn', icon: 'i-alert', fix: true,
+    title: 'On hold: this album is private.',
+    body: `${goal.title} needs a public album, so nothing has gone out. ` +
+          (s.mode === 'auto' ? 'Next try: Dec 8 at 10:00 AM ET.' : 'Make it public before you send.'),
+  };
+  if (s.mode === 'manual') return { tone: '', icon: 'i-info', title: 'Nothing goes out until you press Send.',
+                                    body: `You choose which of the ${facts.guests} guests get it.` };
+  return { tone: 'good', icon: 'i-check', body: goal.result,
+           title: `Ready: the text goes to ${facts.guests} guests on Dec 8 at 10:00 AM ET.` };
 }
-document.querySelectorAll('.goal').forEach(c=>c.addEventListener('click',()=>{
-  if(c.classList.contains('off'))return; setGoal(c.dataset.g);
-}));
-document.querySelectorAll('#mode .opt').forEach(o=>o.addEventListener('click',()=>{
-  document.querySelectorAll('#mode .opt').forEach(x=>{x.classList.toggle('on',x===o);x.setAttribute('aria-checked',x===o);});
-  const m=o.dataset.m;
-  document.getElementById('rest').classList.toggle('hidden',m==='off');
-  document.getElementById('nameField').classList.toggle('hidden',m==='off');
-  document.getElementById('offCard').classList.toggle('hidden',m!=='off');
-  document.querySelector('#whenCard .sentence').innerHTML=m==='manual'
-    ?'Sends when you press <em>Send now</em>, or at a time you <em>schedule</em>'
-    :'Sends <em>1 day</em> after the event at <em>10:00 AM</em>';
-  document.querySelector('#whenCard .btn').textContent=m==='manual'?'Choose guests':'Change';
-}));
-document.getElementById('advH').addEventListener('click',()=>{
-  const b=document.getElementById('advB');b.classList.toggle('open');
-  document.getElementById('advH').setAttribute('aria-expanded',b.classList.contains('open'));
-  document.getElementById('chev').textContent=b.classList.contains('open')?'▴':'▾';
+
+function renderStatus() {
+  const s = status(draft);
+  $('banner').className = `banner ${s.tone}`;
+  $('bannerIcon').setAttribute('href', `#${s.icon}`);
+  $('bannerTitle').textContent = (isDirty() ? 'After you save: ' : '') + s.title;
+  $('bannerBody').textContent = s.body || '';
+  $('bannerFix').hidden = !s.fix;
+
+  const blocked = isBlocked(draft);
+  const upcoming = [blocked ? 'Next try' : 'Sends', blocked ? 'Last try' : 'Not needed'];
+  $('timeline').hidden = draft.mode !== 'auto';
+  $('timeline').innerHTML = SENDS.map(([name, date], i) => {
+    const past = i < PAST;
+    const cls = [past ? 'held' : i === PAST ? 'next' : '', i === PAST - 1 || i === PAST ? 'keep' : ''].join(' ');
+    const icon = past ? '<svg><use href="#i-pause"/></svg>' : '';
+    return `<li class="${cls}"><span class="dot">${icon}</span><b>${name}</b>${date} · 10:00 AM` +
+           `<em>${past ? 'Held: album private' : upcoming[i - PAST]}</em></li>`;
+  }).join('');
+}
+
+function renderChoices() {
+  document.querySelectorAll('input[name=mode]').forEach(r => r.checked = r.value === draft.mode);
+  $('modeHint').textContent = MODE_HINTS[draft.mode];
+  $('offNote').hidden = draft.mode !== 'off';
+  $('rest').hidden = draft.mode === 'off';
+  $('changed').hidden = draft.goal === defaults.goal;
+
+  for (const key in GOALS) {
+    const radio = $(`g-${key}`), why = $(`w-${key}`);
+    const unavailable = !canPick(key);
+    radio.checked = key === draft.goal;
+    radio.disabled = unavailable && !radio.checked; // a saved choice that is now blocked stays selected
+    why.hidden = !unavailable;
+    radio.setAttribute('aria-describedby', unavailable ? `p-${key} w-${key}` : `p-${key}`);
+  }
+}
+
+function renderPreview() {
+  const goal = GOALS[draft.goal];
+  const text = `GoBooth Photo Booth: Thanks for visiting the photo booth at ${$('evName').value}! ` +
+               `${goal.sms} boothroll.com/e/AbCdEf Reply STOP to opt out.`;
+  $('bubble').innerHTML = text.replace('boothroll.com/e/AbCdEf', '<u>$&</u>');
+  $('smsLength').textContent = `${text.length} characters · ${text.length <= 160 ? 1 : Math.ceil(text.length / 153)} text per guest`;
+
+  const photos = `<p class="q">Your photos are ready</p><div class="grid">${'<i></i>'.repeat(6)}</div>` +
+                 '<span class="cta">Save all photos</span>';
+  const review = '<p class="q">Thanks for coming to the booth!</p><span class="stars">★★★★★</span>' +
+                 '<p class="small">Tell others how it went.</p><span class="cta">Review us on Google</span>';
+  $('landing').innerHTML = '<span class="logo">GoBooth</span>' + {
+    photos, review,
+    both: photos + '<span class="cta alt">★ Review us on Google</span>',
+  }[draft.goal];
+}
+
+function renderChecks() {
+  const needsPublic = GOALS[draft.goal].needsPublic;
+  const album = facts.albumPublic ? ['ok', 'Album is public', 'Photo links open for guests.']
+    : needsPublic ? ['warn', 'Album is private', "Photo links can't open, so nothing can go out. <button type='button' class='link' data-fix>Make album public</button>"]
+    : ['ok', 'Album is private', 'Fine for a review-only text.'];
+  const rows = [
+    album,
+    ['ok', `${facts.photos} photos uploaded`, 'Every session from the night is in the album.'],
+    ['ok', 'Google review link set', 'Goes to GoBooth - Photo Booth Rental on Google.'],
+    ['ok', `${facts.guests} guests left a phone number`, 'Collected at the booth.'],
+  ].sort((a, b) => (b[0] === 'warn') - (a[0] === 'warn')); // problems first
+  $('checks').innerHTML = rows.map(([kind, title, text]) =>
+    `<li class="${kind}"><span class="m" aria-hidden="true">${kind === 'ok' ? '✓' : '!'}</span>` +
+    `<div><b><span class="sr">${kind === 'ok' ? 'OK: ' : 'Problem: '}</span>${title}</b><span>${text}</span></div></li>`).join('');
+}
+
+function renderWhen() {
+  const manual = draft.mode === 'manual';
+  $('whenSentence').innerHTML = manual ? 'Sends when you press <em>Send</em>'
+    : 'Sends <em>Dec 6</em>, the day after the event, at <em>10:00 AM ET</em>';
+  $('whenButton').textContent = manual ? 'Choose guests' : 'Change';
+  $('whenHint').hidden = manual;
+  $('dirtyNote').hidden = !isDirty();
+}
+
+function render() { renderStatus(); renderChoices(); renderPreview(); renderChecks(); renderWhen(); }
+
+document.addEventListener('change', e => {
+  if (e.target.name in draft) { draft[e.target.name] = e.target.value; render(); }
 });
-setGoal('review');
-// Keyboard: each card row behaves like a radio group (one tab stop, arrow keys move and select).
-function radioKeys(groupSel,itemSel){
-  const group=document.querySelector(groupSel);
-  group.addEventListener('keydown',e=>{
-    const items=[...group.querySelectorAll(itemSel)];
-    const i=items.indexOf(document.activeElement); if(i<0)return;
-    let n=null;
-    if(e.key==='ArrowRight'||e.key==='ArrowDown')n=(i+1)%items.length;
-    else if(e.key==='ArrowLeft'||e.key==='ArrowUp')n=(i-1+items.length)%items.length;
-    else if(e.key===' '||e.key==='Enter'){e.preventDefault();items[i].click();return;}
-    if(n===null)return; e.preventDefault();
-    items.forEach(x=>x.tabIndex=-1); items[n].tabIndex=0; items[n].focus();
-    if(items[n].getAttribute('aria-disabled')!=='true')items[n].click();
-  });
-}
-radioKeys('#mode','.opt'); radioKeys('#goals','.goal');
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-fix]')) { facts.albumPublic = true; render(); } // in the real app: confirm, then save
+});
+$('evName').addEventListener('input', renderPreview);
+$('reset').addEventListener('click', () => { draft.goal = defaults.goal; render(); });
+$('cancel').addEventListener('click', () => { draft = { ...saved }; render(); });
+$('save').addEventListener('click', () => { saved = { ...draft }; render(); });
+
+render();
+document.querySelector('.tabs [aria-current]').scrollIntoView({ inline: 'center', block: 'nearest' });
 </script>
 </body>
 </html>
