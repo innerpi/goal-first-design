@@ -7,14 +7,15 @@
 <!--
   Worked example for the goal-first-design skill.
   Copy its structure, not its look: fonts and colours belong to the app being designed.
-  All behaviour lives in one state object (draft) and one render() function at the bottom.
+  Every control has a name that matches a key in `draft`. One render() redraws the page from
+  `saved` (what is live), `draft` (unsaved edits) and `facts` (what the app already knows).
 -->
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f7f5f0; --card:#fff; --line:#e7e2d8; --line2:#d8d1c3;
   --ink:#1b1a18; --soft:#5f5a52; --dim:#6f695f;
-  --accent:#b08d57; --accent-ink:#8a6a35; --accent-bg:#f6efe2;
+  --accent:#b08d57; --accent-ink:#836430; --accent-bg:#f6efe2;
   --good:#3f7a55; --good-bg:#e9f3ec; --warn:#8a5a00; --warn-bg:#fbf1e0;
   --serif:"Cormorant Garamond",Georgia,serif; --sans:Montserrat,system-ui,sans-serif;
 }
@@ -24,6 +25,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid var(--accent-ink);outline-offset:3px}
+.sr{position:absolute;opacity:0;width:1px;height:1px;margin:0;overflow:hidden}
 
 /* frame */
 .top{background:var(--card);border-bottom:1px solid var(--line);padding:14px 28px 0}
@@ -31,18 +33,19 @@ svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-lin
 .tabs{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none}
 .tabs a{font-size:11px;letter-spacing:.16em;color:var(--dim);text-decoration:none;padding:6px 0 12px;white-space:nowrap}
 .tabs a[aria-current]{color:var(--ink);box-shadow:inset 0 -2px var(--accent)}
-.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 0}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px 0}
+.level{margin:0 0 14px;font-size:12.5px;color:var(--dim)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:24px 28px;margin-bottom:16px}
 .label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0 0 10px;font-weight:500}
-.step{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+.step{display:flex;align-items:center;gap:12px;padding:0;margin-bottom:16px}
 .step h2{font:500 23px var(--serif);margin:0}
-.num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600}
+.num{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none}
 .hint{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+.changed{font-size:12px;color:var(--soft);margin:-8px 0 14px}
 .btn{border:1px solid var(--ink);background:var(--ink);color:#fff;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;padding:11px 16px;border-radius:3px}
 .btn.ghost{background:var(--card);color:var(--ink)}
 .link{background:none;border:0;padding:0;color:var(--accent-ink);text-decoration:underline;font-weight:600}
-fieldset{border:0;margin:0;padding:0;min-width:0}
-.sr{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 
 /* status */
 .banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
@@ -51,26 +54,26 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .banner.good{background:var(--good-bg);border-color:#cfe5d6}.banner.good>svg{color:var(--good)}
 .banner b{display:block}
 .banner p{margin:2px 0 0;color:var(--soft)}
-.banner .btn{margin-top:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.after{margin:10px 0 0;padding-left:12px;border-left:3px solid var(--accent);color:var(--soft)}
 .timeline{display:flex;list-style:none;margin:18px 0 0;padding:0}
 .timeline li{flex:1;text-align:center;position:relative;font-size:11.5px;color:var(--dim)}
 .timeline li+li:before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--line2)}
-.dot{width:28px;height:28px;border-radius:50%;margin:0 auto 6px;position:relative;display:grid;place-items:center;background:var(--card);border:2px solid var(--line2);font-size:14px}
+.dot{width:28px;height:28px;border-radius:50%;margin:0 auto 6px;position:relative;z-index:1;display:grid;place-items:center;background:var(--card);border:2px solid var(--line2);font-size:14px}
 .timeline b{display:block;color:var(--ink);font-size:12px}
+.timeline em{font-style:normal;display:block;margin-top:2px}
 .timeline .held .dot{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
 .timeline .held em{color:var(--warn)}
-.timeline .next .dot{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-bg)}
+.timeline .next .dot{border-color:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 4px var(--accent-bg)}
 .timeline .next em{color:var(--accent-ink);font-weight:600}
-.timeline em{font-style:normal;display:block;margin-top:2px}
 
-/* step 1: compact gating choice */
+/* step 1: compact gating choice (also used for the phone preview toggle) */
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg label{display:flex;align-items:center;gap:8px;padding:10px 16px;border:1.5px solid var(--line2);border-radius:40px;cursor:pointer;font-weight:500}
 .seg label:has(:checked){background:var(--ink);border-color:var(--ink);color:#fff}
 .seg label:has(:focus-visible){outline:3px solid var(--accent-ink);outline-offset:3px}
 
 /* step 2: outcome cards */
-.changed{font-size:12px;color:var(--soft);margin-left:auto}
 .goals{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .goal{position:relative;border:1.5px solid var(--line2);border-radius:8px;background:var(--card);display:flex;flex-direction:column}
 .goal label{display:flex;flex-direction:column;gap:6px;padding:20px 18px 18px;cursor:pointer;flex:1}
@@ -91,11 +94,12 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 
 /* step 3: preview and checks */
 .pv{display:grid;grid-template-columns:auto 1fr;gap:32px;align-items:start}
+.pv-toggle{display:none;margin-bottom:12px}
 .phones{display:flex;gap:16px}
 .phone{width:200px;height:380px;border-radius:28px;background:#111;padding:9px;font-size:11px;box-shadow:0 12px 30px rgba(0,0,0,.15)}
 .scr{height:100%;border-radius:20px;background:#fff;overflow:hidden;display:flex;flex-direction:column}
 .sms-bar{background:#f4f4f6;border-bottom:1px solid #e5e5ea;padding:14px 8px 8px;text-align:center}
-.av{width:28px;height:28px;border-radius:50%;background:#c9c9ce;color:#fff;display:grid;place-items:center;margin:0 auto 4px;font-weight:600}
+.av{width:28px;height:28px;border-radius:50%;background:#6e6e73;color:#fff;display:grid;place-items:center;margin:0 auto 4px;font-weight:600}
 .bubble{margin:14px 10px;background:#e9e9eb;border-radius:16px;padding:9px 11px;font-family:-apple-system,Helvetica,sans-serif}
 .bubble u{color:#0a63d6}
 .page{background:#fbfaf7;padding:20px 12px 14px;text-align:center;gap:8px}
@@ -106,7 +110,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .grid i:nth-child(3n){background:linear-gradient(135deg,#c7ccd4,#7f8896)}
 .cta{display:block;background:#1f3a2e;color:#fff;border-radius:9px;padding:9px;font-weight:600}
 .cta.alt{background:#fff;color:#1f3a2e;border:1px solid #1f3a2e}
-.stars{font-size:2em;color:#c9972b;letter-spacing:.1em;margin-top:auto}
+.stars{font-size:2em;color:#9a7010;letter-spacing:.1em;margin-top:auto}
 .page .small{color:var(--dim);margin:0 0 auto}
 .wording{margin-top:16px;max-width:416px}
 .wording label{display:block}
@@ -114,9 +118,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .wording .hint{display:flex;justify-content:space-between;gap:12px}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .checks li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:6px;background:#faf8f3;border:1px solid var(--line)}
-.checks .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--good)}
-.checks .warn .m{background:var(--warn)}
+.checks .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:13px;color:#fff;background:var(--good);flex:none}
 .checks .warn{background:var(--warn-bg);border-color:#efd9b4}
+.checks .warn .m{background:var(--warn)}
 .checks b{display:block;font-size:13px}
 .checks span{font-size:12.5px;color:var(--soft)}
 
@@ -124,16 +128,17 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 .when{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .sentence{font:500 22px var(--serif);margin:0}
 .sentence em{font-style:normal;box-shadow:inset 0 -2px var(--accent)}
-.adv summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.adv summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none}
 .adv summary::-webkit-details-marker{display:none}
-.adv summary:after{content:"▾";color:var(--dim)}
-.adv[open] summary:after{content:"▴"}
+.adv summary:after{content:"▾"/"";color:var(--dim)}
+.adv[open] summary:after{content:"▴"/""}
 .adv summary span:first-child{font:500 21px var(--serif)}
 .adv summary span+span{margin-left:auto;font-size:12px;color:var(--dim)}
 .adv ul{list-style:none;margin:16px 0 0;padding:0;border-top:1px solid var(--line)}
-.adv li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.adv li span:last-child{color:var(--soft)}
-.switch{appearance:none;width:36px;height:20px;border-radius:20px;background:var(--line2);position:relative;margin:0;cursor:pointer;flex:none}
+.adv li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.adv li>span:last-child{color:var(--soft)}
+.adv .changed{flex-basis:100%;margin:0}
+.switch{appearance:none;width:36px;height:20px;border-radius:20px;background:var(--dim);position:relative;margin:0;cursor:pointer;flex:none}
 .switch:checked{background:var(--good)}
 .switch:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .15s}
 .switch:checked:after{left:18px}
@@ -152,11 +157,12 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   .goal .title{font-size:20px;padding-right:72px}
   .path{padding-top:8px;margin-top:4px}
   .goal:has(:checked) label:after{top:14px;right:14px}
-  .why{padding:0 14px 12px 66px}
   .goal:has(:disabled) :is(.promise,.path){display:none}
-  .phones{gap:10px}
-  .phone{width:calc(50% - 5px);height:300px;font-size:9.5px;border-radius:22px;padding:7px}
-  .scr{border-radius:16px}
+  .why{padding:0 14px 12px 66px}
+  .pv-toggle{display:flex}
+  .phones{justify-content:center}
+  .phone{width:240px}
+  .pv:has(#pv-text:checked) .phone-page,.pv:has(#pv-page:checked) .phone-text{display:none}
   .sentence{font-size:20px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -168,7 +174,8 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 17h.01"/></symbol>
   <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7h.01"/></symbol>
-  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M9 7v10M15 7v10"/></symbol>
+  <symbol id="i-pending" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></symbol>
   <symbol id="i-off" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></symbol>
@@ -185,6 +192,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 </header>
 
 <main class="wrap">
+  <p class="level">Texts for this event. Anything not marked "Changed for this event" follows your business defaults.</p>
 
   <section class="card" aria-labelledby="h-status">
     <h2 class="label" id="h-status">Status</h2>
@@ -193,78 +201,86 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
       <div>
         <b id="bannerTitle"></b>
         <p id="bannerBody"></p>
-        <button type="button" class="btn" id="bannerFix" data-fix>Make album public</button>
+        <div class="actions" id="bannerActions"></div>
       </div>
     </div>
+    <p class="after" id="afterSave" aria-live="polite"></p>
     <ol class="timeline" id="timeline"></ol>
   </section>
 
-  <section class="card" aria-labelledby="h-mode">
-    <div class="step"><span class="num">1</span><h2 id="h-mode">How should this text go out?</h2></div>
-    <fieldset class="seg" aria-labelledby="h-mode">
-      <label><input class="sr" type="radio" name="mode" value="auto"><svg><use href="#i-clock"/></svg>Automatically</label>
-      <label><input class="sr" type="radio" name="mode" value="manual"><svg><use href="#i-send"/></svg>I'll send it myself</label>
-      <label><input class="sr" type="radio" name="mode" value="off"><svg><use href="#i-off"/></svg>Don't text</label>
+  <section class="card">
+    <fieldset>
+      <legend class="step"><span class="num">1</span><h2>How should this text go out?</h2></legend>
+      <p class="changed" data-key="mode">Changed for this event · <button type="button" class="link" data-reset="mode">Reset</button></p>
+      <div class="seg">
+        <label><input class="sr" type="radio" name="mode" value="auto"><svg><use href="#i-clock"/></svg>Automatically</label>
+        <label><input class="sr" type="radio" name="mode" value="manual"><svg><use href="#i-send"/></svg>I'll send it myself</label>
+        <label><input class="sr" type="radio" name="mode" value="off"><svg><use href="#i-off"/></svg>Don't text</label>
+      </div>
     </fieldset>
     <p class="hint" id="modeHint"></p>
   </section>
 
-  <p class="card" id="offNote">Guests won't get a text for this event. Pick another option above to turn texts back on.</p>
-
   <div id="rest">
-  <section class="card" aria-labelledby="h-goal">
-    <div class="step">
-      <span class="num">2</span><h2 id="h-goal">What should the text do?</h2>
-      <span class="changed" id="changed">Changed for this album · <button type="button" class="link" id="reset">Reset</button></span>
-    </div>
-    <fieldset class="goals" aria-labelledby="h-goal">
-      <div class="goal">
-        <input class="sr" type="radio" name="goal" value="photos" id="g-photos" aria-labelledby="t-photos">
-        <label for="g-photos">
-          <span class="big"><svg><use href="#i-camera"/></svg></span>
-          <span class="title" id="t-photos">Send their photos</span>
-          <span class="promise" id="p-photos">A link straight to their photos.</span>
-          <span class="path"><span>Text</span><span>Opens the album</span><span>Saves photos</span></span>
-        </label>
-        <p class="why" id="w-photos">Needs a public album. <button type="button" class="link" data-fix>Make album public</button></p>
-      </div>
-      <div class="goal">
-        <input class="sr" type="radio" name="goal" value="both" id="g-both" aria-labelledby="t-both">
-        <label for="g-both">
-          <span class="big"><svg><use href="#i-both"/></svg></span>
-          <span class="title" id="t-both">Photos + review</span>
-          <span class="promise" id="p-both">Their photos, with a link to review you on Google below them.</span>
-          <span class="path"><span>Text</span><span>Opens the album</span><span>Review link under the photos</span></span>
-        </label>
-        <p class="why" id="w-both">Needs a public album. <button type="button" class="link" data-fix>Make album public</button></p>
-      </div>
-      <div class="goal">
-        <input class="sr" type="radio" name="goal" value="review" id="g-review" aria-labelledby="t-review">
-        <label for="g-review">
-          <span class="big"><svg><use href="#i-star"/></svg></span>
-          <span class="title" id="t-review">Ask for a review</span>
-          <span class="promise" id="p-review">A link to review you on Google. No photos, so it works on private albums.</span>
-          <span class="path"><span>Text</span><span>Your Google review page</span></span>
-        </label>
-        <p class="why" id="w-review">Needs your Google review link. <button type="button" class="link">Add it in Settings</button></p>
+  <section class="card">
+    <fieldset>
+      <legend class="step"><span class="num">2</span><h2>What should the text do?</h2></legend>
+      <p class="changed" data-key="goal">Changed for this event · <button type="button" class="link" data-reset="goal">Reset</button></p>
+      <div class="goals">
+        <div class="goal">
+          <input class="sr" type="radio" name="goal" value="photos" id="g-photos" aria-labelledby="t-photos">
+          <label for="g-photos">
+            <span class="big"><svg><use href="#i-camera"/></svg></span>
+            <span class="title" id="t-photos">Send their photos</span>
+            <span class="promise" id="p-photos">A link to the event album.</span>
+            <span class="path"><span>Text</span><span>Opens the album</span><span>Saves their photos</span></span>
+          </label>
+          <p class="why" id="w-photos">Needs a public album. <button type="button" class="link" data-act="makePublic">Make album public…</button></p>
+        </div>
+        <div class="goal">
+          <input class="sr" type="radio" name="goal" value="both" id="g-both" aria-labelledby="t-both">
+          <label for="g-both">
+            <span class="big"><svg><use href="#i-both"/></svg></span>
+            <span class="title" id="t-both">Photos + review</span>
+            <span class="promise" id="p-both">The event album, with a link to review you on Google below the photos.</span>
+            <span class="path"><span>Text</span><span>Opens the album</span><span>Review link under the photos</span></span>
+          </label>
+          <p class="why" id="w-both">Needs a public album. <button type="button" class="link" data-act="makePublic">Make album public…</button></p>
+        </div>
+        <div class="goal">
+          <input class="sr" type="radio" name="goal" value="review" id="g-review" aria-labelledby="t-review">
+          <label for="g-review">
+            <span class="big"><svg><use href="#i-star"/></svg></span>
+            <span class="title" id="t-review">Ask for a review</span>
+            <span class="promise" id="p-review">A link to review you on Google. No photos, so it works on private albums.</span>
+            <span class="path"><span>Text</span><span>Your Google review page</span></span>
+          </label>
+          <p class="why" id="w-review">Needs your Google review link. <a class="link" href="#">Add it in Settings</a></p>
+        </div>
       </div>
     </fieldset>
+    <p class="hint" id="goalNote"></p>
   </section>
 
   <section class="card" aria-labelledby="h-preview">
     <div class="step"><span class="num">3</span><h2 id="h-preview">What guests will see</h2></div>
     <div class="pv">
       <div>
+        <fieldset class="seg pv-toggle">
+          <legend class="sr">Preview</legend>
+          <label><input class="sr" type="radio" name="pv" id="pv-text" checked>The text</label>
+          <label><input class="sr" type="radio" name="pv" id="pv-page">The page it opens</label>
+        </fieldset>
         <div class="phones">
-          <div class="phone"><div class="scr">
+          <div class="phone phone-text"><div class="scr">
             <div class="sms-bar"><span class="av">GB</span>GoBooth Photo Booth</div>
             <p class="bubble" id="bubble"></p>
           </div></div>
-          <div class="phone"><div class="scr page" id="landing"></div></div>
+          <div class="phone phone-page"><div class="scr page" id="landing"></div></div>
         </div>
         <div class="wording">
-          <label class="label" for="evName">Event name guests see</label>
-          <input id="evName" value="the Holiday Gala">
+          <label class="label" for="eventName">Event name guests see</label>
+          <input id="eventName" name="eventName">
           <p class="hint"><span id="smsLength"></span><button type="button" class="link">Edit the full wording</button></p>
         </div>
       </div>
@@ -279,20 +295,25 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
     <div class="step"><span class="num">4</span><h2 id="h-when">When</h2></div>
     <div class="when">
       <p class="sentence" id="whenSentence"></p>
-      <button type="button" class="btn ghost" id="whenButton"></button>
+      <button type="button" class="btn ghost" id="whenButton">Change</button>
     </div>
     <p class="hint" id="whenHint">If a send is held, it tries again each day at the same time, up to 3 times. Each guest gets at most one text.</p>
   </section>
-  </div>
 
   <details class="card adv">
-    <summary><span>Advanced</span><span>Same as your defaults</span></summary>
+    <summary><span>Advanced</span><span id="advSummary"></span></summary>
     <ul>
-      <li><label for="a-notice">Email me the evening before each send, with a Cancel link</label><input class="switch" type="checkbox" role="switch" id="a-notice" checked></li>
+      <li>
+        <label for="notice">Email me the evening before each send, with a Cancel link</label>
+        <input class="switch" type="checkbox" role="switch" id="notice" name="notice">
+        <span class="changed" data-key="notice">Changed for this event · <button type="button" class="link" data-reset="notice">Reset</button></span>
+      </li>
+      <li><span>Quiet hours</span><span>No texts 9 PM to 8 AM</span></li>
       <li><span>Sender name</span><span>GoBooth Photo Booth</span></li>
       <li><span>Failure emails go to</span><span>owner@example.com</span></li>
     </ul>
   </details>
+  </div>
 
   <div class="savebar">
     <span id="dirtyNote">Unsaved changes</span>
@@ -302,114 +323,133 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 </main>
 
 <script>
-// Facts the app already knows. They are not settings, so they show up as checks.
+// What the app already knows. These are not settings, so they show up as checks.
 const facts = { albumPublic: false, photos: 118, guests: 42, reviewLink: true };
 
 const GOALS = {
   photos: { title: 'Send their photos', needsPublic: true, sms: 'Your photos are ready:',
-            result: 'Each guest gets a link to their photos.' },
+            result: 'Each guest gets a link to the event album.' },
   both:   { title: 'Photos + review', needsPublic: true, sms: 'Your photos are ready:',
-            result: 'Each guest gets their photos, with a link to review you on Google below them.' },
+            result: 'Each guest gets the event album, with a link to review you on Google below the photos.' },
   review: { title: 'Ask for a review', needsPublic: false, sms: "We'd love a quick review:",
             result: 'Each guest gets a link to your Google review page.' },
 };
 const MODE_HINTS = {
-  auto: 'boothroll sends it for you, on the schedule in step 4.',
+  auto: 'boothroll sends it for you, on the schedule below.',
   manual: 'You pick the guests and press Send. Nothing goes out on its own.',
   off: 'No texts for this event.',
 };
 const SENDS = [['Send', 'Dec 6'], ['Retry 1', 'Dec 7'], ['Retry 2', 'Dec 8'], ['Retry 3', 'Dec 9']];
-const PAST = 2; // Dec 6 and Dec 7 have already happened.
+const PAST = 2; // Dec 6 and Dec 7 have happened, and both were held.
+const LINK = 'boothroll.com/e/AbCdEf';
 
-const defaults = { mode: 'auto', goal: 'both' };
-let saved = { ...defaults };
+const businessDefaults = { mode: 'auto', goal: 'both', notice: true };
+let saved = { ...businessDefaults, eventName: 'the Holiday Gala' };
 let draft = { ...saved };
 
 const $ = id => document.getElementById(id);
-const isBlocked = s => s.mode !== 'off' && GOALS[s.goal].needsPublic && !facts.albumPublic;
 const canPick = goal => GOALS[goal].needsPublic ? facts.albumPublic : facts.reviewLink;
-const isDirty = () => draft.mode !== saved.mode || draft.goal !== saved.goal;
+const isBlocked = s => s.mode !== 'off' && !canPick(s.goal);
+const isDirty = () => Object.keys(draft).some(k => draft[k] !== saved[k]);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
+// The status sentence for a set of settings. Always computed from `saved`, because it says what will really happen.
 function status(s) {
   const goal = GOALS[s.goal];
   if (s.mode === 'off') return { tone: '', icon: 'i-info', title: "Texts are off. Guests won't get a text for this event." };
   if (isBlocked(s)) return {
-    tone: 'warn', icon: 'i-alert', fix: true,
+    tone: 'warn', icon: 'i-alert',
     title: 'On hold: this album is private.',
-    body: `${goal.title} needs a public album, so nothing has gone out. ` +
-          (s.mode === 'auto' ? 'Next try: Dec 8 at 10:00 AM ET.' : 'Make it public before you send.'),
+    body: `${goal.title} needs a public album, so nothing has gone out. ` + (s.mode === 'auto'
+      ? '2 tries left: Dec 8 and Dec 9 at 10:00 AM ET. If the album is still private after that, no texts go out.'
+      : 'Make it public before you send.'),
+    actions: [['useReview', 'Send the review text instead', true], ['makePublic', 'Make album public…']],
   };
   if (s.mode === 'manual') return { tone: '', icon: 'i-info', title: 'Nothing goes out until you press Send.',
-                                    body: `You choose which of the ${facts.guests} guests get it.` };
+    body: `You choose which of the ${facts.guests} guests get it.`, actions: [['send', 'Choose guests and send', true]] };
   return { tone: 'good', icon: 'i-check', body: goal.result,
            title: `Ready: the text goes to ${facts.guests} guests on Dec 8 at 10:00 AM ET.` };
 }
 
 function renderStatus() {
-  const s = status(draft);
+  const s = status(saved), next = status(draft);
   $('banner').className = `banner ${s.tone}`;
   $('bannerIcon').setAttribute('href', `#${s.icon}`);
-  $('bannerTitle').textContent = (isDirty() ? 'After you save: ' : '') + s.title;
+  $('bannerTitle').textContent = s.title;
   $('bannerBody').textContent = s.body || '';
-  $('bannerFix').hidden = !s.fix;
+  $('bannerActions').innerHTML = (s.actions || []).map(([act, text, primary]) =>
+    `<button type="button" class="btn ${primary ? '' : 'ghost'}" data-act="${act}">${text}</button>`).join('');
+  $('afterSave').hidden = next.title === s.title && next.body === s.body;
+  $('afterSave').textContent = `After you save: ${next.title} ${next.body || ''}`;
 
-  const blocked = isBlocked(draft);
+  const blocked = isBlocked(saved);
   const upcoming = [blocked ? 'Next try' : 'Sends', blocked ? 'Last try' : 'Not needed'];
-  $('timeline').hidden = draft.mode !== 'auto';
-  $('timeline').innerHTML = SENDS.map(([name, date], i) => {
-    const past = i < PAST;
-    const cls = [past ? 'held' : i === PAST ? 'next' : '', i === PAST - 1 || i === PAST ? 'keep' : ''].join(' ');
-    const icon = past ? '<svg><use href="#i-pause"/></svg>' : '';
-    return `<li class="${cls}"><span class="dot">${icon}</span><b>${name}</b>${date} · 10:00 AM` +
-           `<em>${past ? 'Held: album private' : upcoming[i - PAST]}</em></li>`;
+  const shown = saved.mode === 'auto' ? SENDS : SENDS.slice(0, PAST); // the history stays, upcoming sends only when automatic
+  $('timeline').hidden = saved.mode === 'off';
+  $('timeline').innerHTML = shown.map(([name, date], i) => {
+    const kind = i < PAST ? 'held' : i === PAST ? 'next' : 'pending';
+    const icon = { held: 'i-pause', next: 'i-clock', pending: 'i-pending' }[kind];
+    return `<li class="${kind} ${i >= PAST - 1 ? 'keep' : ''}"><span class="dot"><svg><use href="#${icon}"/></svg></span>` +
+           `<b>${name}</b>${date} · 10:00 AM<em>${i < PAST ? 'Held: album private' : upcoming[i - PAST]}</em></li>`;
   }).join('');
 }
 
-function renderChoices() {
-  document.querySelectorAll('input[name=mode]').forEach(r => r.checked = r.value === draft.mode);
+function renderInputs() {
+  document.querySelectorAll('[name]').forEach(el => {
+    if (!(el.name in draft)) return;
+    if (el.type === 'radio') el.checked = el.value === draft[el.name];
+    else if (el.type === 'checkbox') el.checked = draft[el.name];
+    else if (el.value !== draft[el.name]) el.value = draft[el.name];
+  });
+  document.querySelectorAll('.changed').forEach(el => el.hidden = draft[el.dataset.key] === businessDefaults[el.dataset.key]);
+  $('advSummary').textContent = draft.notice === businessDefaults.notice ? 'Same as your defaults' : '1 setting changed for this event';
   $('modeHint').textContent = MODE_HINTS[draft.mode];
-  $('offNote').hidden = draft.mode !== 'off';
   $('rest').hidden = draft.mode === 'off';
-  $('changed').hidden = draft.goal === defaults.goal;
+  $('dirtyNote').hidden = !isDirty();
+}
 
+function renderGoals() {
+  const blockedTitles = [];
   for (const key in GOALS) {
-    const radio = $(`g-${key}`), why = $(`w-${key}`);
-    const unavailable = !canPick(key);
-    radio.checked = key === draft.goal;
-    radio.disabled = unavailable && !radio.checked; // a saved choice that is now blocked stays selected
-    why.hidden = !unavailable;
+    const radio = $(`g-${key}`), unavailable = !canPick(key);
+    radio.disabled = unavailable && key !== saved.goal; // the live choice stays selectable even when it is blocked
+    if (radio.disabled) blockedTitles.push(GOALS[key].title);
+    $(`w-${key}`).hidden = !unavailable;
     radio.setAttribute('aria-describedby', unavailable ? `p-${key} w-${key}` : `p-${key}`);
   }
+  $('goalNote').textContent = blockedTitles.length ? `${blockedTitles.join(' and ')} can't be picked until the album is public.` : '';
 }
 
 function renderPreview() {
   const goal = GOALS[draft.goal];
-  const text = `GoBooth Photo Booth: Thanks for visiting the photo booth at ${$('evName').value}! ` +
-               `${goal.sms} boothroll.com/e/AbCdEf Reply STOP to opt out.`;
-  $('bubble').innerHTML = text.replace('boothroll.com/e/AbCdEf', '<u>$&</u>');
-  $('smsLength').textContent = `${text.length} characters · ${text.length <= 160 ? 1 : Math.ceil(text.length / 153)} text per guest`;
+  const name = draft.eventName.trim() || 'your event';
+  const text = `GoBooth Photo Booth: Thanks for visiting the photo booth at ${name}! ${goal.sms} ${LINK} Reply STOP to opt out.`;
+  const [before, after] = text.split(LINK);
+  $('bubble').replaceChildren(before, Object.assign(document.createElement('u'), { textContent: LINK }), after);
+  const unicode = /[^\x00-\x7f]/.test(text);
+  const [single, multi] = unicode ? [70, 67] : [160, 153];
+  const parts = text.length <= single ? 1 : Math.ceil(text.length / multi);
+  $('smsLength').textContent = `${text.length} characters · ${plural(parts, 'SMS segment')} per guest`;
 
   const photos = `<p class="q">Your photos are ready</p><div class="grid">${'<i></i>'.repeat(6)}</div>` +
                  '<span class="cta">Save all photos</span>';
   const review = '<p class="q">Thanks for coming to the booth!</p><span class="stars">★★★★★</span>' +
                  '<p class="small">Tell others how it went.</p><span class="cta">Review us on Google</span>';
-  $('landing').innerHTML = '<span class="logo">GoBooth</span>' + {
-    photos, review,
-    both: photos + '<span class="cta alt">★ Review us on Google</span>',
-  }[draft.goal];
+  $('landing').innerHTML = '<span class="logo">GoBooth</span>' +
+    { photos, review, both: photos + '<span class="cta alt">★ Review us on Google</span>' }[draft.goal];
 }
 
 function renderChecks() {
   const needsPublic = GOALS[draft.goal].needsPublic;
-  const album = facts.albumPublic ? ['ok', 'Album is public', 'Photo links open for guests.']
-    : needsPublic ? ['warn', 'Album is private', "Photo links can't open, so nothing can go out. <button type='button' class='link' data-fix>Make album public</button>"]
-    : ['ok', 'Album is private', 'Fine for a review-only text.'];
   const rows = [
-    album,
-    ['ok', `${facts.photos} photos uploaded`, 'Every session from the night is in the album.'],
-    ['ok', 'Google review link set', 'Goes to GoBooth - Photo Booth Rental on Google.'],
-    ['ok', `${facts.guests} guests left a phone number`, 'Collected at the booth.'],
-  ].sort((a, b) => (b[0] === 'warn') - (a[0] === 'warn')); // problems first
+    facts.albumPublic ? ['ok', 'Album is public', 'Photo links open for guests.']
+      : needsPublic ? ['warn', 'Album is private', `Photo links can't open, so nothing can go out. <button type="button" class="link" data-act="makePublic">Make album public…</button>`]
+      : ['ok', 'Album is private', 'Fine for a review-only text.'],
+    ['ok', `${facts.photos} photos uploaded`, 'Last upload Dec 5 at 11:48 PM.'],
+    facts.reviewLink ? ['ok', 'Google review link set', 'Goes to GoBooth - Photo Booth Rental on Google.']
+      : ['warn', 'No Google review link', 'Review options can\'t be picked. <a class="link" href="#">Add it in Settings</a>'],
+    ['ok', `${facts.guests} guests agreed to texts`, 'They ticked the texting box at the booth.'],
+  ];
   $('checks').innerHTML = rows.map(([kind, title, text]) =>
     `<li class="${kind}"><span class="m" aria-hidden="true">${kind === 'ok' ? '✓' : '!'}</span>` +
     `<div><b><span class="sr">${kind === 'ok' ? 'OK: ' : 'Problem: '}</span>${title}</b><span>${text}</span></div></li>`).join('');
@@ -418,27 +458,40 @@ function renderChecks() {
 function renderWhen() {
   const manual = draft.mode === 'manual';
   $('whenSentence').innerHTML = manual ? 'Sends when you press <em>Send</em>'
-    : 'Sends <em>Dec 6</em>, the day after the event, at <em>10:00 AM ET</em>';
-  $('whenButton').textContent = manual ? 'Choose guests' : 'Change';
-  $('whenHint').hidden = manual;
-  $('dirtyNote').hidden = !isDirty();
+    : 'Sends <em>the day after the event</em> at <em>10:00 AM ET</em>';
+  $('whenButton').hidden = $('whenHint').hidden = manual;
 }
 
-function render() { renderStatus(); renderChoices(); renderPreview(); renderChecks(); renderWhen(); }
+function render() { renderStatus(); renderInputs(); renderGoals(); renderPreview(); renderChecks(); renderWhen(); }
 
-document.addEventListener('change', e => {
-  if (e.target.name in draft) { draft[e.target.name] = e.target.value; render(); }
+// Buttons that act right away, outside Save.
+const ACTIONS = {
+  useReview() { saved.goal = draft.goal = 'review'; },
+  makePublic() {
+    if (confirm(`Make the album public?\n\nAnyone with the link will be able to see all ${facts.photos} photos.`)) facts.albumPublic = true;
+  },
+  send() { alert(`Mockup: this opens a list of the ${facts.guests} guests to choose from, then Send.`); },
+};
+
+document.addEventListener('input', e => {
+  const { name, type, checked, value } = e.target;
+  if (!(name in draft)) return;
+  draft[name] = type === 'checkbox' ? checked : value;
+  render();
 });
 document.addEventListener('click', e => {
-  if (e.target.closest('[data-fix]')) { facts.albumPublic = true; render(); } // in the real app: confirm, then save
+  const button = e.target.closest('[data-act], [data-reset]');
+  if (!button) return;
+  if (button.dataset.reset) draft[button.dataset.reset] = businessDefaults[button.dataset.reset];
+  else ACTIONS[button.dataset.act]();
+  render();
 });
-$('evName').addEventListener('input', renderPreview);
-$('reset').addEventListener('click', () => { draft.goal = defaults.goal; render(); });
 $('cancel').addEventListener('click', () => { draft = { ...saved }; render(); });
 $('save').addEventListener('click', () => { saved = { ...draft }; render(); });
 
 render();
-document.querySelector('.tabs [aria-current]').scrollIntoView({ inline: 'center', block: 'nearest' });
+const tab = document.querySelector('.tabs [aria-current]');
+tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 16; // keep the current tab in view on phones
 </script>
 </body>
 </html>
