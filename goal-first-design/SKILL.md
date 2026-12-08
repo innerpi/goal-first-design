@@ -1,28 +1,30 @@
 ---
 name: goal-first-design
-description: Guided goal-first layout for admin, settings and configuration pages. Use whenever you build, design, mock up or redesign a settings, admin, setup or configuration page, tab or screen, especially one where a choice changes what someone else gets (a guest, staff member or customer), such as notification settings, reminder or follow-up setup, automated texts or emails, sharing and privacy options, integrations or first-time setup. Also use when the user says "goal-first", "guided layout", "make this goal-first" or "like the Texts tab", or asks to declutter a settings page full of checkboxes and dropdowns. Do not use for bug fixes, typo fixes or small changes to an existing page, and not for data tables or lists, dashboards, marketing pages, store product pages or guest kiosk screens.
+description: Guided goal-first layout for admin settings or configuration pages. Use whenever you build, design, mock up or redesign a settings, setup or configuration page, tab or screen, especially one where a choice changes what someone else gets (a guest, staff member or customer), such as customer notifications, reminder or follow-up setup, automated texts or emails, sharing and privacy options, integrations or first-time setup. Also use when the user says "goal-first", "guided layout" or "make this goal-first", or asks to declutter a settings page full of checkboxes and dropdowns. Do not use for bug fixes, typo fixes or small changes to an existing page, and not for an owner's own notification preferences, data tables or lists, user management, audit logs, dashboards, marketing pages, store product pages or guest kiosk screens.
 license: MIT
 metadata:
   author: Dan Goneau
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Goal-first design for admin and settings pages
 
 Most settings pages ask the owner to configure a system. A goal-first page asks what the owner wants to happen to someone else, shows what will actually happen, and checks the facts the owner would otherwise check by hand.
 
-Core principle: **put the decision that changes the outcome first, and show its result in the end user's terms.** Everything that does not change the outcome gets smaller, gets a sensible default, or moves out of the way. A setting the owner must understand before choosing is a design failure, not a documentation gap.
+Core principle: **make the decision that changes the outcome the most prominent thing on the page, and show its result in the end user's terms.** Everything that does not change the outcome gets smaller, gets a sensible default, or moves out of the way. A setting the owner must understand before choosing is a design failure, not a documentation gap.
 
-The worked example is in `examples/texts-tab-mockup-20261207-1115.html`: a redesign of the Texts tab in boothroll.com, which went from 15 equal-weight checkboxes and dropdowns across two tabs to one guided page.
+The worked example is the Texts tab example bundled with this skill, `examples/texts-tab-mockup-20261207-2055.html`: a redesign of the Texts tab in boothroll.com, which went from 15 equal-weight checkboxes and dropdowns across two tabs to one guided page. Copy its structure, not its look.
 
 ## Step 0: decide whether the pattern applies
 
 Ask one question: **does a choice on this page change what a guest, staff member or customer gets?**
 
 - Yes, and you are building a new page or doing a deliberate redesign: use the pattern.
-- You are fixing a bug, a typo or making a small change to an existing page: keep its layout. Finish the fix. Then suggest the pattern in one sentence if it would help, and stop there. Redesigning a page nobody asked you to redesign breaks trust and hides the fix in a large diff.
-- The page is a data list or table, a dashboard, a store product page, a marketing page or a guest kiosk screen: do not use the pattern. Kiosk operator settings behind the PIN do follow it.
+- You are fixing a bug, a typo or making a small change to an existing page: keep its layout, finish the fix, and at most suggest the pattern in one sentence.
+- The page is a data list or table, a dashboard, a store product page, a marketing page or a guest kiosk screen: do not use the pattern. Operator settings behind a lock or PIN do follow it.
 - The page only has a few independent toggles and changes nothing anyone else sees: use a plain grouped list of switches with one-line descriptions.
+- The page sets the owner's own notifications ("email me when someone books"): not this pattern. Use a plain toggle list grouped by event.
+- The page mixes owner alerts with messages to end users: split it into two sections or pages, and use the pattern only for the end-user part.
 
 Details for each page type, including partial fits (integrations, staff shift editors, onboarding, destructive actions), are in `references/page-types.md`. Read it when the page is not an obvious settings page.
 
@@ -46,7 +48,7 @@ There are six parts. Use only the ones the page needs. Full use and skip rules, 
 | 1. Numbered sections | The order of the sections matters (how, then what, then preview, then when) | Sections are independent. Use plain headings. |
 | 2. Choice cards | The main decision has 2 to 4 options with different outcomes for the end user | 5+ options, wording-only differences or a plain on/off. Use a dropdown, segmented control or switch. |
 | 3. Live preview | The end user receives or sees something that changes with the settings | Nothing visible results, or the preview would only repeat the settings |
-| 4. ✓ / ! checks | The outcome depends on facts the app already knows | There are no such facts, or one that fits inline next to its control |
+| 4. ✓ / ! checks | The outcome depends on facts the app already knows | No such facts, or only one (show it inline next to its control) |
 | 5. Status sentence + timeline | The thing runs over time on its own | It takes effect instantly, or the history is a long list (use a table) |
 | 6. Timing sentence and Advanced | There is a schedule, or there are rarely changed settings | No time element, or only one or two rare settings (show them inline) |
 
@@ -54,7 +56,7 @@ Rules that apply across the parts:
 
 - **One row of big cards per page.** A secondary choice uses smaller option buttons or a segmented control.
 - **Each big card shows what the end user goes through**: icon, short title, one-line promise, and the path (text arrives, guest taps, lands on the album). Say "There are N options" above the row. Mark a card "Most popular" only when that is true.
-- **Grey out an option the user can fix**, with the reason and a fix link. **Hide an option that can never apply** to this item or plan. Never hide an option because of a temporary problem; the owner will think the feature is gone.
+- **Grey out an option the user can fix**, with the reason and a fix link. **Hide an option that can never apply** to this item or plan. Never hide an option because of a temporary problem. If no option works, replace the row with one sentence and a fix button.
 - **The preview uses this item's real values** (real event name, real link, real count). A template filled with real values is fine. Ask before building a full rendering engine.
 - **Checks list problems first**, each with what is wrong, what it affects and a fix link. Show passing checks too, so the owner sees what was checked.
 - **The status sentence sits at the top** and says what happened, why, and what to do, with one fix button. Raw logs go behind a Details link.
@@ -67,19 +69,19 @@ Default order, dropping any part that does not fit:
 
 1. Page title naming what and which level (business default vs this item).
 2. Status sentence and timeline, if the thing runs over time.
-3. Numbered sections: how it goes out (secondary choice), what it does (big cards), what the end user sees (preview with checks beside it), when (timing sentence).
+3. Numbered sections: a gating choice if there is one, what it does (big cards), what the end user sees (preview with checks beside it), when (timing sentence).
 4. Advanced, closed.
 5. Save and Cancel, reachable without scrolling on long pages (sticky bar).
 
-Every section stays visible and editable. Numbers mark reading order, not a locked wizard, so a returning owner can change one thing and save.
+The outcome decision is the most prominent thing on the page. A small gating choice (on/off, channel, manual vs automatic) may come before it, kept compact (a segmented control or radio row, not big cards). Every section stays visible and editable. Numbers mark reading order, not a locked wizard, so a returning owner can change one thing and save.
 
 ## Step 4: show it as a clickable mockup
 
-When proposing a page, build a real clickable HTML mockup, never ASCII art or a static picture. Choosing a card must update the preview, the checks and the status sentence, so the reviewer feels the cause and effect. Follow `references/mockups.md` for structure, sample data and how to save it.
+When proposing a page, build a real clickable HTML mockup, never ASCII art or a static picture. Choosing a card must update the preview, the checks and the status sentence, so the reviewer feels the cause and effect. Follow `references/mockups.md` for structure, sample data and how to save it. If the user asked for working code, build it in their stack and skip the standalone HTML mockup unless they ask for one.
 
 ## Step 5: check before handing back
 
-- [ ] The first decision on the page is the one that changes the end user's outcome.
+- [ ] The outcome decision is the most prominent thing on the page. Any gating choice before it is compact, not big cards.
 - [ ] Each big card shows the end user's path, not a setting name.
 - [ ] No "only if..." dropdown remains for something the app can check itself.
 - [ ] Nothing in Advanced can silently stop the outcome.
@@ -97,4 +99,4 @@ When proposing a page, build a real clickable HTML mockup, never ASCII art or a 
 | `references/edge-cases.md` | Handling nested choices, two big decisions, defaults vs overrides, bulk edits, empty, loading, error, mobile, languages |
 | `references/accessibility.md` | Building the cards, preview, timeline and Advanced in real code |
 | `references/mockups.md` | Building the HTML mockup |
-| `examples/texts-tab-mockup-20261207-1115.html` | You want to see every part working together |
+| `examples/texts-tab-mockup-20261207-2055.html` | You want to see every part working together. Copy its structure, not its look. |

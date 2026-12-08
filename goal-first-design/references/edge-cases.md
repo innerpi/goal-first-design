@@ -1,12 +1,12 @@
 # Edge cases and failure modes
 
-Codes E1 to E17 match the published showcase. Each entry says what goes wrong and what to do.
+Each entry says what goes wrong and what to do. Where a rule lives in another file, the entry points there.
 
 ## Structure
 
 **E1. Nested decisions (a choice inside a choice).** Show the follow-up question directly under the chosen card, only after it is chosen, as a normal control. Never put cards inside cards. If the inner choice also changes the outcome a lot, make it its own numbered section.
 
-**E2. Two equally important decisions.** Make them two numbered sections, in the order the owner thinks of them (how before what). Use big cards for at most one; the other uses smaller option buttons. If the two are truly independent, they may belong on two pages or tabs.
+**E2. Two equally important decisions.** Make them two numbered sections. The outcome decision is the most prominent thing on the page. A small gating choice (on/off, channel, manual vs automatic) may come before it, kept compact (a segmented control or radio row, not big cards). Use big cards for at most one decision. If the two are truly independent, they may belong on two pages or tabs. See `six-parts.md` part 1.
 
 **E3. Business defaults vs per-item settings.** The business-level page sets defaults with the same layout. Per-item pages show the same sections, prefilled from defaults, and mark what differs ("Changed for this album · Reset"). Name the level in the page title so the owner never guesses which one they are editing. Do not label every row "Business default"; mark only the rows that differ.
 
@@ -14,7 +14,7 @@ Codes E1 to E17 match the published showcase. Each entry says what goes wrong an
 
 **E5. Very long pages.** More than about two screen heights means too much is on the page. Move rare settings to Advanced, or split into tabs. Keep the status sentence at the top so the outcome is visible without scrolling.
 
-**E6. Pattern used everywhere by habit.** If a page has no outcome to show and no decision to explain, plain form controls are correct. Ask: "Does this page change what someone else experiences?" If no, use a simple form.
+**E6. Pattern used everywhere by habit.** See SKILL.md Step 0 and `page-types.md`.
 
 **E7. Too many steps on a card path.** If a card's path runs past about four steps, the options are too complex. Simplify the options before shrinking the text.
 
@@ -26,11 +26,11 @@ Codes E1 to E17 match the published showcase. Each entry says what goes wrong an
 
 **E10. Errors.** The status sentence states the problem in plain words and has a fix button. No raw error codes. A failure in a single check shows as a ! row, not a page-wide error.
 
-**E11. Grey out vs hide.** Grey out with a reason when the owner can fix it. Hide when it can never apply. Never hide an option silently because of a temporary problem. If nothing is available, replace the row with one sentence and a fix button.
+**E11. Grey out vs hide.** See `six-parts.md` part 2, "Grey out vs hide".
 
 ## People and scale
 
-**E12. Read-only roles.** Show the outcome (status sentence, preview, the chosen option as text), not greyed-out controls. Grey means "you can fix this".
+**E12. Read-only roles.** See `page-types.md`, row "Read-only view of the same settings".
 
 **E13. Bulk editing.** When one change applies to many items, preview one real sample and show the count and the exceptions: "Applies to 20 albums. 3 have problems · Review".
 
@@ -40,6 +40,6 @@ Codes E1 to E17 match the published showcase. Each entry says what goes wrong an
 
 ## Scope
 
-**E16. Bug fix or small change on an old page.** Keep the layout. Make the fix. Suggest the pattern in one sentence if it would help. Never redesign a page while fixing a typo.
+**E16. Bug fix or small change on an old page.** See `page-types.md`, the scope rule at the top.
 
-**E17. The preview is expensive to build.** A template filled with real values is enough. Ask before building a rendering engine, and say what it would cost.
+**E17. The preview is expensive to build.** See `six-parts.md` part 3.

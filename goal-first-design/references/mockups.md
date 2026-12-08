@@ -2,6 +2,8 @@
 
 When proposing a goal-first page, show a real clickable HTML mockup. A reviewer judges cause and effect (pick a card, watch the preview and status change) far better than a static picture or ASCII sketch.
 
+If the user asked for working code, build it in their stack and skip the standalone HTML mockup unless they ask for one.
+
 ## Before you build
 
 1. **Read the app's design.** Find its fonts, colours, spacing, radius and components (CSS variables, Tailwind config, theme file, component library). The mockup uses them. Do not copy the look of the example.
@@ -12,13 +14,7 @@ When proposing a goal-first page, show a real clickable HTML mockup. A reviewer 
 
 One self-contained `.html` file: inline CSS and JS, web fonts from a CDN if the app uses them, no build step. It must open by double-click.
 
-Sections, in order, dropping those that do not fit:
-
-1. Page title (with the level: business default or this item)
-2. Status sentence and timeline
-3. Numbered sections with the secondary choice, the big cards, the preview with checks beside it, and the timing sentence
-4. Advanced, closed
-5. Save and Cancel
+Use the section order from SKILL.md Step 3, dropping sections that do not fit.
 
 ## What must work when clicked
 
@@ -46,4 +42,4 @@ Start the mockup in the most instructive real state, usually one with a problem:
 
 ## Save it
 
-Save the mockup next to the project's other design files. Never overwrite an earlier mockup: put the date and time in the file name (`texts-tab-mockup-20261207-1430.html`) so every version stays comparable.
+Save the mockup next to the project's other design files. If the repo has no design folder, create a `design/` folder at the repo root. Never overwrite an earlier mockup: put the date and time in the file name (`texts-tab-mockup-20261207-1430.html`) so every version stays comparable.

@@ -4,7 +4,7 @@ The pattern adds custom-looking controls (cards, timelines, a collapsible sectio
 
 ## Choice cards are a radio group
 
-The simplest correct build is a real radio group styled as cards:
+Recommended build: native `<input type="radio">` elements inside a `<fieldset>` with a `<legend>`, styled as cards:
 
 ```html
 <fieldset class="cards">
@@ -25,7 +25,9 @@ The simplest correct build is a real radio group styled as cards:
 
 Native radios give you, for free: one tab stop for the group, arrow keys to move and select, Space to select, and the selected state announced.
 
-If you must build cards from other elements, follow the WAI-ARIA Authoring Practices radio group pattern: `role="radiogroup"` with a label, `role="radio"` and `aria-checked` on each card, a roving `tabindex` (only the checked card, or the first card, has `tabindex="0"`), and arrow keys that move focus and selection.
+Attach the "why unavailable" text with `aria-describedby` only to unavailable options. Available options get no reason text.
+
+Fallback, only if native radios cannot be used: follow the WAI-ARIA Authoring Practices radio group pattern: `role="radiogroup"` with a label, `role="radio"` and `aria-checked` on each card, a roving `tabindex` (only the checked card, or the first card, has `tabindex="0"`), and arrow keys that move focus and selection.
 
 **Unavailable cards.** A natively `disabled` radio is skipped by the keyboard, so its reason is easy to miss. Make sure the reason is readable without focusing the card: keep it as visible text, and repeat it in a short note under the group ("Two options are unavailable because this album is private. Make it public"). In a custom build, use `aria-disabled="true"` instead, keep the card focusable, and point `aria-describedby` at the reason.
 

@@ -1,6 +1,6 @@
 # The six parts
 
-Each part has a job, a rule for when to use it, a rule for when to skip it, and the mistakes agents make most often. Use only the parts the page needs. A page with two of the six is still goal-first if the outcome decision comes first.
+Each part has a job, a rule for when to use it, a rule for when to skip it, and the mistakes agents make most often. Use only the parts the page needs. A page with two of the six is still goal-first if the outcome decision is the most prominent thing on it.
 
 Contents:
 1. Numbered sections
@@ -16,7 +16,9 @@ Contents:
 
 **Job:** tell a first-time owner where to start and in what order to think.
 
-**Use when** the sections depend on each other in an order. The usual order is: how it goes out, what it does, what the end user sees, when.
+**Use when** the sections depend on each other in an order. The usual order is: a gating choice if there is one, what it does, what the end user sees, when.
+
+**Order rule:** The outcome decision is the most prominent thing on the page. A small gating choice (on/off, channel, manual vs automatic) may come before it, kept compact (a segmented control or radio row, not big cards). In the example, section 1 is a compact "Automatically / I'll send it myself / Don't text" row and section 2 is the big outcome cards.
 
 **Skip when** the sections are independent (order does not matter). Use plain section headings instead.
 
@@ -44,8 +46,8 @@ Contents:
 **Anatomy of a card:**
 - Icon.
 - Short title (2 to 4 words): "Photos + review".
-- One-line promise in the end user's terms: "Guests get their photos, and happy guests are asked for a Google review."
-- The path: what the end user goes through, step by step, ending at the outcome. Branches are fine ("Great → Google review", "Not great → private note to you").
+- One-line promise in the end user's terms: "Guests get their photos and a link to leave a Google review."
+- The path: what the end user goes through, step by step, ending at the outcome. Branches are fine ("Photos ready → album", "Not ready yet → coming-soon page").
 - A Choose / Selected label at the bottom.
 
 **Around the row:**
@@ -61,7 +63,7 @@ Contents:
 
 **If the card path grows past about four steps**, the options are too complex. Simplify the options before shrinking the text.
 
-**Common mistakes:** cards for a choice of wording; cards inside cards; a "Most popular" badge with no data; hiding an option that is only temporarily unavailable.
+**Common mistakes:** cards for a choice of wording; cards inside cards; a "Most popular" badge with no data; hiding an option that is only temporarily unavailable. Do not use choice cards to gate reviews (sending only happy customers to a public review site), because Google's review policy forbids selectively soliciting positive reviews.
 
 ---
 
@@ -75,7 +77,7 @@ Contents:
 
 **How:**
 - Use this item's real values: the real event name, real link, real business name, real count. A static sample image is not a preview.
-- A template filled with real values is fine. Ask before building a full rendering engine; it can cost more than the page.
+- A template filled with real values is enough. Ask before building a full rendering engine, and say what it would cost. It can cost more than the page.
 - Update the preview as soon as a choice changes. In the example, choosing a card changes the text message and the page the guest lands on.
 - Show the whole journey when it has more than one screen (the text, then the page it opens).
 - Offer "Edit the wording" from the preview when wording is editable.
@@ -99,7 +101,7 @@ Contents:
 - List every real check. Do not pad the list or drop real checks to make it look tidy.
 - Place the checks beside the preview. Together they answer "what will they get, and will it work".
 
-**What disappears:** in the Texts tab redesign, three dropdowns ("If the album has no photos", "If the album is private", "If the album has a password") became check rows and a greyed card with a reason.
+**What disappears:** in the Texts tab example bundled with this skill, three dropdowns ("If the album has no photos", "If the album is private", "If the album has a password") became check rows and a greyed card with a reason.
 
 ---
 
@@ -114,6 +116,8 @@ Contents:
 **How:**
 - One banner sentence in plain words: what happened, why, and what to do. Example: "Nothing has gone out yet: this album is private." followed by "Pick Google review below and the next send on Dec 8 will ask the 42 guests for a review."
 - One fix button in the banner.
+- The status sentence must reflect every choice on the page, including off.
+- Status describes the saved settings. Unsaved edits show as "After you save: …".
 - When the problem is fixed, the banner turns to a ready sentence: "Ready: the review text goes to 42 guests on Dec 8 at 10:00 AM."
 - A short timeline of the scheduled events below it, with a date, a time and a state for each: done, skipped, next, pending. Same colours mean the same thing everywhere, and each state also has a word and an icon.
 - Raw logs go behind a Details link, never on the page by default.
