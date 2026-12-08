@@ -13,7 +13,7 @@ Most settings pages ask the owner to configure a system. A goal-first page asks 
 
 Core principle: **make the decision that changes the outcome the most prominent thing on the page, and show its result in the end user's terms.** Everything that does not change the outcome gets smaller, gets a sensible default, or moves out of the way. A setting the owner must understand before choosing is a design failure, not a documentation gap.
 
-The worked example is the Texts tab example bundled with this skill, `examples/texts-tab-mockup-20261207-2055.html`: a redesign of the Texts tab in boothroll.com, which went from 15 equal-weight checkboxes and dropdowns across two tabs to one guided page. Copy its structure, not its look.
+The worked example is the Texts tab example bundled with this skill, `examples/texts-tab-mockup-20261207-2153.html`: a redesign of the Texts tab in boothroll.com, which went from 15 equal-weight checkboxes and dropdowns across two tabs to one guided page. Copy its structure, not its look.
 
 ## Step 0: decide whether the pattern applies
 
@@ -55,19 +55,20 @@ There are six parts. Use only the ones the page needs. Full use and skip rules, 
 Rules that apply across the parts:
 
 - **One row of big cards per page.** A secondary choice uses smaller option buttons or a segmented control.
-- **Each big card shows what the end user goes through**: icon, short title, one-line promise, and the path (text arrives, guest taps, lands on the album). Say "There are N options" above the row. Mark a card "Most popular" only when that is true.
-- **Grey out an option the user can fix**, with the reason and a fix link. **Hide an option that can never apply** to this item or plan. Never hide an option because of a temporary problem. If no option works, replace the row with one sentence and a fix button.
+- **Each big card shows what the end user goes through**: icon, short title, one-line promise, and the path (text arrives, guest taps, lands on the album). Mark a card "Most popular" only when that is true.
+- **Grey out an option the user can fix**, with the reason and a fix link. **Hide an option that can never apply** to this item or plan. Never hide an option because of a temporary problem. If no option works, replace the row with one sentence and a fix button. If the saved choice becomes unavailable, keep it selected and selectable (`references/six-parts.md` part 2).
 - **The preview uses this item's real values** (real event name, real link, real count). A template filled with real values is fine. Ask before building a full rendering engine.
-- **Checks list problems first**, each with what is wrong, what it affects and a fix link. Show passing checks too, so the owner sees what was checked.
-- **The status sentence sits at the top** and says what happened, why, and what to do, with one fix button. Raw logs go behind a Details link.
-- **Advanced is closed by default** and its header says whether anything inside differs from defaults. Never put anything in Advanced that can silently stop the outcome.
-- **Read-only roles see the outcome**, not greyed-out controls. Grey means "you can fix this", which is false for them.
+- **Checks state facts the app knows** (a count, a timestamp, a recorded consent), never a guess. Problems come first, each with what is wrong, what it affects and a fix link. Show passing checks too, so the owner sees what was checked.
+- **The status sentence sits at the top and describes the saved settings**: what happened, why, what to do, and, if it retries, what happens after the last try. It has one primary fix button. Unsaved edits show as a separate "After you save: …" line under it, never by changing the status. Raw logs go behind a Details link.
+- **A fix button that acts at once, outside Save, says what it does.** It asks first when it changes who can see something, such as making an album public.
+- **Advanced is closed by default** and its header says how many of its settings differ from the business default. Never put anything in Advanced that can silently stop the outcome.
+- **Read-only roles see the outcome**, not greyed-out controls (`references/page-types.md`).
 
 ## Step 3: lay out the page
 
 Default order, dropping any part that does not fit:
 
-1. Page title naming what and which level (business default vs this item).
+1. Page title naming what and which level (business default vs this item). On a per-item page, each section or row that differs from the default says "Changed for this <item>" and has its own Reset.
 2. Status sentence and timeline, if the thing runs over time.
 3. Numbered sections: a gating choice if there is one, what it does (big cards), what the end user sees (preview with checks beside it), when (timing sentence).
 4. Advanced, closed.
@@ -77,7 +78,7 @@ The outcome decision is the most prominent thing on the page. A small gating cho
 
 ## Step 4: show it as a clickable mockup
 
-When proposing a page, build a real clickable HTML mockup, never ASCII art or a static picture. Choosing a card must update the preview, the checks and the status sentence, so the reviewer feels the cause and effect. Follow `references/mockups.md` for structure, sample data and how to save it. If the user asked for working code, build it in their stack and skip the standalone HTML mockup unless they ask for one.
+When proposing a page, build a real clickable HTML mockup, never ASCII art or a static picture. Choosing a card must update the preview, the checks and the "After you save" line, so the reviewer feels the cause and effect. Follow `references/mockups.md` for structure, sample data and how to save it. If the user asked for working code, build it in their stack and skip the standalone HTML mockup unless they ask for one.
 
 ## Step 5: check before handing back
 
@@ -99,4 +100,4 @@ When proposing a page, build a real clickable HTML mockup, never ASCII art or a 
 | `references/edge-cases.md` | Handling nested choices, two big decisions, defaults vs overrides, bulk edits, empty, loading, error, mobile, languages |
 | `references/accessibility.md` | Building the cards, preview, timeline and Advanced in real code |
 | `references/mockups.md` | Building the HTML mockup |
-| `examples/texts-tab-mockup-20261207-2055.html` | You want to see every part working together. Copy its structure, not its look. |
+| `examples/texts-tab-mockup-20261207-2153.html` | You want to see every part working together. Copy its structure, not its look. |

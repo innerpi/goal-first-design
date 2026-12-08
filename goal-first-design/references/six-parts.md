@@ -18,13 +18,13 @@ Contents:
 
 **Use when** the sections depend on each other in an order. The usual order is: a gating choice if there is one, what it does, what the end user sees, when.
 
-**Order rule:** The outcome decision is the most prominent thing on the page. A small gating choice (on/off, channel, manual vs automatic) may come before it, kept compact (a segmented control or radio row, not big cards). In the example, section 1 is a compact "Automatically / I'll send it myself / Don't text" row and section 2 is the big outcome cards.
+**Order rule:** see SKILL.md Step 3. In the example, a compact "Automatically / I'll send it myself / Don't text" row comes before the big outcome cards.
 
 **Skip when** the sections are independent (order does not matter). Use plain section headings instead.
 
 **How:**
 - Phrase each heading as the question the owner is answering: "How should this text go out?", "What should the text do?", "What guests will see", "When".
-- Every section stays visible and editable. Numbers mark reading order, not a locked wizard. No Next buttons on a settings page.
+- No Next buttons on a settings page. Numbers mark reading order only (SKILL.md Step 3).
 - If the list of sections keeps growing, the page is probably doing two jobs. Split it, or move the tail into Advanced. Do not pad or cut sections to hit a number.
 - If an early choice turns the whole thing off ("Don't text"), collapse the later sections and show one sentence about the result ("Guests who left a phone number won't hear from you").
 
@@ -50,16 +50,15 @@ Contents:
 - The path: what the end user goes through, step by step, ending at the outcome. Branches are fine ("Photos ready → album", "Not ready yet → coming-soon page").
 - A Choose / Selected label at the bottom.
 
-**Around the row:**
-- Say "There are N options" above the row, with one line on what differs ("Each one sends guests down a different path").
-- One row of big cards per page. A secondary choice (such as how it goes out) uses smaller option buttons. Two rows of big cards make two decisions compete for attention.
-- Mark a card "Most popular" only when usage data says so.
+**Around the row:** see SKILL.md Step 2. Two rows of big cards make two decisions compete for attention. "Most popular" needs usage data.
 
-**Grey out vs hide:**
-- Grey out an option the owner could unlock (missing link, private album, missing permission). Say why and how to fix it in one line, with a fix link.
-- Hide an option that can never apply to this item or this plan.
-- Never grey out everything. If no option works, replace the row with one sentence and a fix button.
-- Never hide an option because of a temporary problem. The owner will think the feature is gone.
+**Grey out vs hide:** the rule is in SKILL.md Step 2. Greyed options are ones the owner could unlock (missing link, private album, missing permission). A hidden option looks to the owner like a feature that is gone.
+
+**When the saved choice becomes unavailable** (for example, the album went private after the owner chose a photo option):
+- Keep it selected and selectable. Show its reason and fix link, but do not grey it out.
+- The status sentence explains the hold: "On hold: this album is private."
+- Make the option that already works the primary fix: "Send the review text instead". The fix for the blocked option comes second: "Make album public…".
+- Other unavailable options stay greyed out, each with its reason and a fix link.
 
 **If the card path grows past about four steps**, the options are too complex. Simplify the options before shrinking the text.
 
@@ -76,8 +75,8 @@ Contents:
 **Skip when** the result has no visual form (a sync schedule, a permission), or the preview would only repeat the settings back in a box. A preview must show something the owner cannot already see on the page.
 
 **How:**
-- Use this item's real values: the real event name, real link, real business name, real count. A static sample image is not a preview.
-- A template filled with real values is enough. Ask before building a full rendering engine, and say what it would cost. It can cost more than the page.
+- Use this item's real values (SKILL.md Step 2). A static sample image is not a preview.
+- When you ask about a full rendering engine, say what it would cost. It can cost more than the page.
 - Update the preview as soon as a choice changes. In the example, choosing a card changes the text message and the page the guest lands on.
 - Show the whole journey when it has more than one screen (the text, then the page it opens).
 - Offer "Edit the wording" from the preview when wording is editable.
@@ -96,8 +95,7 @@ Contents:
 
 **How:**
 - Each row: a mark (✓ or !), a short bold fact ("Album is private"), and one line on what it affects ("Photo links can't open, so the photo options are turned off. The review text still works.").
-- Every ! row has a fix link.
-- Sort problems first. Keep the passing rows so the owner sees what was checked.
+- Each row states a fact the app actually knows: a count ("118 photos uploaded"), a timestamp ("Last upload Dec 5 at 11:48 PM"), a recorded consent ("42 guests agreed to texts"). Never a guess such as "Photos are probably ready".
 - List every real check. Do not pad the list or drop real checks to make it look tidy.
 - Place the checks beside the preview. Together they answer "what will they get, and will it work".
 
@@ -114,14 +112,13 @@ Contents:
 **Skip when** the setting takes effect instantly and has no history, or the history is a long list of similar events. Use a table with filters for that.
 
 **How:**
-- One banner sentence in plain words: what happened, why, and what to do. Example: "Nothing has gone out yet: this album is private." followed by "Pick Google review below and the next send on Dec 8 will ask the 42 guests for a review."
-- One fix button in the banner.
-- The status sentence must reflect every choice on the page, including off.
-- Status describes the saved settings. Unsaved edits show as "After you save: …".
+- One banner sentence in plain words: what happened, why, and what to do. Example: "On hold: this album is private. Photos + review needs a public album, so nothing has gone out."
+- If it retries, say how many tries are left and what happens after the last one: "2 tries left: Dec 8 and Dec 9 at 10:00 AM ET. If the album is still private after that, no texts go out."
+- The status reflects every saved choice, including off. It does not change while the owner edits. The separate "After you save" line under it shows what the unsaved edits will do: "After you save: Ready: the text goes to 42 guests on Dec 8 at 10:00 AM ET." Hide that line when there are no unsaved edits.
+- A fix button that changes who can see something asks first and says who will see what: "Make the album public? Anyone with the link will be able to see all 118 photos."
 - When the problem is fixed, the banner turns to a ready sentence: "Ready: the review text goes to 42 guests on Dec 8 at 10:00 AM."
-- A short timeline of the scheduled events below it, with a date, a time and a state for each: done, skipped, next, pending. Same colours mean the same thing everywhere, and each state also has a word and an icon.
-- Raw logs go behind a Details link, never on the page by default.
-- On phones, collapse the timeline to "Last: skipped Dec 7 · Next: Dec 8".
+- A short timeline of the scheduled events below it, with a date, a time and a state for each. Every state has its own word and its own icon: done, held or skipped, next, pending. Same colours mean the same thing everywhere.
+- On phones, collapse the timeline to "Last: held Dec 7 · Next: Dec 8".
 
 ---
 
@@ -136,7 +133,6 @@ Contents:
 **Advanced**
 
 - Use for settings that are rarely changed or only matter to some owners (notice emails, who gets failure emails, unlock codes).
-- Closed by default.
-- Its header says whether anything inside differs from defaults: "This album differs from your defaults in 1 place · Reset".
+- Closed by default, with a header that counts its changed settings (SKILL.md Step 2): "1 setting changed for this event" or "Same as your defaults".
 - If there are only one or two such settings, show them inline at the bottom instead.
-- Never put anything in Advanced that can silently stop the outcome. If turning it off means the end user gets nothing, it belongs in the main flow or in the checks.
+- If turning a setting off means the end user gets nothing, it belongs in the main flow or in the checks, not in Advanced.

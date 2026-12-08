@@ -13,6 +13,8 @@ The test: **does a choice on this page change what someone else experiences?** I
 | Integration settings (API key, sync, field mapping) | Only the ✓ / ! checks ("Connected", "Last sync failed: token expired · Reconnect") and a status sentence for the sync. No choice cards, no timeline unless sync runs on a schedule the owner cares about. |
 | Record editor (staff shift, a single booking, a product) | Plain form. No steps, no preview unless it shows something the user cannot already see on the form. |
 | Data list or table (bookings, photos, staff, orders) | Not this pattern. Use filters, search, sorting and bulk actions. The detail page for one row may use the pattern if it has an outcome decision. |
+| User management (roles, invites) | Not this pattern. Use a table with filters. |
+| Audit log | Not this pattern. Use a table with filters. |
 | Dashboard | Not this pattern. Use normal dashboard practice. A settings page linked from the dashboard may follow it. |
 | Store product page | Not this pattern. The store theme's own variant picker is correct. |
 | Marketing or landing page | Not this pattern. |

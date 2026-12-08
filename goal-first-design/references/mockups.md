@@ -1,8 +1,6 @@
 # Building the mockup
 
-When proposing a goal-first page, show a real clickable HTML mockup. A reviewer judges cause and effect (pick a card, watch the preview and status change) far better than a static picture or ASCII sketch.
-
-If the user asked for working code, build it in their stack and skip the standalone HTML mockup unless they ask for one.
+When proposing a goal-first page, show a real clickable HTML mockup. A reviewer judges cause and effect (pick a card, watch the preview and the "After you save" line change) far better than a static picture or ASCII sketch. SKILL.md Step 4 says when to skip it.
 
 ## Before you build
 
@@ -18,7 +16,7 @@ Use the section order from SKILL.md Step 3, dropping sections that do not fit.
 
 ## What must work when clicked
 
-- Choosing a card updates the preview, the status sentence and anything else that depends on it.
+- Choosing a card updates the preview, the checks, the "After you save" line and anything else that depends on it. The status sentence changes only on Save or a fix button.
 - A greyed card does nothing on click and shows its reason and fix link.
 - An "off" choice (such as "Don't text") collapses the later sections and shows a one-sentence result.
 - Advanced opens and closes.
@@ -28,18 +26,15 @@ Keep the state in a small object and re-render from it. Do not wire each control
 
 ## Show more than the happy path
 
-Start the mockup in the most instructive real state, usually one with a problem: in the example, the album is private, so two cards are greyed, one check shows !, and the status sentence explains what to do. A mockup that only shows "all good" hides the most important design work.
+Start the mockup in the most instructive real state, usually one with a problem: in the example, the album is private, so the saved choice is on hold, another card is greyed, one check shows !, and the status sentence explains what to do. A mockup that only shows "all good" hides the most important design work.
 
 ## Check it
 
 1. Open it at desktop width and at 375px. No sideways scroll.
 2. Click every card, toggle every option, open Advanced.
 3. Tab through it with the keyboard.
-4. Take a screenshot at both widths to include with the proposal. A headless browser works for desktop:
-   `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --screenshot=out.png --window-size=1280,2400 file:///path/to/mockup.html`
-
-   Headless Chrome will not make a window narrower than about 500px, so a 375px screenshot taken that way is really a cropped 500px layout. For phone width, load the mockup in a 375px-wide `<iframe>` inside a small host page, screenshot the host page at a wider window, and crop to the iframe. Or use Playwright or Puppeteer with a 375px viewport.
+4. Take a screenshot at both widths to include with the proposal. Use Playwright or Puppeteer, with a 375px-wide viewport for the phone screenshot. Headless Chrome (`--headless=new --screenshot`) also works for desktop, but it will not make a window narrower than about 500px, so do not use it for phone width.
 
 ## Save it
 
-Save the mockup next to the project's other design files. If the repo has no design folder, create a `design/` folder at the repo root. Never overwrite an earlier mockup: put the date and time in the file name (`texts-tab-mockup-20261207-1430.html`) so every version stays comparable.
+Save the mockup next to the project's other design files. If the repo has no design folder, create a `design/` folder at the repo root. Name the file the way the project names its design files. If it has no convention, put the date and time in the file name (`texts-tab-mockup-20261207-1430.html`) and never overwrite an earlier mockup.

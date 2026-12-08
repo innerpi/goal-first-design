@@ -6,9 +6,9 @@ Each entry says what goes wrong and what to do. Where a rule lives in another fi
 
 **E1. Nested decisions (a choice inside a choice).** Show the follow-up question directly under the chosen card, only after it is chosen, as a normal control. Never put cards inside cards. If the inner choice also changes the outcome a lot, make it its own numbered section.
 
-**E2. Two equally important decisions.** Make them two numbered sections. The outcome decision is the most prominent thing on the page. A small gating choice (on/off, channel, manual vs automatic) may come before it, kept compact (a segmented control or radio row, not big cards). Use big cards for at most one decision. If the two are truly independent, they may belong on two pages or tabs. See `six-parts.md` part 1.
+**E2. Two equally important decisions.** Make them two numbered sections, ordered as in SKILL.md Step 3. If they are truly independent, split them into two pages or tabs.
 
-**E3. Business defaults vs per-item settings.** The business-level page sets defaults with the same layout. Per-item pages show the same sections, prefilled from defaults, and mark what differs ("Changed for this album · Reset"). Name the level in the page title so the owner never guesses which one they are editing. Do not label every row "Business default"; mark only the rows that differ.
+**E3. Business defaults vs per-item settings.** The business-level page sets defaults with the same layout. Per-item pages show the same sections, prefilled from defaults. Each section or row that differs carries its own marker and Reset ("Changed for this album · Reset"), and the Advanced header counts how many of its settings differ. Name the level in the page title so the owner never guesses which one they are editing. Do not label every row "Business default". Mark only the rows that differ.
 
 **E4. Power users who edit often.** The guided layout must not slow repeat edits. Every control is visible without clicking Next, the selected card is clear at a glance, Save is always reachable (sticky bar on long pages), and the keyboard works end to end. Do not add "Are you sure?" to routine changes. If the owner edits the same thing daily, put that control in the first section.
 
@@ -26,7 +26,7 @@ Each entry says what goes wrong and what to do. Where a rule lives in another fi
 
 **E10. Errors.** The status sentence states the problem in plain words and has a fix button. No raw error codes. A failure in a single check shows as a ! row, not a page-wide error.
 
-**E11. Grey out vs hide.** See `six-parts.md` part 2, "Grey out vs hide".
+**E11. Grey out vs hide.** See SKILL.md Step 2, and `six-parts.md` part 2 for a saved choice that becomes unavailable.
 
 ## People and scale
 

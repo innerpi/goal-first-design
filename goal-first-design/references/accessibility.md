@@ -8,7 +8,7 @@ Recommended build: native `<input type="radio">` elements inside a `<fieldset>` 
 
 ```html
 <fieldset class="cards">
-  <legend>What should the text do? There are three options.</legend>
+  <legend>What should the text do?</legend>
   <label class="card">
     <input type="radio" name="goal" value="review" checked>
     <span class="card-title">Google review</span>
@@ -35,7 +35,7 @@ Fallback, only if native radios cannot be used: follow the WAI-ARIA Authoring Pr
 
 - Never use colour alone. Every state has a word and an icon: "Skipped", "Next", "Sent", ✓, !.
 - Mark up checks and the timeline as lists (`<ul>`, `<ol>`), so screen readers announce the count.
-- Put the status sentence in a region with `aria-live="polite"` if it changes when the owner picks a card, so the change is announced once.
+- Put the status sentence and the "After you save" line in regions with `aria-live="polite"`, so each change is announced once.
 - Fix links say what they fix ("Make the album public"), not "Click here".
 
 ## Preview
