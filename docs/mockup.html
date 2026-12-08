@@ -196,11 +196,10 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 
   <section class="card" aria-labelledby="h-status">
     <h2 class="label" id="h-status">Status</h2>
-    <div class="banner" id="banner" role="status">
+    <div class="banner" id="banner">
       <svg><use id="bannerIcon" href="#i-alert"/></svg>
       <div>
-        <b id="bannerTitle"></b>
-        <p id="bannerBody"></p>
+        <div role="status"><b id="bannerTitle"></b><p id="bannerBody"></p></div>
         <div class="actions" id="bannerActions"></div>
       </div>
     </div>
@@ -259,7 +258,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
         </div>
       </div>
     </fieldset>
-    <p class="hint" id="goalNote"></p>
+    <p class="sr" id="goalNote"></p>
   </section>
 
   <section class="card" aria-labelledby="h-preview">
@@ -279,7 +278,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
           <div class="phone phone-page"><div class="scr page" id="landing"></div></div>
         </div>
         <div class="wording">
-          <label class="label" for="eventName">Event name guests see</label>
+          <label class="label" for="eventName">Event name guests see ("at the …")</label>
           <input id="eventName" name="eventName">
           <p class="hint"><span id="smsLength"></span><button type="button" class="link">Edit the full wording</button></p>
         </div>
@@ -326,12 +325,17 @@ fieldset{border:0;margin:0;padding:0;min-width:0}
 // What the app already knows. These are not settings, so they show up as checks.
 const facts = { albumPublic: false, photos: 118, guests: 42, reviewLink: true };
 
+// Each fact a choice depends on, with the words used when it is missing.
+const NEEDS = {
+  albumPublic: { reason: 'this album is private', needs: 'a public album', fix: ['makePublic', 'Make album public…'] },
+  reviewLink: { reason: 'no Google review link is set', needs: 'your Google review link', fix: ['addReviewLink', 'Add your review link'] },
+};
 const GOALS = {
-  photos: { title: 'Send their photos', needsPublic: true, sms: 'Your photos are ready:',
+  photos: { title: 'Send their photos', needs: ['albumPublic'], sms: 'Your photos are ready:',
             result: 'Each guest gets a link to the event album.' },
-  both:   { title: 'Photos + review', needsPublic: true, sms: 'Your photos are ready:',
+  both:   { title: 'Photos + review', needs: ['albumPublic', 'reviewLink'], sms: 'Your photos are ready:',
             result: 'Each guest gets the event album, with a link to review you on Google below the photos.' },
-  review: { title: 'Ask for a review', needsPublic: false, sms: "We'd love a quick review:",
+  review: { title: 'Ask for a review', needs: ['reviewLink'], sms: "We'd love a quick review:",
             result: 'Each guest gets a link to your Google review page.' },
 };
 const MODE_HINTS = {
@@ -341,55 +345,62 @@ const MODE_HINTS = {
 };
 const SENDS = [['Send', 'Dec 6'], ['Retry 1', 'Dec 7'], ['Retry 2', 'Dec 8'], ['Retry 3', 'Dec 9']];
 const PAST = 2; // Dec 6 and Dec 7 have happened, and both were held.
+const [NEXT, LAST] = SENDS.slice(PAST).map(([, date]) => date);
+const TIME = '10:00 AM ET';
 const LINK = 'boothroll.com/e/AbCdEf';
 
 const businessDefaults = { mode: 'auto', goal: 'both', notice: true };
-let saved = { ...businessDefaults, eventName: 'the Holiday Gala' };
+let saved = { ...businessDefaults, eventName: 'Holiday Gala' };
 let draft = { ...saved };
 
 const $ = id => document.getElementById(id);
-const canPick = goal => GOALS[goal].needsPublic ? facts.albumPublic : facts.reviewLink;
-const isBlocked = s => s.mode !== 'off' && !canPick(s.goal);
+const missing = goal => GOALS[goal].needs.find(fact => !facts[fact]); // the first fact that blocks this goal
+const canPick = goal => !missing(goal);
 const isDirty = () => Object.keys(draft).some(k => draft[k] !== saved[k]);
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const put = (el, text) => { if (el.textContent !== text) el.textContent = text; }; // only touch live regions when they change
 
-// The status sentence for a set of settings. Always computed from `saved`, because it says what will really happen.
+// The status for a set of settings. The banner always shows it for `saved`, because that is what will really happen.
 function status(s) {
-  const goal = GOALS[s.goal];
+  const goal = GOALS[s.goal], blocker = NEEDS[missing(s.goal)];
   if (s.mode === 'off') return { tone: '', icon: 'i-info', title: "Texts are off. Guests won't get a text for this event." };
-  if (isBlocked(s)) return {
-    tone: 'warn', icon: 'i-alert',
-    title: 'On hold: this album is private.',
-    body: `${goal.title} needs a public album, so nothing has gone out. ` + (s.mode === 'auto'
-      ? '2 tries left: Dec 8 and Dec 9 at 10:00 AM ET. If the album is still private after that, no texts go out.'
-      : 'Make it public before you send.'),
-    actions: [['useReview', 'Send the review text instead', true], ['makePublic', 'Make album public…']],
-  };
+  if (blocker) {
+    const actions = [];
+    if (s.goal !== 'review' && canPick('review')) actions.push(['useReview', 'Switch to the review text', true]);
+    if (blocker.fix) actions.push([...blocker.fix, !actions.length]);
+    return {
+      tone: 'warn', icon: 'i-alert', actions,
+      title: `${s.mode === 'auto' ? 'On hold' : "Can't send yet"}: ${blocker.reason}.`,
+      body: `${goal.title} needs ${blocker.needs}. ` + (s.mode === 'auto'
+        ? `Nothing has gone out. 2 tries left: ${NEXT} and ${LAST} at ${TIME}. If it is still blocked after that, no texts go out.`
+        : 'Fix it before you send.'),
+    };
+  }
   if (s.mode === 'manual') return { tone: '', icon: 'i-info', title: 'Nothing goes out until you press Send.',
     body: `You choose which of the ${facts.guests} guests get it.`, actions: [['send', 'Choose guests and send', true]] };
   return { tone: 'good', icon: 'i-check', body: goal.result,
-           title: `Ready: the text goes to ${facts.guests} guests on Dec 8 at 10:00 AM ET.` };
+           title: `Ready: the text goes to ${facts.guests} guests on ${NEXT} at ${TIME}.` };
 }
 
 function renderStatus() {
   const s = status(saved), next = status(draft);
   $('banner').className = `banner ${s.tone}`;
   $('bannerIcon').setAttribute('href', `#${s.icon}`);
-  $('bannerTitle').textContent = s.title;
-  $('bannerBody').textContent = s.body || '';
-  $('bannerActions').innerHTML = (s.actions || []).map(([act, text, primary]) =>
+  put($('bannerTitle'), s.title);
+  put($('bannerBody'), s.body || '');
+  const actions = (s.actions || []).map(([act, text, primary]) =>
     `<button type="button" class="btn ${primary ? '' : 'ghost'}" data-act="${act}">${text}</button>`).join('');
+  if ($('bannerActions').innerHTML !== actions) $('bannerActions').innerHTML = actions;
   $('afterSave').hidden = next.title === s.title && next.body === s.body;
-  $('afterSave').textContent = `After you save: ${next.title} ${next.body || ''}`;
+  put($('afterSave'), `After you save: ${next.title} ${next.body || ''}`);
 
-  const blocked = isBlocked(saved);
-  const upcoming = [blocked ? 'Next try' : 'Sends', blocked ? 'Last try' : 'Not needed'];
-  const shown = saved.mode === 'auto' ? SENDS : SENDS.slice(0, PAST); // the history stays, upcoming sends only when automatic
-  $('timeline').hidden = saved.mode === 'off';
-  $('timeline').innerHTML = shown.map(([name, date], i) => {
+  // Past sends always stay visible. Upcoming ones show only when sending is automatic.
+  const blocked = !canPick(saved.goal);
+  const upcoming = saved.mode !== 'auto' ? [] : blocked ? ['Next try', 'Last try'] : ['Sends'];
+  $('timeline').innerHTML = SENDS.slice(0, PAST + upcoming.length).map(([name, date], i) => {
     const kind = i < PAST ? 'held' : i === PAST ? 'next' : 'pending';
     const icon = { held: 'i-pause', next: 'i-clock', pending: 'i-pending' }[kind];
-    return `<li class="${kind} ${i >= PAST - 1 ? 'keep' : ''}"><span class="dot"><svg><use href="#${icon}"/></svg></span>` +
+    return `<li class="${kind} ${i === PAST - 1 || i === PAST ? 'keep' : ''}"><span class="dot"><svg><use href="#${icon}"/></svg></span>` +
            `<b>${name}</b>${date} · 10:00 AM<em>${i < PAST ? 'Held: album private' : upcoming[i - PAST]}</em></li>`;
   }).join('');
 }
@@ -409,27 +420,28 @@ function renderInputs() {
 }
 
 function renderGoals() {
-  const blockedTitles = [];
+  const notes = [];
   for (const key in GOALS) {
-    const radio = $(`g-${key}`), unavailable = !canPick(key);
-    radio.disabled = unavailable && key !== saved.goal; // the live choice stays selectable even when it is blocked
-    if (radio.disabled) blockedTitles.push(GOALS[key].title);
-    $(`w-${key}`).hidden = !unavailable;
-    radio.setAttribute('aria-describedby', unavailable ? `p-${key} w-${key}` : `p-${key}`);
+    const radio = $(`g-${key}`), blocker = NEEDS[missing(key)];
+    radio.disabled = Boolean(blocker) && key !== saved.goal && key !== draft.goal; // a chosen option stays selectable
+    if (radio.disabled) notes.push(`${GOALS[key].title} needs ${blocker.needs}.`);
+    $(`w-${key}`).hidden = !blocker;
+    radio.setAttribute('aria-describedby', blocker ? `p-${key} w-${key}` : `p-${key}`);
   }
-  $('goalNote').textContent = blockedTitles.length ? `${blockedTitles.join(' and ')} can't be picked until the album is public.` : '';
+  $('goalNote').textContent = notes.join(' '); // read by screen readers, which skip disabled radios
 }
 
 function renderPreview() {
   const goal = GOALS[draft.goal];
-  const name = draft.eventName.trim() || 'your event';
-  const text = `GoBooth Photo Booth: Thanks for visiting the photo booth at ${name}! ${goal.sms} ${LINK} Reply STOP to opt out.`;
+  const name = draft.eventName.trim() || 'event';
+  const text = `GoBooth Photo Booth: Thanks for visiting the photo booth at the ${name}! ${goal.sms} ${LINK} Reply STOP to opt out.`;
   const [before, after] = text.split(LINK);
   $('bubble').replaceChildren(before, Object.assign(document.createElement('u'), { textContent: LINK }), after);
   const unicode = /[^\x00-\x7f]/.test(text);
   const [single, multi] = unicode ? [70, 67] : [160, 153];
   const parts = text.length <= single ? 1 : Math.ceil(text.length / multi);
-  $('smsLength').textContent = `${text.length} characters · ${plural(parts, 'SMS segment')} per guest`;
+  $('smsLength').textContent = `${text.length} characters · ${plural(parts, 'SMS segment')} per guest` +
+    (parts > 1 ? `, so it costs ${parts}× to send` : '');
 
   const photos = `<p class="q">Your photos are ready</p><div class="grid">${'<i></i>'.repeat(6)}</div>` +
                  '<span class="cta">Save all photos</span>';
@@ -440,16 +452,16 @@ function renderPreview() {
 }
 
 function renderChecks() {
-  const needsPublic = GOALS[draft.goal].needsPublic;
+  const needs = GOALS[draft.goal].needs;
   const rows = [
     facts.albumPublic ? ['ok', 'Album is public', 'Photo links open for guests.']
-      : needsPublic ? ['warn', 'Album is private', `Photo links can't open, so nothing can go out. <button type="button" class="link" data-act="makePublic">Make album public…</button>`]
+      : needs.includes('albumPublic') ? ['warn', 'Album is private', `Photo links can't open, so nothing can go out. <button type="button" class="link" data-act="makePublic">Make album public…</button>`]
       : ['ok', 'Album is private', 'Fine for a review-only text.'],
     ['ok', `${facts.photos} photos uploaded`, 'Last upload Dec 5 at 11:48 PM.'],
     facts.reviewLink ? ['ok', 'Google review link set', 'Goes to GoBooth - Photo Booth Rental on Google.']
-      : ['warn', 'No Google review link', 'Review options can\'t be picked. <a class="link" href="#">Add it in Settings</a>'],
+      : ['warn', 'No Google review link', 'Review options are blocked. <a class="link" href="#">Add it in Settings</a>'],
     ['ok', `${facts.guests} guests agreed to texts`, 'They ticked the texting box at the booth.'],
-  ];
+  ].sort((a, b) => (b[0] === 'warn') - (a[0] === 'warn')); // problems first
   $('checks').innerHTML = rows.map(([kind, title, text]) =>
     `<li class="${kind}"><span class="m" aria-hidden="true">${kind === 'ok' ? '✓' : '!'}</span>` +
     `<div><b><span class="sr">${kind === 'ok' ? 'OK: ' : 'Problem: '}</span>${title}</b><span>${text}</span></div></li>`).join('');
@@ -458,18 +470,19 @@ function renderChecks() {
 function renderWhen() {
   const manual = draft.mode === 'manual';
   $('whenSentence').innerHTML = manual ? 'Sends when you press <em>Send</em>'
-    : 'Sends <em>the day after the event</em> at <em>10:00 AM ET</em>';
+    : `Sends <em>the day after the event</em> at <em>${TIME}</em>`;
   $('whenButton').hidden = $('whenHint').hidden = manual;
 }
 
 function render() { renderStatus(); renderInputs(); renderGoals(); renderPreview(); renderChecks(); renderWhen(); }
 
-// Buttons that act right away, outside Save.
+// Banner and check-row buttons. Only makePublic acts right away, so it asks first. The others change the draft.
 const ACTIONS = {
-  useReview() { saved.goal = draft.goal = 'review'; },
+  useReview() { draft.goal = 'review'; return $('g-review'); },
   makePublic() {
     if (confirm(`Make the album public?\n\nAnyone with the link will be able to see all ${facts.photos} photos.`)) facts.albumPublic = true;
   },
+  addReviewLink() { alert('Mockup: this opens Settings at the Google review link field.'); },
   send() { alert(`Mockup: this opens a list of the ${facts.guests} guests to choose from, then Send.`); },
 };
 
@@ -482,16 +495,19 @@ document.addEventListener('input', e => {
 document.addEventListener('click', e => {
   const button = e.target.closest('[data-act], [data-reset]');
   if (!button) return;
-  if (button.dataset.reset) draft[button.dataset.reset] = businessDefaults[button.dataset.reset];
-  else ACTIONS[button.dataset.act]();
+  const key = button.dataset.reset;
+  if (key) draft[key] = businessDefaults[key];
+  const focusNext = key ? null : ACTIONS[button.dataset.act]();
   render();
+  // The clicked button may now be hidden, so move focus to the control that changed.
+  (focusNext || (key && (document.querySelector(`[name="${key}"]:checked`) || document.querySelector(`[name="${key}"]`))))?.focus();
 });
 $('cancel').addEventListener('click', () => { draft = { ...saved }; render(); });
 $('save').addEventListener('click', () => { saved = { ...draft }; render(); });
 
 render();
 const tab = document.querySelector('.tabs [aria-current]');
-tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 16; // keep the current tab in view on phones
+tab.parentElement.scrollLeft = tab.offsetLeft - tab.parentElement.offsetLeft - 16; // keep the current tab in view on phones, without scrolling the page
 </script>
 </body>
 </html>
