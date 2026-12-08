@@ -5,19 +5,20 @@
 set -euo pipefail
 
 main() {
-  local repo="https://github.com/innerpi/goal-first-design.git"
+  local repo="https://github.com/innerpi/goal-first-design"
   local ref="${GOAL_FIRST_REF:-v1.1.0}"
   local dest="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/goal-first-design"
   local backup_dir="${GOAL_FIRST_BACKUP_DIR:-$HOME/.claude/skill-backups}"
   local backup=""
 
-  command -v git >/dev/null 2>&1 || { echo "git is required. Install git and run this again." >&2; exit 1; }
+  command -v curl >/dev/null 2>&1 || { echo "curl is required. Install curl and run this again." >&2; exit 1; }
 
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
 
   echo "Downloading goal-first-design ($ref)..."
-  git clone --quiet --depth 1 --branch "$ref" "$repo" "$tmp/repo"
+  mkdir "$tmp/repo"
+  curl -fsSL "$repo/archive/$ref.tar.gz" | tar -xz -C "$tmp/repo" --strip-components=1
   [ -f "$tmp/repo/goal-first-design/SKILL.md" ] || { echo "Download is missing SKILL.md. Nothing was changed." >&2; exit 1; }
 
   mkdir -p "$(dirname "$dest")"
