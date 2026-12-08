@@ -1,0 +1,80 @@
+{
+  "notification-settings": {
+    "pages": {
+      "with-1": {
+        "letter": "A",
+        "score": 9,
+        "reason": "Opens with the texting-number status and a live timeline, then leads with a three-way channel choice that shows each client's path and reach (168 by text, 46 by email). It also has a real preview with readiness and 'handled for you' checks, and sender details are collapsed. Quiet hours still sit inline."
+      },
+      "without-3": {
+        "letter": "B",
+        "score": 5,
+        "reason": "It has a clear journey framing, per-message reach counts, a text preview and an example booking timeline. But there is no single leading channel decision, no readiness checklist beyond the pending banner, and quiet hours and sender details sit fully open."
+      },
+      "without-2": {
+        "letter": "C",
+        "score": 5,
+        "reason": "A clean journey strip, a per-message preview and collapsed conditions are good, but the page is still per-message email and SMS toggles with no leading decision. It barely shows client counts, has no readiness checks beyond the banner, and leaves quiet hours and sender details open."
+      },
+      "without-1": {
+        "letter": "D",
+        "score": 6,
+        "reason": "A strong 'what a client receives' timeline, accordion messages, a phone preview with notes on skips and quiet hours, and a reach summary help. But it leads with per-message settings rather than one key choice, has no readiness checklist, and keeps sending rules and sender details fully open."
+      },
+      "with-2": {
+        "letter": "E",
+        "score": 9,
+        "reason": "Opens with status and the next appointment's real timeline, then message selection and a three-way channel choice showing each client's path and reach. It has a real preview with 'checked for Studio Fern' readiness items, and sender details plus per-message channel overrides are tucked into Advanced. Putting the channel choice second slightly weakens the lead."
+      },
+      "with-3": {
+        "letter": "F",
+        "score": 9,
+        "reason": "Leads with the channel decision, showing each client's path and how many of the 214 clients each option reaches. The previews toggle between a mobile client and an email-only client. Readiness checks are thorough, including 7 unreachable clients, and sender details and quiet hours are collapsed into a summary row."
+      }
+    },
+    "mean": {
+      "with": 9.0,
+      "without": 5.33
+    },
+    "grader_reply": "{\"A\": {\"score\": 9, \"reason\": \"Opens with the texting-number status and a live timeline, then leads with a three-way channel choice that shows each client's path and reach (168 by text, 46 by email). It also has a real preview with readiness and 'handled for you' checks, and sender details are collapsed. Quiet hours still sit inline.\"}, \"B\": {\"score\": 5, \"reason\": \"It has a clear journey framing, per-message reach counts, a text preview and an example booking timeline. But there is no single leading channel decision, no readiness checklist beyond the pending banner, and quiet hours and sender details sit fully open.\"}, \"C\": {\"score\": 5, \"reason\": \"A clean journey strip, a per-message preview and collapsed conditions are good, but the page is still per-message email and SMS toggles with no leading decision. It barely shows client counts, has no readiness checks beyond the banner, and leaves quiet hours and sender details open.\"}, \"D\": {\"score\": 6, \"reason\": \"A strong 'what a client receives' timeline, accordion messages, a phone preview with notes on skips and quiet hours, and a reach summary help. But it leads with per-message settings rather than one key choice, has no readiness checklist, and keeps sending rules and sender details fully open.\"}, \"E\": {\"score\": 9, \"reason\": \"Opens with status and the next appointment's real timeline, then message selection and a three-way channel choice showing each client's path and reach. It has a real preview with 'checked for Studio Fern' readiness items, and sender details plus per-message channel overrides are tucked into Advanced. Putting the channel choice second slightly weakens the lead.\"}, \"F\": {\"score\": 9, \"reason\": \"Leads with the channel decision, showing each client's path and how many of the 214 clients each option reaches. The previews toggle between a mobile client and an email-only client. Readiness checks are thorough, including 7 unreachable clients, and sender details and quiet hours are collapsed into a summary row.\"}}"
+  },
+  "booking-reminder-setup": {
+    "pages": {
+      "with-3": {
+        "letter": "A",
+        "score": 9,
+        "reason": "Opens with a live status banner and send timeline, then the channel choice. Each response option lists the customer's steps, the preview is tabbed to show the email and what happens after Confirm or Reschedule, and a 'Will it work?' check panel sits beside it. Advanced settings are collapsed."
+      },
+      "without-3": {
+        "letter": "B",
+        "score": 5,
+        "reason": "The channel choice and an email preview are there, and readiness appears only as three small chips. There is no customer path, no check of customers missing an email, confirm and reschedule are plain toggles, and no area holds the rare settings."
+      },
+      "without-2": {
+        "letter": "C",
+        "score": 6,
+        "reason": "Leads with the channel choice and shows a clear email preview, a location setup checklist and a concrete send-time example. It has no customer path and no advanced area, and its warning that there is no online booking page contradicts its own checklist, which says booking is live."
+      },
+      "without-1": {
+        "letter": "D",
+        "score": 5,
+        "reason": "Leads with the channel, shows the email preview and flags customers without an email. There is no customer path and no full readiness checklist, the rescheduling note is confusing, and there is no advanced area."
+      },
+      "with-1": {
+        "letter": "E",
+        "score": 8,
+        "reason": "A strong banner says the saved text choice is skipping reminders, followed by the channel choice, step-by-step paths for each response option, a text preview with the after-tap screen, location checks, timing and collapsed advanced settings. Showing a text preview that can't be sent is honest but less useful than a preview of a reminder that will actually go out."
+      },
+      "with-2": {
+        "letter": "F",
+        "score": 9,
+        "reason": "Shows what happens after save and a send timeline first, then the channel decision. Each option shows the customer's path, side-by-side phone previews show the reminder and the reschedule screen, a check list is specific to Pawsome Downtown, and advanced settings are collapsed. Very complete and focused on the customer."
+      }
+    },
+    "mean": {
+      "with": 8.67,
+      "without": 5.33
+    },
+    "grader_reply": "{\"A\": {\"score\": 9, \"reason\": \"Opens with a live status banner and send timeline, then the channel choice. Each response option lists the customer's steps, the preview is tabbed to show the email and what happens after Confirm or Reschedule, and a 'Will it work?' check panel sits beside it. Advanced settings are collapsed.\"}, \"B\": {\"score\": 5, \"reason\": \"The channel choice and an email preview are there, and readiness appears only as three small chips. There is no customer path, no check of customers missing an email, confirm and reschedule are plain toggles, and no area holds the rare settings.\"}, \"C\": {\"score\": 6, \"reason\": \"Leads with the channel choice and shows a clear email preview, a location setup checklist and a concrete send-time example. It has no customer path and no advanced area, and its warning that there is no online booking page contradicts its own checklist, which says booking is live.\"}, \"D\": {\"score\": 5, \"reason\": \"Leads with the channel, shows the email preview and flags customers without an email. There is no customer path and no full readiness checklist, the rescheduling note is confusing, and there is no advanced area.\"}, \"E\": {\"score\": 8, \"reason\": \"A strong banner says the saved text choice is skipping reminders, followed by the channel choice, step-by-step paths for each response option, a text preview with the after-tap screen, location checks, timing and collapsed advanced settings. Showing a text preview that can't be sent is honest but less useful than a preview of a reminder that will actually go out.\"}, \"F\": {\"score\": 9, \"reason\": \"Shows what happens after save and a send timeline first, then the channel decision. Each option shows the customer's path, side-by-side phone previews show the reminder and the reschedule screen, a check list is specific to Pawsome Downtown, and advanced settings are collapsed. Very complete and focused on the customer.\"}}"
+  }
+}

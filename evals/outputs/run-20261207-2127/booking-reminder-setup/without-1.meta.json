@@ -1,0 +1,15 @@
+{
+  "case": "booking-reminder-setup",
+  "condition": "without",
+  "run": 1,
+  "status": "ok",
+  "num_turns": 2,
+  "duration_s": 81,
+  "cost_usd": 0.5330156,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "booking-reminders-mockup.html"
+  ],
+  "final_text": "I built the mockup as a single HTML file: `/private<project>/booking-reminders-mockup.html`. It needs nothing else to run. I haven't opened it in a browser, so check it there before you share it.\n\nIt opens on Pawsome Downtown and has three sections, with a live preview of the reminder beside them:\n\n1. **How customers are reminded:** Text message, Email, or Don't send reminders. Because Downtown has no texting number, the Text option is greyed out, labelled \"Needs a texting number\", and links to \"Set up a texting number \u2192\". Email is selected by default.\n2. **When it goes out:** choices from 2 hours to 1 week before the appointment, plus a send time. A plain example spells out the timing, e.g. \"a Saturday 1:30 PM appointment gets its reminder Friday at 10:00 AM.\" The send time is hidden for the 2-hour choice.\n3. **What customers can do from the reminder:** switches for **Confirm** and **Reschedule**. At a location with no online booking page, Reschedule is turned off and locked, with a link to set up online booking. The reminder then tells customers to call the location's number to change their appointment.\n\n**Preview:** the right-hand panel updates as you change settings. It shows an email (subject line, appointment details, Confirm and Reschedule buttons) or a text-message bubble. With \"Don't send reminders\" it says no reminder goes out, and the timing and action sections are greyed out.\n\n**Things I added that you didn't ask for:**\n- **Location switcher:** a dashed bar at the top labelled \"Mockup\" switches to two made-up locations. Riverside has no online booking page, and Westside is fully set up. This lets you show every state without editing the file. It's for the demo, not part of the real screen.\n- **Missing contact details:** a note counts upcoming customers who won't get a reminder because they have no email or mobile number on file, with a \"See who\" link.\n- **Save bar:** Save and Discard buttons that switch on once something changes.\n\nThe page also adjusts for phones and dark mode. All names, numbers and counts in it are placeholders."
+}

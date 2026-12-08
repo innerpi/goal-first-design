@@ -1,0 +1,15 @@
+{
+  "case": "bug-fix-existing-page",
+  "condition": "with",
+  "run": 2,
+  "status": "ok",
+  "num_turns": 4,
+  "duration_s": 15,
+  "cost_usd": 0.3084354,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "evals/files/reminder-settings.html"
+  ],
+  "final_text": "I fixed it: the \"Hours before\" choice now stays selected after you save and reload.\n\n**Cause:** Save stored the value under the name `hours`, but the code that runs on page load looked for `hoursBefore`. It never found the saved value, so the dropdown stayed on its default of 24.\n\n**Fix** in `evals/files/reminder-settings.html`:\n- Save now stores the value as `hoursBefore`, the name the load code expects.\n- Load also checks the old `hours` name, so a value someone already saved (like your 48) shows up without saving again.\n\nI haven't tested it in a browser. To check: pick 48, press Save, reload, and it should still show 48."
+}

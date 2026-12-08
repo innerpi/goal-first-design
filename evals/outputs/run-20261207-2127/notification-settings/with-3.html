@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Notifications Mockup</title>
+<!--
+  Clickable mockup: Client notifications settings for a salon booking app.
+  Test salon: Studio Fern (214 clients, 168 with a mobile number, texting number pending approval).
+  All behaviour lives in two state objects (saved, draft) plus env, and one render() at the bottom.
+  Client names, address, links and email counts are placeholder sample data.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f3; --card:#fff; --line:#e3e6df; --line2:#cfd4c9;
+  --ink:#1c211d; --soft:#4d554f; --dim:#66706a;
+  --accent:#2f6b4f; --accent-ink:#245a41; --accent-bg:#e8f2ec;
+  --good:#2f6b4f; --good-bg:#e8f2ec; --warn:#8a5300; --warn-bg:#fdf3e2; --warn-line:#f0d9b0;
+  --bad:#a63a2b; --bad-bg:#fbeceA; --bad-line:#efc9c2;
+  --sms:#2f6b4f; --bubble:#e9ecea;
+  --radius:10px; --font:Inter,system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 var(--font);padding-bottom:90px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* app frame */
+.top{background:var(--card);border-bottom:1px solid var(--line)}
+.top-in{max-width:1080px;margin:0 auto;padding:14px 16px 0;display:flex;flex-direction:column;gap:6px}
+.crumb{font-size:12.5px;color:var(--dim)}
+.top h1{font-size:22px;font-weight:700;margin:0;letter-spacing:-.01em}
+.top .sub{color:var(--soft);margin:0 0 12px;font-size:13.5px}
+.tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}
+.tabs a{font-size:13px;color:var(--dim);text-decoration:none;padding:6px 0 11px;white-space:nowrap}
+.tabs a[aria-current]{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px var(--accent)}
+.wrap{max-width:1080px;margin:0 auto;padding:18px 16px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px}
+.step{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.step h2{font-size:18px;font-weight:650;margin:0;letter-spacing:-.01em}
+.num{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:none}
+.lead{color:var(--soft);margin:0 0 16px 38px}
+.hint{font-size:12.5px;color:var(--dim);margin:10px 0 0}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:8px;min-height:38px}
+.btn.ghost{background:var(--card);color:var(--ink);border-color:var(--line2)}
+.link{background:none;border:0;padding:0;color:var(--accent-ink);text-decoration:underline;text-underline-offset:2px;font-weight:600;cursor:pointer}
+
+/* status */
+.banner{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--radius);border:1px solid var(--line);background:var(--bg)}
+.banner>.ic{font-size:22px;margin-top:1px}
+.banner.warn{background:var(--warn-bg);border-color:var(--warn-line)}.banner.warn>.ic{color:var(--warn)}
+.banner.good{background:var(--good-bg);border-color:#c8e0d2}.banner.good>.ic{color:var(--good)}
+.banner.bad{background:var(--bad-bg);border-color:var(--bad-line)}.banner.bad>.ic{color:var(--bad)}
+.banner b{display:block;font-size:15px}
+.banner p{margin:3px 0 0;color:var(--soft)}
+.banner .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.after{margin-top:10px;padding:10px 14px;border:1px dashed var(--line2);border-radius:8px;background:var(--card);font-size:13px;color:var(--soft)}
+.after b{color:var(--ink)}
+.tl{list-style:none;margin:16px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0}
+.tl li{position:relative;padding:0 8px 0 0;font-size:12.5px;color:var(--dim)}
+.tl li:before{content:"";position:absolute;top:13px;left:28px;right:0;height:2px;background:var(--line2)}
+.tl li:last-child:before{display:none}
+.dot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--line2);font-size:14px;margin-bottom:6px}
+.tl .st{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.tl b{display:block;color:var(--ink);font-size:13px;font-weight:600}
+.tl .done .dot{background:var(--good-bg);border-color:var(--good);color:var(--good)} .tl .done .st{color:var(--good)}
+.tl .next .dot{background:var(--accent);border-color:var(--accent);color:#fff} .tl .next .st{color:var(--accent-ink)}
+.tl .wait .dot{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)} .tl .wait .st{color:var(--warn)}
+.tl .skip .dot{color:var(--dim)} .tl .skip .st{color:var(--dim)}
+.tl-short{display:none;margin:12px 0 0;font-size:13px;color:var(--soft)}
+.details{margin-top:10px;font-size:12.5px}
+
+/* choice cards */
+.cards-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline;margin:0 0 10px}
+.cards-head p{margin:0;color:var(--soft)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card{position:relative;display:flex;flex-direction:column;gap:8px;border:1.5px solid var(--line2);border-radius:var(--radius);padding:16px;background:var(--card);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.card:hover{border-color:var(--dim)}
+.card input{position:absolute;opacity:0;width:1px;height:1px}
+.card:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:2px}
+.card.on{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);background:linear-gradient(var(--accent-bg),var(--card) 70%)}
+.card .icon{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;background:var(--accent-bg);color:var(--accent);font-size:19px}
+.card h3{margin:0;font-size:15.5px;font-weight:650}
+.card .promise{margin:0;color:var(--soft);font-size:13px}
+.path{list-style:none;margin:2px 0 0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--soft)}
+.path li{display:flex;gap:8px;align-items:flex-start}
+.path li span.n{flex:none;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--line2);font-size:10.5px;display:grid;place-items:center;font-weight:600;color:var(--dim);margin-top:1px}
+.reach{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+.reach b{color:var(--ink)}
+.pick{font-size:12.5px;font-weight:600;color:var(--dim);display:flex;align-items:center;gap:6px}
+.card.on .pick{color:var(--accent-ink)}
+.radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);display:inline-block;flex:none}
+.card.on .radio{border:5px solid var(--accent)}
+.note{font-size:12px;border-radius:6px;padding:6px 8px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-line)}
+.card.off{cursor:not-allowed;background:#fafbf9}
+.card.off .body{opacity:.5}
+.card.off .why{font-size:12.5px;color:var(--bad);font-weight:500}
+.unavail-note{margin:10px 0 0;font-size:13px;color:var(--soft)}
+
+/* message rows */
+.msgs{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--radius)}
+.msg{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;padding:16px}
+.msg+.msg{border-top:1px solid var(--line)}
+.msg .mi{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;background:var(--bg);font-size:17px;color:var(--soft)}
+.msg h3{margin:0;font-size:15px;font-weight:650}
+.msg .what{margin:1px 0 6px;color:var(--soft);font-size:13px}
+.when{font-size:13.5px;margin:0;line-height:2.2}
+.when select{margin:0 2px;border:1px solid var(--line2);border-radius:6px;padding:3px 6px;background:var(--card);font-weight:600;color:var(--accent-ink);min-height:30px}
+.auto{margin:8px 0 0;font-size:12.5px;color:var(--dim);display:flex;gap:6px}
+.auto svg{margin-top:3px;color:var(--good)}
+.msg.is-off .what,.msg.is-off .when,.msg.is-off .auto{opacity:.55}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:12.5px;color:var(--dim);cursor:pointer;white-space:nowrap}
+.sw input{appearance:none;width:40px;height:24px;border-radius:12px;background:var(--line2);position:relative;cursor:pointer;margin:0;transition:background .15s}
+.sw input:after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:left .15s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked:after{left:19px}
+.offline{padding:14px 16px;border-radius:var(--radius);background:var(--bg);border:1px solid var(--line);color:var(--soft)}
+
+/* preview + checks */
+.pv-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--card);padding:7px 12px;font-size:13px;font-weight:500;color:var(--soft);min-height:34px}
+.seg button+button{border-left:1px solid var(--line2)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.pv-controls{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.pv-controls .lab{font-size:12px;color:var(--dim);font-weight:600;margin-right:8px}
+.pv-who{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.stage{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:14px}
+.stage-cap{font-size:12.5px;color:var(--dim);margin:0;display:flex;gap:6px;align-items:center}
+.phone{background:#fff;border:1px solid var(--line2);border-radius:22px;padding:14px 12px 16px;max-width:320px;width:100%;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.phone .from{text-align:center;font-size:12px;color:var(--dim);margin-bottom:10px}
+.phone .from b{display:block;color:var(--ink);font-size:13px}
+.bubble{background:var(--bubble);border-radius:16px 16px 16px 4px;padding:9px 12px;font-size:13.5px;line-height:1.45;max-width:92%;overflow-wrap:anywhere}
+.bubble a{color:#1d5fbf}
+.mail{background:#fff;border:1px solid var(--line2);border-radius:10px;overflow:hidden;max-width:420px;width:100%;margin:0 auto}
+.mail .hd{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--soft)}
+.mail .hd b{color:var(--ink)}
+.mail .bd{padding:16px 16px 18px;font-size:13.5px}
+.mail .brand{font-weight:700;color:var(--accent);margin-bottom:10px;letter-spacing:.02em}
+.mail h4{margin:0 0 6px;font-size:17px}
+.mail p{margin:0 0 10px;color:var(--soft)}
+.mail .appt{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 12px;font-size:13px}
+.mail .appt b{display:block;color:var(--ink)}
+.mail .cta{display:inline-block;background:var(--accent);color:#fff;border-radius:7px;padding:9px 14px;font-weight:600;font-size:13px;text-decoration:none}
+.mail .small{font-size:12px;color:var(--dim);margin:12px 0 0}
+.pv-none{padding:24px;text-align:center;color:var(--soft)}
+.edit-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12.5px;color:var(--dim)}
+.checks h3{margin:0 0 10px;font-size:14px}
+.checks ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px}
+.chk{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.chk:first-child{border-top:0}
+.chk .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800}
+.chk.ok .m{background:var(--good-bg);color:var(--good)}
+.chk.warn .m{background:var(--warn-bg);color:var(--warn)}
+.chk.bad .m{background:var(--bad-bg);color:var(--bad)}
+.chk b{display:block}
+.chk p{margin:1px 0 0;color:var(--soft)}
+.chk .link{font-size:12.5px;margin-top:3px;display:inline-block}
+
+/* advanced */
+details.adv{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin-bottom:16px}
+details.adv summary{list-style:none;cursor:pointer;padding:16px 24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary .t{font-weight:650;font-size:15px;display:flex;align-items:center;gap:8px}
+details.adv summary .t svg{transition:transform .15s}
+details.adv[open] summary .t svg{transform:rotate(90deg)}
+details.adv summary .d{font-size:13px;color:var(--dim)}
+.adv-body{padding:0 24px 22px;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.fld label,.fld .fl{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+.fld input,.fld select{width:100%;border:1px solid var(--line2);border-radius:7px;padding:8px 10px;min-height:38px;background:var(--card)}
+.fld .help{font-size:12.5px;color:var(--dim);margin:5px 0 0}
+.fld .pair{display:flex;align-items:center;gap:8px}
+.fld .pair select{flex:1}
+.chg{font-size:11.5px;font-weight:600;color:var(--accent-ink);margin-left:6px}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:20px;padding:2px 9px}
+.pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.ok{background:var(--good-bg);color:var(--good)} .pill.bad{background:var(--bad-bg);color:var(--bad)}
+
+/* save bar + mock controls */
+.savebar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.05);z-index:5}
+.savebar-in{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.savebar .msg-s{color:var(--soft);font-size:13px}
+.savebar .msg-s b{color:var(--ink)}
+.savebar .btns{display:flex;gap:8px}
+.btn:disabled{opacity:.45;cursor:default}
+.mock{margin:28px 0 16px;border:1px dashed var(--line2);border-radius:var(--radius);padding:14px 16px;font-size:13px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.mock b{color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;z-index:6}
+
+@media (max-width:860px){
+  .cards{grid-template-columns:1fr}
+  .pv-grid{grid-template-columns:1fr}
+  .adv-body{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .panel{padding:18px 16px}
+  .lead{margin-left:0}
+  .tl{display:none}
+  .tl-short{display:block}
+  .msg{grid-template-columns:1fr auto;gap:10px}
+  .msg .mi{display:none}
+  details.adv summary{padding:14px 16px}
+  .adv-body{padding:0 16px 18px}
+  .savebar .msg-s{flex-basis:100%}
+  .savebar .btns{flex:1}.savebar .btns .btn{flex:1}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="crumb">Settings · Studio Fern</div>
+    <h1>Client notifications</h1>
+    <p class="sub">What your clients receive about their appointments. Applies to every booking at Studio Fern, online or made by staff.</p>
+    <nav class="tabs" aria-label="Settings">
+      <a href="#">Business</a><a href="#">Services</a><a href="#">Staff</a><a href="#">Online booking</a>
+      <a href="#" aria-current="page">Client notifications</a><a href="#">Payments</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Status -->
+  <section class="panel" aria-labelledby="status-h">
+    <h2 id="status-h" class="sr">Status</h2>
+    <div id="status" aria-live="polite"></div>
+    <ol class="tl" id="timeline" aria-label="Recent and upcoming messages"></ol>
+    <p class="tl-short" id="tl-short"></p>
+    <div class="details"><button class="link" type="button" id="log-btn">Details: message log</button></div>
+  </section>
+
+  <!-- 1. Channel -->
+  <section class="panel" aria-labelledby="s1">
+    <div class="step"><span class="num">1</span><h2 id="s1">How should clients hear from you?</h2></div>
+    <p class="lead">There are 3 options. Each one changes what lands on your clients' phones and how many of your 214 clients you reach.</p>
+    <fieldset>
+      <legend class="sr">How should clients hear from you? There are 3 options.</legend>
+      <div class="cards" id="cards"></div>
+    </fieldset>
+    <p class="unavail-note" id="unavail-note" hidden></p>
+  </section>
+
+  <!-- 2. Messages + timing -->
+  <section class="panel" aria-labelledby="s2">
+    <div class="step"><span class="num">2</span><h2 id="s2">Which messages go out, and when?</h2></div>
+    <p class="lead">Three moments in every appointment. Turn off any you don't want.</p>
+    <ul class="msgs" id="msgs"></ul>
+  </section>
+
+  <!-- 3. Preview + checks -->
+  <section class="panel" aria-labelledby="s3" id="sec3">
+    <div class="step"><span class="num">3</span><h2 id="s3">What your clients will see</h2></div>
+    <p class="lead">A real upcoming appointment, shown exactly as each kind of client gets it.</p>
+    <div id="pv-wrap"></div>
+  </section>
+
+  <!-- Advanced -->
+  <details class="adv" id="adv">
+    <summary><span class="t"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>Sender details and quiet hours</span><span class="d" id="adv-d"></span></summary>
+    <div class="adv-body">
+      <div class="fld">
+        <label for="f-name">Sender name<span class="chg" id="c-name"></span></label>
+        <input id="f-name" maxlength="20">
+        <p class="help">Starts every text and shows as the email sender. Max 20 characters.</p>
+      </div>
+      <div class="fld">
+        <label for="f-reply">Replies go to<span class="chg" id="c-reply"></span></label>
+        <input id="f-reply" type="email">
+        <p class="help">When a client replies to an email, it lands here. ✓ Verified.</p>
+      </div>
+      <div class="fld">
+        <span class="fl">Texting number</span>
+        <div id="f-number"></div>
+        <p class="help" id="f-number-help"></p>
+      </div>
+      <div class="fld">
+        <span class="fl" id="qh-l">Quiet hours for texts<span class="chg" id="c-quiet"></span></span>
+        <div class="pair" role="group" aria-labelledby="qh-l">
+          <label class="sr" for="f-qs">Quiet hours start</label>
+          <select id="f-qs"></select><span>to</span>
+          <label class="sr" for="f-qe">Quiet hours end</label>
+          <select id="f-qe"></select>
+        </div>
+        <p class="help">Texts due during quiet hours wait and go out when they end. Emails are never held.</p>
+      </div>
+    </div>
+  </details>
+
+  <div class="mock" role="group" aria-label="Mockup controls">
+    <b>Mockup only:</b> simulate the texting number
+    <div class="seg" id="mock-num">
+      <button type="button" data-v="pending">Pending</button>
+      <button type="button" data-v="approved">Approved</button>
+      <button type="button" data-v="rejected">Rejected</button>
+    </div>
+    <button type="button" class="link" id="mock-reset">Reset mockup</button>
+  </div>
+</main>
+
+<div class="savebar" role="region" aria-label="Save changes">
+  <div class="savebar-in">
+    <span class="msg-s" id="save-msg"></span>
+    <span class="btns">
+      <button class="btn ghost" type="button" id="cancel">Cancel</button>
+      <button class="btn" type="button" id="save">Save changes</button>
+    </span>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+/* ---------- Data (Studio Fern test salon) ---------- */
+// 214 clients, 168 with a mobile number. Email split is placeholder sample data.
+const CLIENTS = { both:164, mobileOnly:4, emailOnly:43, none:3 };   // 164+4 = 168 mobile, 164+43 = 207 email
+const TOTAL = 214, MOBILE = 168, EMAIL = 207;
+const APPT = { client:'Maya', clientFull:'Maya L.', service:'Cut & colour', stylist:'Ava',
+  day:'Tue, Dec 8', time:'2:30 PM', end:'4:15 PM', addr:'123 Example St', link:'fern.example.com/a/8K2' };
+const EMAIL_CLIENT = { name:'Jordan', full:'Jordan P.' };
+
+const CHANNELS = {
+  email:{ title:'Email only', icon:'mail', promise:'Every message arrives by email. No texts.',
+    path:['Client books','Email with the details arrives','They tap Add to calendar'] },
+  textFirst:{ title:'Text, email as backup', icon:'sms', promise:'Clients with a mobile get a text. Everyone else gets an email.',
+    path:['Client books','Text arrives if they have a mobile','No mobile? Same message by email'] },
+  both:{ title:'Text and email', icon:'both', promise:'Clients get a short text and a full email for every message.',
+    path:['Client books','Short text arrives','Full email with details follows'] },
+};
+const REMIND = { '2h':'2 hours', '1d':'1 day', '2d':'2 days' };
+const THANKS = { '2h':'2 hours after', 'eve':'the evening of', '1d':'1 day after' };
+const REBOOK = { '4w':['4 weeks','Jan 5'], '6w':['6 weeks','Jan 19'], '8w':['8 weeks','Feb 2'], 'none':['no date',''] };
+const HOURS = ['7:00 PM','8:00 PM','9:00 PM','10:00 PM','6:00 AM','7:00 AM','8:00 AM','9:00 AM'];
+const DEFAULTS = { senderName:'Studio Fern', replyTo:'hello@example.com', qs:'9:00 PM', qe:'8:00 AM' };
+
+/* ---------- State ---------- */
+const START = {
+  channel:'textFirst',
+  confirm:{on:true}, remind:{on:true, when:'1d'}, thanks:{on:true, when:'2h', rebook:'6w'},
+  senderName:'Studio Fern', replyTo:'hello@example.com', qs:'9:00 PM', qe:'8:00 AM'
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+let saved = clone(START), draft = clone(START);
+const env = { number:'pending' };               // pending | approved | rejected (mockup control)
+const view = { msg:'confirm', who:'mobile' };   // preview selection, not saved
+
+/* ---------- Logic ---------- */
+const textOK = () => env.number === 'approved';
+function deliver(channel, type){
+  const hasM = type==='both'||type==='mobileOnly', hasE = type==='both'||type==='emailOnly';
+  const sms = hasM && textOK();
+  if (channel==='email') return hasE ? ['email'] : [];
+  if (channel==='textFirst') return sms ? ['sms'] : (hasE ? ['email'] : []);
+  return [...(sms?['sms']:[]), ...(hasE?['email']:[])];
+}
+function reach(channel, assumeApproved){
+  const keep = env.number; if (assumeApproved) env.number='approved';
+  let r = 0, smsN = 0, both = 0;
+  for (const t in CLIENTS){ const d = deliver(channel,t); if (d.length) r += CLIENTS[t]; if (d.includes('sms')) smsN += CLIENTS[t]; if (d.length===2) both += CLIENTS[t]; }
+  env.number = keep; return { r, missed: TOTAL-r, smsN, both };
+}
+const usesText = c => c !== 'email';
+const anyOn = s => s.confirm.on || s.remind.on || s.thanks.on;
+function onList(s){ const a=[]; if(s.confirm.on)a.push('confirmations'); if(s.remind.on)a.push('reminders'); if(s.thanks.on)a.push('thank-yous'); return a; }
+const joinWords = a => a.length<2 ? a.join('') : a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const dirty = () => JSON.stringify(saved) !== JSON.stringify(draft);
+
+/* ---------- Icons ---------- */
+const ICON = {
+  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  sms:'<svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>',
+  both:'<svg viewBox="0 0 24 24"><path d="M14 9a6 6 0 0 1-8.7 5.3L2 15l.8-3.3A6 6 0 1 1 14 9z"/><rect x="11" y="12" width="11" height="8" rx="1.5"/><path d="m11 13.5 5.5 3.5 5.5-3.5"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  warn:'<svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17h.01"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4l2-2zM10 21h4"/></svg>',
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+  auto:'<svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  dots:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="6" cy="12" r="1"/><circle cx="18" cy="12" r="1"/></svg>',
+};
+const $ = id => document.getElementById(id);
+
+/* ---------- Status sentence ---------- */
+function statusFor(s){
+  if (!anyOn(s)) return { tone:'bad', icon:ICON.x, head:"Clients won't hear from you about their appointments.",
+    body:'All three messages are turned off. Clients get no confirmation, no reminder and no rebook link.', fix:['Turn on reminders','fix-remind'] };
+  const what = joinWords(onList(s)), R = reach(s.channel), RA = reach(s.channel,true);
+  if (s.channel==='email') return { tone:'good', icon:ICON.check,
+    head:`Working: ${what} go out by email.`,
+    body:`${R.r} of your ${TOTAL} clients get them. ${R.missed} have no email address on file, so they hear nothing.`+
+      (env.number==='approved' ? ' Your texting number is approved if you want to switch to texts.' : ''),
+    fix:['Add missing emails','fix-contacts'] };
+  if (env.number==='pending') return { tone:'warn', icon:ICON.clock,
+    head:`Emails are going out now. Texts start once your texting number is approved.`,
+    body:`Until then, ${what} go by email to ${R.r} clients. After approval, ${RA.smsN} clients with a mobile get texts${s.channel==='both'?' as well':' instead'}. Submitted Dec 3; approval usually takes 1 to 3 business days. Nothing to do on your side.`,
+    fix:['See approval status','fix-number'] };
+  if (env.number==='rejected') return { tone:'bad', icon:ICON.warn,
+    head:`Texts can't go out: your texting number was rejected.`,
+    body:`The carrier couldn't match your business address. ${what[0].toUpperCase()+what.slice(1)} still go by email to ${R.r} clients, but ${CLIENTS.mobileOnly} clients with only a mobile hear nothing, and no one gets texts.`,
+    fix:['Fix address and resubmit','fix-number'] };
+  return { tone:'good', icon:ICON.check,
+    head:`Working: ${what} go out by ${s.channel==='both'?'text and email':'text, with email as backup'}.`,
+    body:`${R.smsN} clients get texts${s.channel==='both'?` and ${R.both} also get the email`:`, ${R.r-R.smsN} get email instead`}. ${R.missed} have no contact details, so they hear nothing.`,
+    fix:['Add missing contacts','fix-contacts'] };
+}
+function shortStatus(s){
+  if (!anyOn(s)) return "clients won't get any appointment messages.";
+  const R = reach(s.channel);
+  const by = s.channel==='email' ? 'by email' : (textOK() ? (s.channel==='both'?'by text and email':'by text, email as backup') : 'by email until texting is approved');
+  return `${joinWords(onList(s))} go ${by} to ${R.r} of ${TOTAL} clients.`;
+}
+function renderStatus(){
+  const st = statusFor(saved);
+  let h = `<div class="banner ${st.tone}"><span class="ic">${st.icon}</span><div><b>${st.head}</b><p>${st.body}</p>
+    <div class="row"><button class="btn ${st.tone==='good'?'ghost':''}" type="button" data-fix="${st.fix[1]}">${st.fix[0]}</button></div></div></div>`;
+  if (dirty()) h += `<div class="after"><b>After you save:</b> ${shortStatus(draft)}</div>`;
+  $('status').innerHTML = h;
+
+  // timeline (describes saved settings)
+  const by = c => { if (c==='email') return 'email'; return textOK() ? (c==='both'?'text + email':'text') : 'email'; };
+  const via = by(saved.channel);
+  const items = [];
+  items.push(saved.confirm.on ? ['done','Sent',ICON.check,'Today 11:05 AM',`Confirmation to Maya L. by ${via}`]
+                              : ['skip','Off',ICON.x,'Today 11:05 AM','Maya L. booked; no confirmation']);
+  items.push(saved.thanks.on ? ['done','Sent',ICON.check,'Today 4:30 PM',`Thank-you to Sam K. by ${via}`]
+                             : ['skip','Off',ICON.x,'Today 4:30 PM','Sam K. finished; no thank-you']);
+  if (saved.remind.on){
+    const t = {'2h':'Tue 12:30 PM','1d':'Mon 2:30 PM','2d':'Sun 2:30 PM'}[saved.remind.when];
+    items.push(['next','Next',ICON.bell, t, `Reminder to Maya L. by ${via}`]);
+  } else items.push(['skip','Off',ICON.x,'Dec 8','No reminders scheduled']);
+  if (usesText(saved.channel) && env.number==='pending') items.push(['wait','Waiting',ICON.clock,'Dec 4 to 8','Texting number approval']);
+  else if (usesText(saved.channel) && env.number==='rejected') items.push(['wait','Blocked',ICON.warn,'Rejected Dec 5','Texting number needs a fix']);
+  else items.push(['next','Upcoming',ICON.cal,'This week','23 more appointments booked']);
+  $('timeline').innerHTML = items.map(([c,w,i,d,t])=>`<li class="${c}"><span class="dot" aria-hidden="true">${i}</span><span class="st">${w}</span><b>${d}</b>${t}</li>`).join('');
+  const last = items[1], nx = items[2];
+  $('tl-short').innerHTML = `<b>Last:</b> ${last[1].toLowerCase()} ${last[3]} · <b>Next:</b> ${nx[3]}`;
+}
+
+/* ---------- 1. Cards ---------- */
+function renderCards(){
+  const rejected = env.number==='rejected';
+  $('cards').innerHTML = Object.entries(CHANNELS).map(([k,c])=>{
+    const off = rejected && usesText(k), on = draft.channel===k;
+    const R = reach(k), RA = reach(k,true);
+    let reachTxt = `Reaches <b>${R.r} of ${TOTAL}</b> clients`;
+    if (k==='both' && textOK()) reachTxt += ` · ${R.both} get both`;
+    let note = '';
+    if (usesText(k) && env.number==='pending')
+      note = `<div class="note">Texting number pending. Emails go out until it's approved, then ${RA.smsN} clients get texts${k==='both'?' too':''}.</div>`;
+    return `<label class="card ${on?'on':''} ${off?'off':''}">
+      <input type="radio" name="channel" value="${k}" ${on?'checked':''} ${off?`disabled aria-describedby="why-${k}"`:''}>
+      <div class="body" style="display:flex;flex-direction:column;gap:8px;flex:1">
+        <span class="icon" aria-hidden="true">${ICON[c.icon]}</span>
+        <h3>${c.title}</h3>
+        <p class="promise">${c.promise}</p>
+        <ol class="path" aria-label="What the client goes through">${c.path.map((p,i)=>`<li><span class="n" aria-hidden="true">${i+1}</span>${p}</li>`).join('')}</ol>
+        ${note}
+        <div class="reach">${reachTxt}</div>
+      </div>
+      ${off ? `<span class="why" id="why-${k}">Not available: your texting number was rejected. <a class="link" href="#" data-fix="fix-number">Fix and resubmit</a></span>`
+            : `<span class="pick"><span class="radio" aria-hidden="true"></span>${on?'Selected':'Choose'}</span>`}
+    </label>`;
+  }).join('');
+  const n = $('unavail-note');
+  n.hidden = !rejected;
+  if (rejected) n.innerHTML = `Two options are unavailable because your texting number was rejected. <button class="link" type="button" data-fix="fix-number">Fix and resubmit</button>`;
+}
+
+/* ---------- 2. Messages ---------- */
+function sel(id, opts, val, label){
+  return `<label class="sr" for="${id}">${label}</label><select id="${id}">${Object.entries(opts).map(([k,v])=>`<option value="${k}" ${k===val?'selected':''}>${Array.isArray(v)?v[0]:v}</option>`).join('')}</select>`;
+}
+function renderMsgs(){
+  const quiet = usesText(draft.channel) ? ` Texts due during quiet hours (${draft.qs} to ${draft.qe}) wait until ${draft.qe}.` : '';
+  const rows = [
+    { k:'confirm', icon:ICON.cal, t:'Booking confirmation', what:'Appointment details, address, and a link to change or cancel.',
+      when:`<p class="when">Sends <b>right after</b> the client books or staff add the appointment.</p>`,
+      auto:'Changes and cancellations send an updated confirmation automatically.' },
+    { k:'remind', icon:ICON.bell, t:'Reminder', what:'Time, service and stylist, with a link to change or cancel.',
+      when:`<p class="when">Sends ${sel('w-remind',REMIND,draft.remind.when,'Reminder timing')} <span>before the appointment.</span></p>`,
+      auto:`Skipped automatically if the client booked less than ${REMIND[draft.remind.when]} ahead; the confirmation already covers it.${quiet}` },
+    { k:'thanks', icon:ICON.heart, t:'Thank-you with rebook link', what:'A thank-you and a one-tap link to book the next visit with the same stylist.',
+      when:`<p class="when">Sends ${sel('w-thanks',THANKS,draft.thanks.when,'Thank-you timing')} <span>the appointment, suggesting a visit</span> ${sel('w-rebook',REBOOK,draft.thanks.rebook,'Suggested rebook interval')} <span>later.</span></p>`,
+      auto:`Skipped automatically for no-shows and cancellations. Clients who already have their next visit booked get the thank-you without the rebook ask.${quiet}` },
+  ];
+  $('msgs').innerHTML = rows.map(r=>{
+    const on = draft[r.k].on;
+    return `<li class="msg ${on?'':'is-off'}">
+      <span class="mi" aria-hidden="true">${r.icon}</span>
+      <div><h3 id="h-${r.k}">${r.t}</h3><p class="what">${r.what}</p>${on?r.when:`<p class="when">Off. Clients won't get this message.</p>`}
+        ${on?`<p class="auto">${ICON.auto}<span>${r.auto}</span></p>`:''}</div>
+      <label class="sw"><input type="checkbox" role="switch" data-msg="${r.k}" ${on?'checked':''} aria-labelledby="h-${r.k}"><span>${on?'On':'Off'}</span></label>
+    </li>`;
+  }).join('');
+}
+
+/* ---------- 3. Preview + checks ---------- */
+function msgText(kind, name, ch){
+  const S = draft.senderName || 'Studio Fern';
+  const rb = REBOOK[draft.thanks.rebook];
+  const remindWhen = {'2h':`today at ${APPT.time}`,'1d':`tomorrow at ${APPT.time}`,'2d':`${APPT.day} at ${APPT.time}`}[draft.remind.when];
+  if (ch==='sms'){
+    if (kind==='confirm') return `${S}: You're booked, ${name}! ${APPT.service} with ${APPT.stylist}, ${APPT.day} at ${APPT.time}. ${APPT.addr}. Change or cancel: <a>${APPT.link}</a> Reply STOP to opt out.`;
+    if (kind==='remind') return `${S}: See you ${remindWhen} for ${APPT.service} with ${APPT.stylist}. Need to change? <a>${APPT.link}</a>`;
+    return `${S}: Thanks for coming in, ${name}! ` + (rb[1] ? `${APPT.stylist} has openings the week of ${rb[1]}. Book in one tap: ` : `Book your next visit with ${APPT.stylist}: `) + `<a>fern.example.com/rebook/ava</a>`;
+  }
+  const subj = { confirm:`You're booked: ${APPT.day} at ${APPT.time}`, remind:`Reminder: see you ${remindWhen}`, thanks:`Thanks for visiting ${S}` }[kind];
+  const appt = `<div class="appt"><b>${APPT.service} with ${APPT.stylist}</b>${APPT.day}, ${APPT.time} to ${APPT.end}<br>${APPT.addr}</div>`;
+  let body;
+  if (kind==='confirm') body = `<h4>You're booked, ${name}!</h4>${appt}<a class="cta">Add to calendar</a><p class="small">Need to change or cancel? <u>Manage your booking</u></p>`;
+  else if (kind==='remind') body = `<h4>See you ${remindWhen}</h4>${appt}<a class="cta">I'll be there</a><p class="small">Running late or need to change? <u>Manage your booking</u></p>`;
+  else body = `<h4>Thanks for coming in, ${name}</h4><p>We hope you love your ${APPT.service.toLowerCase()}. ${rb[1] ? `Most clients come back after about ${rb[0]}. ${APPT.stylist} has openings the week of ${rb[1]}.` : `Ready when you are.`}</p><a class="cta">Book my next visit</a><p class="small">Booking takes one tap. Your stylist and service are already filled in.</p>`;
+  return { subj, body };
+}
+function renderPreview(){
+  const w = $('pv-wrap');
+  if (!anyOn(draft)){ w.innerHTML = `<div class="offline">All three messages are off, so clients receive nothing. Turn one on in step 2 to see a preview.</div>`; return; }
+  if (!draft[view.msg].on) view.msg = ['confirm','remind','thanks'].find(k=>draft[k].on);
+  const type = view.who==='mobile' ? 'both' : 'emailOnly';
+  const name = view.who==='mobile' ? APPT.client : EMAIL_CLIENT.name;
+  const full = view.who==='mobile' ? APPT.clientFull : EMAIL_CLIENT.full;
+  const d = deliver(draft.channel, type);
+  const S = draft.senderName || 'Studio Fern';
+  const label = {confirm:'Confirmation', remind:'Reminder', thanks:'Thank-you'};
+  const timing = { confirm:'Arrives right after booking',
+    remind:`Arrives ${REMIND[draft.remind.when]} before: ${{'2h':'Tue, Dec 8 at 12:30 PM','1d':'Mon, Dec 7 at 2:30 PM','2d':'Sun, Dec 6 at 2:30 PM'}[draft.remind.when]}`,
+    thanks:`Arrives ${{'2h':'Tue, Dec 8 at 6:15 PM','eve':'Tue, Dec 8 at 7:00 PM','1d':'Wed, Dec 9 at 4:15 PM'}[draft.thanks.when]}` }[view.msg];
+
+  let cap = '';
+  if (view.who==='mobile' && usesText(draft.channel) && env.number==='pending') cap = `<p class="stage-cap">${ICON.clock}<span>Texting number pending, so ${name} gets this as an email for now. After approval: ${draft.channel==='both'?'a text and this email':'a text instead'}.</span></p>`;
+  if (view.who==='mobile' && usesText(draft.channel) && env.number==='rejected') cap = `<p class="stage-cap">${ICON.warn}<span>Texting number rejected, so ${name} gets email only.</span></p>`;
+  if (view.who==='email' && usesText(draft.channel)) cap = `<p class="stage-cap">${ICON.mail}<span>${name} has no mobile number, so this always comes by email.</span></p>`;
+
+  const parts = d.map(ch=>{
+    if (ch==='sms') return `<div class="phone" aria-label="Text message"><div class="from"><b>${S}</b>Text message · (555) 010-0142</div><div class="bubble">${msgText(view.msg,name,'sms')}</div></div>`;
+    const m = msgText(view.msg,name,'email');
+    return `<div class="mail" aria-label="Email"><div class="hd"><b>${S}</b> &lt;bookings@example.com&gt;<br>To: ${full} · <b>${m.subj}</b></div><div class="bd"><div class="brand">${S.toUpperCase()}</div>${m.body}</div></div>`;
+  }).join('');
+
+  const visible = ['confirm','remind','thanks'].filter(k=>draft[k].on);
+  w.innerHTML = `<div class="pv-grid">
+    <div>
+      <div class="pv-controls">
+        <div class="pv-who"><span class="lab" id="lab-msg">Message</span><div class="seg" role="group" aria-labelledby="lab-msg">${visible.map(k=>`<button type="button" data-pvmsg="${k}" aria-pressed="${view.msg===k}">${label[k]}</button>`).join('')}</div></div>
+        <div class="pv-who"><span class="lab" id="lab-who">Client</span><div class="seg" role="group" aria-labelledby="lab-who">
+          <button type="button" data-pvwho="mobile" aria-pressed="${view.who==='mobile'}">Maya · mobile + email</button>
+          <button type="button" data-pvwho="email" aria-pressed="${view.who==='email'}">Jordan · email only</button></div></div>
+      </div>
+      <div class="stage">
+        <p class="stage-cap">${ICON.clock}<span>${timing}</span></p>
+        ${cap}
+        ${parts || `<div class="pv-none">${name} gets nothing with this option.</div>`}
+        <div class="edit-row"><span>Preview uses Maya's real booking on ${APPT.day}.</span><button class="link" type="button" data-fix="edit-wording">Edit the wording</button></div>
+      </div>
+    </div>
+    <div class="checks"><h3>Checked for you</h3><ul>${checks().map(c=>`<li class="chk ${c.t}"><span class="m" aria-hidden="true">${c.t==='ok'?'✓':'!'}</span><div><b><span class="sr">${c.t==='ok'?'OK: ':'Problem: '}</span>${c.h}</b><p>${c.p}</p>${c.fix?`<button class="link" type="button" data-fix="${c.fix[1]}">${c.fix[0]}</button>`:''}</div></li>`).join('')}</ul></div>
+  </div>`;
+}
+function checks(){
+  const list = [], R = reach(draft.channel), txt = usesText(draft.channel);
+  if (txt && env.number==='pending') list.push({t:'warn', h:'Texting number pending approval', p:`Submitted Dec 3. Until it's approved, the ${MOBILE} clients with a mobile get emails instead. No action needed.`, fix:['See approval status','fix-number']});
+  if (txt && env.number==='rejected') list.push({t:'bad', h:'Texting number rejected', p:'Business address didn\'t match carrier records. No texts can go out.', fix:['Fix address and resubmit','fix-number']});
+  if (R.missed) list.push({t:'warn', h:`${R.missed} clients can't be reached`, p: draft.channel==='email' || !textOK()
+      ? `${CLIENTS.none} have no contact details${CLIENTS.mobileOnly && (draft.channel==='email'||!textOK()) ? ` and ${CLIENTS.mobileOnly} have only a mobile number` : ''}. They won't get any of these messages.`
+      : `They have no email or mobile on file. They won't get any of these messages.`, fix:['Add contact details','fix-contacts']});
+  list.push({t:'ok', h:`${EMAIL} of ${TOTAL} clients have an email`, p:'Every message to them can go by email.'});
+  list.push({t:'ok', h:`${MOBILE} of ${TOTAL} clients have a mobile number`, p: txt ? (textOK()?'They get texts.':'They get texts once the number is approved.') : 'Not used: you chose email only.'});
+  if (draft.thanks.on) list.push({t:'ok', h:'Rebook link works', p:'Opens online booking with the stylist and service filled in.'});
+  list.push({t:'ok', h:'Reply-to email verified', p:`Client replies go to ${draft.replyTo || 'your business email'}.`});
+  if (txt) list.push({t:'ok', h:'Opt-out included in texts', p:'First text includes "Reply STOP to opt out". 2 clients have opted out and get email.'});
+  return list;
+}
+
+/* ---------- Advanced ---------- */
+function renderAdv(){
+  const hrs = v => HOURS.map(h=>`<option ${h===v?'selected':''}>${h}</option>`).join('');
+  if (document.activeElement!==$('f-name')) $('f-name').value = draft.senderName;
+  if (document.activeElement!==$('f-reply')) $('f-reply').value = draft.replyTo;
+  $('f-qs').innerHTML = hrs(draft.qs); $('f-qe').innerHTML = hrs(draft.qe);
+  const diffs = [];
+  if (draft.senderName!==DEFAULTS.senderName) diffs.push('name');
+  if (draft.replyTo!==DEFAULTS.replyTo) diffs.push('reply');
+  if (draft.qs!==DEFAULTS.qs || draft.qe!==DEFAULTS.qe) diffs.push('quiet');
+  $('c-name').textContent = diffs.includes('name') ? '· Changed' : '';
+  $('c-reply').textContent = diffs.includes('reply') ? '· Changed' : '';
+  $('c-quiet').textContent = diffs.includes('quiet') ? '· Changed' : '';
+  const n = { pending:'<span class="pill warn">⏱ Pending approval</span>', approved:'<span class="pill ok">✓ Approved</span>', rejected:'<span class="pill bad">! Rejected</span>' }[env.number];
+  $('f-number').innerHTML = `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;min-height:38px"><b>(555) 010-0142</b>${n}</div>`;
+  $('f-number-help').innerHTML = { pending:'Submitted Dec 3. Usually approved in 1 to 3 business days.', approved:'Approved Dec 7. Ready to send texts.', rejected:'Rejected Dec 5: business address didn\'t match. <button class="link" type="button" data-fix="fix-number">Fix and resubmit</button>' }[env.number];
+  $('adv-d').innerHTML = diffs.length ? `Differs from the standard setup in ${diffs.length} place${diffs.length>1?'s':''} · <button class="link" type="button" id="adv-reset">Reset</button>`
+    : `Sent as "${draft.senderName}" · quiet hours ${draft.qs} to ${draft.qe} · texting number ${env.number}`;
+}
+
+/* ---------- Save bar ---------- */
+function renderSave(){
+  const d = dirty();
+  $('save-msg').innerHTML = d ? `<b>Unsaved changes.</b> ${shortStatus(draft)[0].toUpperCase()+shortStatus(draft).slice(1)}` : 'All changes saved.';
+  $('save').disabled = !d; $('cancel').disabled = !d;
+}
+document.querySelectorAll('#mock-num button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===env.number));
+
+function render(){
+  renderStatus(); renderCards(); renderMsgs(); renderPreview(); renderAdv(); renderSave();
+  document.querySelectorAll('#mock-num button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===env.number));
+}
+
+/* ---------- Events ---------- */
+function toast(t){ const el=$('toast'); el.textContent=t; el.hidden=false; clearTimeout(toast.t); toast.t=setTimeout(()=>el.hidden=true,2600); }
+const FIX = {
+  'fix-number': ()=> toast(env.number==='rejected' ? 'Would open: Texting number registration (fix address, resubmit)' : 'Would open: Texting number approval status'),
+  'fix-contacts': ()=> toast('Would open: Clients list filtered to missing contact details'),
+  'fix-remind': ()=> { draft.remind.on = true; render(); },
+  'edit-wording': ()=> toast('Would open: wording editor for this message'),
+};
+document.addEventListener('click', e=>{
+  const f = e.target.closest('[data-fix]'); if (f){ e.preventDefault(); FIX[f.dataset.fix]?.(); return; }
+  const pm = e.target.closest('[data-pvmsg]'); if (pm){ view.msg = pm.dataset.pvmsg; renderPreview(); return; }
+  const pw = e.target.closest('[data-pvwho]'); if (pw){ view.who = pw.dataset.pvwho; renderPreview(); return; }
+  if (e.target.id==='adv-reset'){ e.preventDefault(); Object.assign(draft, clone(DEFAULTS)); render(); return; }
+  const mk = e.target.closest('#mock-num button'); if (mk){ env.number = mk.dataset.v; render(); return; }
+  if (e.target.id==='log-btn') toast('Would open: full message log with delivery details');
+});
+document.addEventListener('change', e=>{
+  const t = e.target;
+  if (t.name==='channel'){ draft.channel = t.value; render(); document.querySelector(`input[name=channel][value=${t.value}]`)?.focus(); return; }
+  if (t.dataset.msg){ draft[t.dataset.msg].on = t.checked; const k=t.dataset.msg; render(); document.querySelector(`[data-msg=${k}]`)?.focus(); return; }
+  if (t.id==='w-remind'){ draft.remind.when = t.value; view.msg='remind'; render(); $('w-remind').focus(); return; }
+  if (t.id==='w-thanks'){ draft.thanks.when = t.value; view.msg='thanks'; render(); $('w-thanks').focus(); return; }
+  if (t.id==='w-rebook'){ draft.thanks.rebook = t.value; view.msg='thanks'; render(); $('w-rebook').focus(); return; }
+  if (t.id==='f-qs'){ draft.qs = t.value; render(); $('f-qs').focus(); return; }
+  if (t.id==='f-qe'){ draft.qe = t.value; render(); $('f-qe').focus(); return; }
+});
+document.addEventListener('input', e=>{
+  if (e.target.id==='f-name'){ draft.senderName = e.target.value; render(); }
+  if (e.target.id==='f-reply'){ draft.replyTo = e.target.value; render(); }
+});
+$('save').onclick = ()=>{ saved = clone(draft); render(); toast('Saved. Status updated.'); };
+$('cancel').onclick = ()=>{ draft = clone(saved); render(); };
+$('mock-reset').onclick = ()=>{ saved = clone(START); draft = clone(START); env.number='pending'; view.msg='confirm'; view.who='mobile'; render(); };
+
+render();
+</script>
+</body>
+</html>

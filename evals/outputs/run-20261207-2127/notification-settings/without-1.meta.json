@@ -1,0 +1,15 @@
+{
+  "case": "notification-settings",
+  "condition": "without",
+  "run": 1,
+  "status": "ok",
+  "num_turns": 3,
+  "duration_s": 174,
+  "cost_usd": 0.8799596000000001,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "notifications-settings.html"
+  ],
+  "final_text": "I saved the clickable mockup as `notifications-settings.html` in the project folder. It's a single file with no external dependencies, so it opens offline in any browser. The script passes a syntax check, but I haven't clicked through it in a browser yet.\n\n**How I reorganized the 12 flat controls**\n- **A timeline at the top:** Confirmation \u2192 Reminder \u2192 Appointment \u2192 Thank-you. Each step shows when it sends and whether it goes by email, text or both. Clicking a step opens its settings.\n- **One card per message:** each card has its own settings for email/text, timing and conditions, so related settings sit together.\n  - **Confirmation** has settings for re-sending on reschedule and when staff book for a client.\n  - **Reminder** lets you send it 2 hours, 24 hours or 2 days before. It can ask the client to \"reply C to confirm,\" and it can skip clients who booked shortly before the appointment.\n  - **Thank-you** lets you set the timing and where the rebook link goes. It can skip clients who already have a future booking, and it never sends after a cancellation or no-show.\n- **Shared rules at the bottom:** quiet hours and sender details. Confirmations still send during quiet hours, since the client just booked and is waiting for one.\n- **A live phone preview** shows the text or email for whichever message you're editing. It updates as you change timing, the rebook link, the sender name or quiet hours.\n\n**How it uses the Studio Fern numbers**\n- **Pending texting number:** a banner explains that you can set up texts now, that clients get only email until the number is approved, and that texts start on their own afterwards. Text options are marked \"Starts after approval\" and the preview says \"Not sending yet.\"\n- **Who each message reaches:** every card shows a line like \"All 214 clients get an email now. 168 will also get a text once your number is approved.\"\n- **Warnings for gaps:** if you set a message to text only, you see a warning. While the number is pending it says no clients get that message. Once approved, it says the 46 clients without a mobile number would miss it.\n\n**Other interactions:** a \"Save changes\" bar appears when you change something, with a Discard option. At the bottom there are two mockup-only links: one switches between the approved and pending texting states, and one toggles dark mode.\n\n**Placeholders to check:** I made up the sample client (Maya), the stylist (Jess), the appointment, the texting number (604) 555-0142, the email hello@studiofern.example, the `fern.bk` short links and the \"submitted Dec 4\" date. The wording \"usually 1\u20133 business days\" for approval is also my guess. Replace these with real values."
+}

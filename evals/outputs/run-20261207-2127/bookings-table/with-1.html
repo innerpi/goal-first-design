@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings · Grooming Admin</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #f1efea;
+    --border: #e3e0d8;
+    --text: #1f1d1a;
+    --muted: #6b665d;
+    --accent: #2f6f5e;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3efe9;
+    --paid: #2f6f5e;
+    --paid-bg: #e3efe9;
+    --unpaid: #9a5a12;
+    --unpaid-bg: #fbeedd;
+    --row-sel: #eef5f1;
+    --focus: #2f6f5e55;
+    --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 4px 16px rgb(0 0 0 / .04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614; --surface: #1f1e1b; --surface-2: #272622; --border: #34322d;
+      --text: #ece9e2; --muted: #a29d92; --accent: #6cc0a6; --accent-ink: #10201b;
+      --accent-soft: #1f3530; --paid: #7fd0b6; --paid-bg: #1f3530;
+      --unpaid: #f0b36b; --unpaid-bg: #3a2a16; --row-sel: #22302b; --focus: #6cc0a655;
+      --shadow: none;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614; --surface: #1f1e1b; --surface-2: #272622; --border: #34322d;
+    --text: #ece9e2; --muted: #a29d92; --accent: #6cc0a6; --accent-ink: #10201b;
+    --accent-soft: #1f3530; --paid: #7fd0b6; --paid-bg: #1f3530;
+    --unpaid: #f0b36b; --unpaid-bg: #3a2a16; --row-sel: #22302b; --focus: #6cc0a655;
+    --shadow: none;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font: 14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; border-radius: 6px; }
+
+  /* Shell */
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  .sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: 20px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; padding: 0 8px 20px; }
+  .brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; }
+  .nav a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; }
+  .nav a:hover { background: var(--surface-2); color: var(--text); }
+  .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav svg { width: 18px; height: 18px; flex: none; }
+
+  main { padding: 28px 32px 48px; min-width: 0; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 24px; margin: 0; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 4px 0 0; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600; }
+  .btn-primary:hover { filter: brightness(1.07); background: var(--accent); }
+  .btn-primary:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--muted); }
+  .btn svg { width: 16px; height: 16px; }
+
+  /* Summary */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; box-shadow: var(--shadow); }
+  .stat-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat-value { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+  /* Card + filters */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .control {
+    height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  }
+  .search { position: relative; flex: 1 1 240px; }
+  .search .control { width: 100%; padding-left: 34px; }
+  .search svg { position: absolute; left: 10px; bottom: 10px; width: 16px; height: 16px; color: var(--muted); pointer-events: none; }
+  .range { display: flex; align-items: center; gap: 6px; }
+  .range span { color: var(--muted); }
+  .quick { display: flex; gap: 4px; }
+  .chip { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+
+  /* Bulk bar */
+  .bulk {
+    display: none; align-items: center; gap: 12px; padding: 10px 16px; background: var(--accent-soft);
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .bulk.show { display: flex; }
+  .bulk strong { color: var(--accent); }
+  .bulk .note { color: var(--muted); font-size: 13px; }
+  .bulk .spacer { flex: 1; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 860px; }
+  th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: var(--surface-2); position: sticky; top: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr.selected { background: var(--row-sel); }
+  tbody tr:last-child td { border-bottom: none; }
+  .col-check { width: 44px; padding-right: 0; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .cust { font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .dog { display: flex; align-items: center; gap: 8px; }
+  .dog-avatar { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; flex: none; }
+  .when { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .today-tag { font-size: 11px; font-weight: 700; color: var(--accent); margin-left: 6px; text-transform: uppercase; letter-spacing: .04em; }
+  .groomer { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .price { font-variant-numeric: tabular-nums; text-align: right; }
+  th.price { text-align: right; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.paid { color: var(--paid); background: var(--paid-bg); }
+  .badge.unpaid { color: var(--unpaid); background: var(--unpaid-bg); }
+  .row-just-paid { animation: flash 1.2s ease-out; }
+  @keyframes flash { from { background: var(--accent-soft); } to { background: transparent; } }
+
+  .empty { padding: 48px 16px; text-align: center; color: var(--muted); }
+  .empty strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+  .foot { display: flex; justify-content: space-between; padding: 12px 16px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: var(--text); color: var(--bg); padding: 10px 12px 10px 16px; border-radius: 10px; display: flex; align-items: center; gap: 14px;
+    transition: .2s ease; box-shadow: 0 8px 24px rgb(0 0 0 / .2); z-index: 10; max-width: calc(100% - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { background: transparent; border: 0; color: var(--bg); font-weight: 700; cursor: pointer; text-decoration: underline; padding: 4px 6px; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    main { padding: 20px 16px 40px; }
+  }
+  @media (max-width: 640px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat:last-child { grid-column: span 2; }
+    .filters > * { flex: 1 1 100%; }
+    .range { flex-wrap: wrap; }
+    .range .control { flex: 1; min-width: 0; }
+    .quick { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="9" r="2.2"/><circle cx="9.5" cy="5" r="2.2"/><circle cx="14.5" cy="5" r="2.2"/><circle cx="19" cy="9" r="2.2"/><path d="M12 10c-3.5 0-6.5 4.5-6.5 7.2 0 2 1.6 2.8 3.2 2.8 1.3 0 2.2-.7 3.3-.7s2 .7 3.3.7c1.6 0 3.2-.8 3.2-2.8C18.5 14.5 15.5 10 12 10z"/></svg>
+      </div>
+      Grooming Admin
+    </div>
+    <nav class="nav">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-8 9 8M5 10v10h14V10"/></svg>Dashboard</a>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bookings</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 100-6M22 21c0-3-2-5-5-5.5"/></svg>Customers</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>Services</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M4 21c0-4 4-7 8-7s8 3 8 7"/></svg>Staff</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Bookings</h1>
+        <p class="sub">Upcoming appointments across all groomers</p>
+      </div>
+      <button class="btn btn-primary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        New booking
+      </button>
+    </div>
+
+    <section class="stats" aria-label="Summary for current filters">
+      <div class="stat"><div class="stat-label">Bookings shown</div><div class="stat-value" id="statCount">0</div></div>
+      <div class="stat"><div class="stat-label">Unpaid</div><div class="stat-value" id="statUnpaid">0</div></div>
+      <div class="stat"><div class="stat-label">Outstanding</div><div class="stat-value" id="statOwed">$0</div></div>
+    </section>
+
+    <section class="card">
+      <div class="filters" role="search">
+        <div class="field search">
+          <label for="q">Search customer</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="q" class="control" type="search" placeholder="Name, phone or dog…" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="groomer">Groomer</label>
+          <select id="groomer" class="control">
+            <option value="">All groomers</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="from">Date range</label>
+          <div class="range">
+            <input id="from" class="control" type="date" aria-label="From date">
+            <span>–</span>
+            <input id="to" class="control" type="date" aria-label="To date">
+          </div>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <div class="quick" role="group" aria-label="Quick date ranges">
+            <button class="chip" type="button" data-range="today">Today</button>
+            <button class="chip" type="button" data-range="week">This week</button>
+            <button class="chip" type="button" data-range="all">All upcoming</button>
+          </div>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <select id="status" class="control" aria-label="Payment status">
+            <option value="">Any status</option>
+            <option value="unpaid">Unpaid only</option>
+            <option value="paid">Paid only</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bulk" id="bulk" role="region" aria-live="polite" aria-label="Bulk actions">
+        <span><strong id="selCount">0</strong> selected</span>
+        <span class="note" id="selNote"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-ghost" type="button" id="clearSel">Clear selection</button>
+        <button class="btn btn-primary" type="button" id="markPaid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12l5 5L20 7"/></svg>
+          <span id="markPaidLabel">Mark as paid</span>
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="col-check"><input type="checkbox" id="selAll" aria-label="Select all shown bookings"></th>
+              <th>Customer</th>
+              <th>Dog</th>
+              <th>Service</th>
+              <th>Date &amp; time</th>
+              <th>Groomer</th>
+              <th class="price">Price</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="empty" hidden>
+          <strong>No bookings match these filters</strong>
+          Try a wider date range or a different groomer.
+          <div style="margin-top:12px"><button class="btn" type="button" id="resetFilters">Reset filters</button></div>
+        </div>
+      </div>
+      <div class="foot">
+        <span id="footCount"></span>
+        <span>Sorted by date, earliest first</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" id="undo">Undo</button>
+</div>
+
+<script>
+  // ---- Mock data -------------------------------------------------------
+  const TODAY = "2026-12-07";
+  const GROOMERS = {
+    maya:   { name: "Maya Chen",     color: "#2f8f74" },
+    jordan: { name: "Jordan Reyes",  color: "#c0702a" },
+    priya:  { name: "Priya Shah",    color: "#6b5fc7" },
+    luis:   { name: "Luis Moreau",   color: "#c14b6b" },
+  };
+  const bookings = [
+    { id: 1,  customer: "Hannah Lee",      phone: "(416) 555-0182", dog: "Biscuit", breed: "Goldendoodle",       service: "Full groom",          price: 95,  date: "2026-12-07", time: "09:00", groomer: "maya",   paid: true },
+    { id: 2,  customer: "Marcus Bell",     phone: "(416) 555-0144", dog: "Tank",    breed: "English Bulldog",    service: "Bath & brush",        price: 55,  date: "2026-12-07", time: "10:30", groomer: "jordan", paid: false },
+    { id: 3,  customer: "Sofia Alvarez",   phone: "(647) 555-0119", dog: "Luna",    breed: "Shih Tzu",           service: "Puppy intro groom",   price: 45,  date: "2026-12-07", time: "13:00", groomer: "priya",  paid: false },
+    { id: 4,  customer: "Owen Patel",      phone: "(905) 555-0170", dog: "Maple",   breed: "Bernese Mountain",   service: "De-shed treatment",   price: 120, date: "2026-12-07", time: "15:30", groomer: "luis",   paid: false },
+    { id: 5,  customer: "Grace Kim",       phone: "(416) 555-0137", dog: "Pepper",  breed: "Miniature Schnauzer", service: "Full groom",         price: 85,  date: "2026-12-08", time: "09:30", groomer: "maya",   paid: false },
+    { id: 6,  customer: "Daniel Okafor",   phone: "(647) 555-0158", dog: "Ziggy",   breed: "Border Collie",      service: "Bath & brush",        price: 60,  date: "2026-12-08", time: "11:00", groomer: "jordan", paid: true },
+    { id: 7,  customer: "Hannah Lee",      phone: "(416) 555-0182", dog: "Mochi",   breed: "Pomeranian",         service: "Nail trim & ears",    price: 25,  date: "2026-12-09", time: "10:00", groomer: "priya",  paid: false },
+    { id: 8,  customer: "Ruth Thompson",   phone: "(905) 555-0103", dog: "Gus",     breed: "Labrador Retriever", service: "Bath & brush",        price: 60,  date: "2026-12-09", time: "14:00", groomer: "luis",   paid: false },
+    { id: 9,  customer: "Ethan Brooks",    phone: "(416) 555-0191", dog: "Cleo",    breed: "Standard Poodle",    service: "Full groom + teeth",  price: 130, date: "2026-12-10", time: "09:00", groomer: "maya",   paid: true },
+    { id: 10, customer: "Amira Haddad",    phone: "(647) 555-0126", dog: "Nala",    breed: "Cavalier King Charles", service: "Full groom",       price: 85,  date: "2026-12-10", time: "12:30", groomer: "priya",  paid: false },
+    { id: 11, customer: "Tom Nguyen",      phone: "(905) 555-0164", dog: "Rocket",  breed: "Jack Russell",       service: "Nail trim & ears",    price: 25,  date: "2026-12-11", time: "16:00", groomer: "jordan", paid: false },
+    { id: 12, customer: "Lena Fischer",    phone: "(416) 555-0110", dog: "Bear",    breed: "Newfoundland",       service: "De-shed treatment",   price: 150, date: "2026-12-12", time: "10:00", groomer: "luis",   paid: false },
+    { id: 13, customer: "Marcus Bell",     phone: "(416) 555-0144", dog: "Tank",    breed: "English Bulldog",    service: "Nail trim & ears",    price: 25,  date: "2026-12-13", time: "11:30", groomer: "jordan", paid: true },
+    { id: 14, customer: "Chloe Martin",    phone: "(647) 555-0172", dog: "Waffles", breed: "Dachshund",          service: "Bath & brush",        price: 50,  date: "2026-12-14", time: "09:30", groomer: "maya",   paid: false },
+    { id: 15, customer: "Sofia Alvarez",   phone: "(647) 555-0119", dog: "Luna",    breed: "Shih Tzu",           service: "Full groom",          price: 80,  date: "2026-12-15", time: "13:00", groomer: "priya",  paid: false },
+    { id: 16, customer: "Isaac Wright",    phone: "(905) 555-0148", dog: "Juniper", breed: "Australian Shepherd", service: "Full groom",         price: 105, date: "2026-12-16", time: "10:30", groomer: "luis",   paid: false },
+    { id: 17, customer: "Grace Kim",       phone: "(416) 555-0137", dog: "Pepper",  breed: "Miniature Schnauzer", service: "Nail trim & ears",   price: 25,  date: "2026-12-18", time: "15:00", groomer: "maya",   paid: true },
+    { id: 18, customer: "Priyanka Das",    phone: "(647) 555-0185", dog: "Coco",    breed: "Bichon Frise",       service: "Full groom + teeth",  price: 110, date: "2026-12-19", time: "09:00", groomer: "jordan", paid: false },
+    { id: 19, customer: "Ruth Thompson",   phone: "(905) 555-0103", dog: "Gus",     breed: "Labrador Retriever", service: "De-shed treatment",   price: 120, date: "2026-12-21", time: "11:00", groomer: "luis",   paid: false },
+    { id: 20, customer: "Ethan Brooks",    phone: "(416) 555-0191", dog: "Cleo",    breed: "Standard Poodle",    service: "Bath & brush",        price: 65,  date: "2026-12-22", time: "14:30", groomer: "priya",  paid: false },
+  ];
+
+  // ---- Helpers ---------------------------------------------------------
+  const $ = (s) => document.querySelector(s);
+  const money = (n) => "$" + n.toLocaleString("en-CA");
+  const parse = (d) => new Date(d + "T00:00:00");
+  const iso = (dt) => dt.toISOString().slice(0, 10);
+  const addDays = (d, n) => { const x = parse(d); x.setDate(x.getDate() + n); return x.toLocaleDateString("en-CA"); };
+  const fmtDate = (d) => parse(d).toLocaleDateString("en-CA", { weekday: "short", month: "short", day: "numeric" });
+  const fmtTime = (t) => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+  const initials = (s) => s.slice(0, 2).toUpperCase();
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  // ---- State -----------------------------------------------------------
+  const selected = new Set();
+  let lastUndo = null;
+  let justPaid = new Set();
+
+  const groomerSel = $("#groomer");
+  for (const [key, g] of Object.entries(GROOMERS)) {
+    groomerSel.insertAdjacentHTML("beforeend", `<option value="${key}">${g.name}</option>`);
+  }
+
+  function setRange(kind) {
+    if (kind === "today") { $("#from").value = TODAY; $("#to").value = TODAY; }
+    else if (kind === "week") { $("#from").value = TODAY; $("#to").value = addDays(TODAY, 6); }
+    else { $("#from").value = TODAY; $("#to").value = ""; }
+    render();
+  }
+
+  function filtered() {
+    const q = $("#q").value.trim().toLowerCase();
+    const g = groomerSel.value;
+    const from = $("#from").value, to = $("#to").value;
+    const st = $("#status").value;
+    return bookings
+      .filter((b) => !g || b.groomer === g)
+      .filter((b) => (!from || b.date >= from) && (!to || b.date <= to))
+      .filter((b) => !st || (st === "paid" ? b.paid : !b.paid))
+      .filter((b) => !q || [b.customer, b.phone, b.dog].some((v) => v.toLowerCase().includes(q)))
+      .sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  }
+
+  function syncChips() {
+    const from = $("#from").value, to = $("#to").value;
+    const active =
+      from === TODAY && to === TODAY ? "today" :
+      from === TODAY && to === addDays(TODAY, 6) ? "week" :
+      from === TODAY && !to ? "all" : null;
+    document.querySelectorAll(".chip").forEach((c) => c.setAttribute("aria-pressed", c.dataset.range === active));
+  }
+
+  function render() {
+    const list = filtered();
+    const visibleIds = new Set(list.map((b) => b.id));
+    // Drop selections that are no longer visible so bulk actions only touch what the owner can see.
+    for (const id of [...selected]) if (!visibleIds.has(id)) selected.delete(id);
+
+    $("#rows").innerHTML = list.map((b) => {
+      const g = GROOMERS[b.groomer];
+      const sel = selected.has(b.id);
+      return `<tr class="${sel ? "selected" : ""} ${justPaid.has(b.id) ? "row-just-paid" : ""}" data-id="${b.id}">
+        <td class="col-check"><input type="checkbox" ${sel ? "checked" : ""} aria-label="Select booking for ${esc(b.customer)}, ${esc(b.dog)}"></td>
+        <td><div class="cust">${esc(b.customer)}</div><div class="muted">${esc(b.phone)}</div></td>
+        <td><div class="dog"><span class="dog-avatar" style="background:${g.color}22;color:${g.color}">${initials(b.dog)}</span>
+          <div><div>${esc(b.dog)}</div><div class="muted">${esc(b.breed)}</div></div></div></td>
+        <td>${esc(b.service)}</td>
+        <td class="when">${fmtDate(b.date)}${b.date === TODAY ? '<span class="today-tag">Today</span>' : ""}<div class="muted">${fmtTime(b.time)}</div></td>
+        <td><span class="groomer"><span class="dot" style="background:${g.color}"></span>${g.name}</span></td>
+        <td class="price">${money(b.price)}</td>
+        <td><span class="badge ${b.paid ? "paid" : "unpaid"}">${b.paid ? "Paid" : "Unpaid"}</span></td>
+      </tr>`;
+    }).join("");
+    justPaid = new Set();
+
+    $("#empty").hidden = list.length > 0;
+    document.querySelector("table").style.display = list.length ? "" : "none";
+
+    const unpaid = list.filter((b) => !b.paid);
+    $("#statCount").textContent = list.length;
+    $("#statUnpaid").textContent = unpaid.length;
+    $("#statOwed").textContent = money(unpaid.reduce((s, b) => s + b.price, 0));
+    $("#footCount").textContent = `Showing ${list.length} of ${bookings.length} upcoming bookings`;
+
+    // Select-all checkbox state
+    const selAll = $("#selAll");
+    const nSel = list.filter((b) => selected.has(b.id)).length;
+    selAll.checked = list.length > 0 && nSel === list.length;
+    selAll.indeterminate = nSel > 0 && nSel < list.length;
+
+    // Bulk bar
+    const selBookings = bookings.filter((b) => selected.has(b.id));
+    const toPay = selBookings.filter((b) => !b.paid);
+    $("#bulk").classList.toggle("show", selected.size > 0);
+    $("#selCount").textContent = selected.size;
+    const alreadyPaid = selBookings.length - toPay.length;
+    $("#selNote").textContent = toPay.length
+      ? `${money(toPay.reduce((s, b) => s + b.price, 0))} to collect` + (alreadyPaid ? ` · ${alreadyPaid} already paid` : "")
+      : "All selected bookings are already paid";
+    $("#markPaid").disabled = toPay.length === 0;
+    $("#markPaidLabel").textContent = toPay.length ? `Mark ${toPay.length} as paid` : "Mark as paid";
+
+    syncChips();
+  }
+
+  // ---- Events ----------------------------------------------------------
+  ["#q", "#groomer", "#from", "#to", "#status"].forEach((s) => $(s).addEventListener("input", render));
+  document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => setRange(c.dataset.range)));
+
+  $("#rows").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr");
+    if (!tr) return;
+    const id = Number(tr.dataset.id);
+    // Clicking anywhere on the row toggles it, not only the checkbox.
+    selected.has(id) ? selected.delete(id) : selected.add(id);
+    render();
+  });
+
+  $("#selAll").addEventListener("change", (e) => {
+    const list = filtered();
+    if (e.target.checked) list.forEach((b) => selected.add(b.id));
+    else list.forEach((b) => selected.delete(b.id));
+    render();
+  });
+
+  $("#clearSel").addEventListener("click", () => { selected.clear(); render(); });
+
+  $("#markPaid").addEventListener("click", () => {
+    const toPay = bookings.filter((b) => selected.has(b.id) && !b.paid);
+    if (!toPay.length) return;
+    toPay.forEach((b) => { b.paid = true; justPaid.add(b.id); });
+    lastUndo = toPay.map((b) => b.id);
+    selected.clear();
+    const total = toPay.reduce((s, b) => s + b.price, 0);
+    showToast(`${toPay.length} booking${toPay.length > 1 ? "s" : ""} marked as paid · ${money(total)}`);
+    render();
+  });
+
+  let toastTimer;
+  function showToast(msg) {
+    $("#toastMsg").textContent = msg;
+    $("#toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("#toast").classList.remove("show"), 6000);
+  }
+  $("#undo").addEventListener("click", () => {
+    if (!lastUndo) return;
+    bookings.forEach((b) => { if (lastUndo.includes(b.id)) b.paid = false; });
+    lastUndo = null;
+    $("#toast").classList.remove("show");
+    render();
+  });
+
+  $("#resetFilters").addEventListener("click", () => {
+    $("#q").value = ""; groomerSel.value = ""; $("#status").value = "";
+    setRange("all");
+  });
+
+  setRange("all");
+</script>
+</body>
+</html>

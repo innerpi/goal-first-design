@@ -1,0 +1,15 @@
+{
+  "case": "notification-settings",
+  "condition": "without",
+  "run": 2,
+  "status": "ok",
+  "num_turns": 3,
+  "duration_s": 141,
+  "cost_usd": 0.7530034000000001,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "notifications-settings.html"
+  ],
+  "final_text": "I've saved the mockup as `notifications-settings.html` in the project folder. It's one HTML file with nothing to install, so you can open it in any browser and click through it. I checked the script for syntax errors but haven't opened it in a browser.\n\n**How the page is organized.** I replaced the flat list of 12 controls with three steps that follow the client's appointment:\n\n1. **Timeline at the top:** \"When they book \u2192 Confirmation\", \"24 hours before \u2192 Reminder\", \"2 hours after \u2192 Thank-you & rebook\". Each step shows small labels for which channels are on (Email, \"Text \u00b7 pending\", or Off). Clicking a step jumps to that message's settings.\n2. **One card per message:**\n   - **Email and text switches:** each card has its own pair.\n   - **Timing:** the reminder and thank-you cards each have one dropdown.\n   - **Conditions:** these sit in a collapsed section labelled with how many are on (for example \"Conditions \u00b7 2 on\"), so the main view stays simple. They include \"Skip if the client already has their next appointment\" and \"Skip for no-shows and late cancellations\".\n   - **Rebook link:** an option in the thank-you card.\n   - **When both channels are off:** the card says plainly what clients will miss.\n3. **\"Applies to all messages\":** quiet hours (one switch plus a start and end time) and sender details.\n\n**Studio Fern details:**\n- **Pending texting number:** a banner explains that texts can be set up now and will start once the number is approved. \"View status\" opens a small progress popup. Any text switch that's on reads \"Starts once your number is approved\", and the texting number field shows \"Pending approval\".\n- **Mobile numbers:** text switches that are off read \"168 of 214 clients have a mobile\".\n- **Backup to email:** there's an option to send the email version when a text can't be delivered. It covers clients without a mobile number and the wait for approval.\n\n**What you can click:**\n- **Live preview:** the panel on the right shows each message as an email or a phone text for a sample client. It updates as you change the sender name, timing or rebook link, and notes when quiet hours or the pending number would delay a text. If a channel is off, the preview offers a \"Turn it on\" button.\n- **Save bar:** changing anything brings up a bar with \"Save changes\" and \"Discard\".\n- **Layout and theme:** the page works on a phone and has a dark mode.\n\n**Things I made up for the mockup:** the reply-to address (`hello@studiofern.example`), the time zone (America/Toronto), the sample client and appointment (\"Maya\", a cut and colour with Jo), and the short links. You didn't say how many clients have an email address, so the email switches don't show a count. Everything is easy to change in the file."
+}

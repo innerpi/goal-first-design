@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings · Grooming Admin</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #f1efea;
+    --border: #e4e1da;
+    --text: #1f1d1a;
+    --muted: #6b665d;
+    --accent: #2f6f5e;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3efe9;
+    --paid: #2f7a4b;
+    --paid-soft: #e2f2e7;
+    --unpaid: #a8571c;
+    --unpaid-soft: #fbeadb;
+    --sel: #eef5f2;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #141413; --surface: #1c1c1a; --surface-2: #242421; --border: #33322e;
+      --text: #ecebe7; --muted: #a29e94; --accent: #5fb39a; --accent-ink: #0f1f1a;
+      --accent-soft: #1f342d; --paid: #74c793; --paid-soft: #1d3326; --unpaid: #e79a5f;
+      --unpaid-soft: #3a2717; --sel: #1f2b27; --shadow: none;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  .side { background: var(--surface); border-right: 1px solid var(--border); padding: 20px 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; padding: 0 8px 20px; }
+  .brand-mark { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: var(--accent-ink);
+    display: grid; place-items: center; font-size: 15px; }
+  .nav a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--muted); text-decoration: none; margin-bottom: 2px; }
+  .nav a:hover { background: var(--surface-2); color: var(--text); }
+  .nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+  /* Main */
+  main { padding: 28px 32px 120px; min-width: 0; }
+  .head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 { margin: 0; font-size: 24px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin-top: 2px; }
+  .btn { border: 1px solid var(--border); background: var(--surface); padding: 8px 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .btn-primary:hover { background: var(--accent); filter: brightness(1.07); }
+  .btn-sm { padding: 4px 10px; font-size: 13px; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-bottom: 16px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; box-shadow: var(--shadow); }
+  .stat .label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .stat .value { font-size: 22px; font-weight: 650; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat .value.warn { color: var(--unpaid); }
+
+  /* Filters */
+  .filters { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; margin-bottom: 12px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+  .field input, .field select { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 7px 10px; min-height: 36px; }
+  .search { flex: 1 1 220px; }
+  .search input { width: 100%; padding-left: 32px;
+    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23888' stroke-width='2'%3E%3Ccircle cx='7' cy='7' r='5'/%3E%3Cpath d='m11 11 3.5 3.5'/%3E%3C/svg%3E") no-repeat 10px center; }
+  .range { display: flex; gap: 6px; align-items: center; }
+  .range span { color: var(--muted); }
+  .presets { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 5px 11px; cursor: pointer; font-size: 13px; }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .clear { color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 8px 0; }
+
+  /* Table */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .table-meta { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 13px; gap: 12px; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; background: var(--surface-2); }
+  th.sortable { cursor: pointer; user-select: none; }
+  th.sortable:hover { color: var(--text); }
+  th .arrow { opacity: .5; font-size: 10px; margin-left: 3px; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr.selected { background: var(--sel); }
+  td.chk, th.chk { width: 40px; padding-right: 0; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+  input[type="checkbox"]:disabled { cursor: not-allowed; opacity: .35; }
+  .cust { font-weight: 600; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .num { font-variant-numeric: tabular-nums; }
+  .groomer { display: inline-flex; align-items: center; gap: 8px; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 11px; font-weight: 700; color: #fff; flex: none; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .pill.paid { background: var(--paid-soft); color: var(--paid); }
+  .pill.unpaid { background: var(--unpaid-soft); color: var(--unpaid); }
+  .day-row td { background: var(--bg); font-weight: 600; font-size: 13px; padding: 7px 12px; color: var(--muted); }
+  .empty { padding: 48px 16px; text-align: center; color: var(--muted); }
+
+  /* Bulk bar */
+  .bulk { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 140%); transition: transform .2s ease;
+    background: var(--text); color: var(--bg); border-radius: 12px; padding: 10px 10px 10px 18px;
+    display: flex; align-items: center; gap: 14px; box-shadow: 0 8px 30px rgba(0,0,0,.25); z-index: 10; max-width: calc(100vw - 32px); }
+  .bulk.show { transform: translate(-50%, 0); }
+  .bulk .btn { border-color: transparent; }
+  .bulk .ghost { background: transparent; color: var(--bg); opacity: .8; }
+  .bulk .ghost:hover { background: rgba(127,127,127,.2); opacity: 1; }
+
+  /* Dialog + toast */
+  dialog { border: 1px solid var(--border); border-radius: 14px; padding: 0; background: var(--surface); color: var(--text); width: min(440px, calc(100vw - 32px)); }
+  dialog::backdrop { background: rgba(0,0,0,.35); }
+  .dlg-body { padding: 20px 22px; }
+  .dlg-body h2 { margin: 0 0 6px; font-size: 18px; }
+  .dlg-list { margin: 12px 0 0; padding: 0; list-style: none; max-height: 200px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .dlg-list li { display: flex; justify-content: space-between; padding: 7px 10px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .dlg-list li:last-child { border-bottom: 0; }
+  .dlg-field { margin-top: 14px; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; padding: 14px 22px; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 14px 14px; }
+  .toast { position: fixed; right: 24px; bottom: 24px; background: var(--text); color: var(--bg); padding: 10px 12px 10px 16px; border-radius: 10px;
+    display: flex; gap: 12px; align-items: center; opacity: 0; pointer-events: none; transition: opacity .2s; z-index: 20; }
+  .toast.show { opacity: 1; pointer-events: auto; }
+  .toast button { background: none; border: 0; color: var(--accent); font-weight: 700; cursor: pointer; filter: brightness(1.3); }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .app { grid-template-columns: 1fr; }
+    .side { border-right: 0; border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; gap: 12px; overflow-x: auto; }
+    .brand { padding: 0; }
+    .nav { display: flex; gap: 4px; }
+    .nav a { margin: 0; white-space: nowrap; }
+    main { padding: 20px 16px 120px; }
+  }
+  @media (max-width: 720px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat:last-child { grid-column: span 2; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tbody tr:not(.day-row) { display: grid; grid-template-columns: 32px 1fr auto; gap: 2px 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    tbody tr td { border: 0; padding: 0; }
+    td.chk { grid-row: span 4; padding-top: 2px; }
+    td[data-col="customer"] { grid-column: 2; }
+    td[data-col="status"] { grid-column: 3; grid-row: 1; text-align: right; }
+    td[data-col="service"], td[data-col="time"], td[data-col="groomer"] { grid-column: 2 / span 2; }
+    td[data-col="action"] { grid-column: 2 / span 2; margin-top: 6px; }
+    .range input { width: 140px; }
+    .toast { left: 16px; right: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="brand-mark">🐾</div><span>Groom Admin</span></div>
+    <nav class="nav" aria-label="Main">
+      <a href="#">Dashboard</a>
+      <a href="#" class="active" aria-current="page">Bookings</a>
+      <a href="#">Customers</a>
+      <a href="#">Groomers</a>
+      <a href="#">Services</a>
+      <a href="#">Settings</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="head">
+      <div>
+        <h1>Bookings</h1>
+        <div class="sub">Upcoming appointments across all groomers</div>
+      </div>
+      <button class="btn btn-primary" type="button">+ New booking</button>
+    </div>
+
+    <section class="stats" aria-label="Summary for current filters">
+      <div class="stat"><div class="label">Bookings</div><div class="value" id="statCount">0</div></div>
+      <div class="stat"><div class="label">Unpaid</div><div class="value warn" id="statUnpaid">0</div></div>
+      <div class="stat"><div class="label">Outstanding</div><div class="value warn" id="statOwed">$0</div></div>
+    </section>
+
+    <section class="filters" aria-label="Filters">
+      <div class="field search">
+        <label for="q">Search customer</label>
+        <input id="q" type="search" placeholder="Name, phone or dog…" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="groomer">Groomer</label>
+        <select id="groomer"><option value="">All groomers</option></select>
+      </div>
+      <div class="field">
+        <label for="from">Date range</label>
+        <div class="range">
+          <input id="from" type="date" aria-label="From date">
+          <span>–</span>
+          <input id="to" type="date" aria-label="To date">
+        </div>
+      </div>
+      <div class="field">
+        <label>Quick range</label>
+        <div class="presets" role="group" aria-label="Quick date ranges">
+          <button class="chip" data-preset="today" type="button">Today</button>
+          <button class="chip" data-preset="week" type="button">Next 7 days</button>
+          <button class="chip" data-preset="month" type="button">Next 30 days</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="status">Payment</label>
+        <select id="status">
+          <option value="">Any</option>
+          <option value="unpaid">Unpaid</option>
+          <option value="paid">Paid</option>
+        </select>
+      </div>
+      <button class="clear" id="clear" type="button">Clear filters</button>
+    </section>
+
+    <section class="table-wrap">
+      <div class="table-meta">
+        <span id="resultText"></span>
+        <span>Select unpaid bookings to mark them paid together</span>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th class="chk"><input type="checkbox" id="selectAll" aria-label="Select all unpaid bookings shown"></th>
+            <th class="sortable" data-sort="customer">Customer<span class="arrow"></span></th>
+            <th>Service</th>
+            <th class="sortable" data-sort="date">Date &amp; time<span class="arrow"></span></th>
+            <th class="sortable" data-sort="groomer">Groomer<span class="arrow"></span></th>
+            <th class="sortable num" data-sort="price">Price<span class="arrow"></span></th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>
+        <strong>No bookings match these filters.</strong><br>
+        <button class="clear" type="button" onclick="clearFilters()">Clear filters</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="bulk" id="bulk" role="region" aria-label="Bulk actions">
+  <span id="bulkText">0 selected</span>
+  <button class="btn btn-sm ghost" id="bulkClear" type="button">Clear</button>
+  <button class="btn btn-primary" id="bulkPay" type="button">Mark as paid</button>
+</div>
+
+<dialog id="payDialog">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h2 id="dlgTitle">Mark bookings as paid?</h2>
+      <div class="muted" id="dlgSub"></div>
+      <ul class="dlg-list" id="dlgList"></ul>
+      <div class="field dlg-field">
+        <label for="method">Payment method</label>
+        <select id="method">
+          <option>Card (in store)</option>
+          <option>Cash</option>
+          <option>E-transfer</option>
+          <option>Gift card</option>
+        </select>
+      </div>
+    </div>
+    <div class="dlg-actions">
+      <button class="btn" value="cancel">Cancel</button>
+      <button class="btn btn-primary" value="confirm" id="dlgConfirm">Mark paid</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="undo" type="button">Undo</button></div>
+
+<script>
+  // ---------- Sample data (dates generated relative to today) ----------
+  const GROOMERS = [
+    { id: "maya",  name: "Maya Chen",     color: "#2f6f5e" },
+    { id: "jordan",name: "Jordan Reyes",  color: "#8a4fbf" },
+    { id: "sam",   name: "Sam Okafor",    color: "#c2603a" },
+    { id: "lee",   name: "Lee Tremblay",  color: "#3a6ec2" },
+  ];
+  const SERVICES = [
+    { name: "Full groom",          price: 95 },
+    { name: "Bath & brush",        price: 55 },
+    { name: "Puppy intro groom",   price: 45 },
+    { name: "Nail trim",           price: 20 },
+    { name: "De-shed treatment",   price: 75 },
+    { name: "Full groom + teeth",  price: 115 },
+  ];
+  const RAW = [
+    ["Priya Sharma","Biscuit","Golden Retriever"],["Tom Walsh","Pepper","Mini Schnauzer"],["Aisha Bello","Luna","Cavapoo"],
+    ["Marc Gagnon","Rocco","Bernese Mountain Dog"],["Emily Nguyen","Mochi","Shih Tzu"],["Daniel Kim","Juniper","Australian Shepherd"],
+    ["Sofia Rossi","Bean","French Bulldog"],["Owen Patel","Maple","Labradoodle"],["Hannah Lee","Ziggy","Bichon Frise"],
+    ["Carlos Diaz","Tank","Boxer"],["Grace Murphy","Olive","Cocker Spaniel"],["Noah Fischer","Koda","Siberian Husky"],
+    ["Zoe Martin","Pickles","Yorkshire Terrier"],["Liam O'Brien","Hazel","Poodle (Standard)"],["Fatima Haddad","Simba","Pomeranian"],
+    ["Ben Carter","Waffles","Corgi"],["Chloe Dubois","Nala","Goldendoodle"],["Ravi Singh","Bruno","German Shepherd"],
+    ["Ella Thompson","Peanut","Chihuahua"],["Jack Wilson","Scout","Border Collie"],["Mia Lopez","Teddy","Havanese"],
+    ["Priya Sharma","Cookie","Golden Retriever"],["Tom Walsh","Pepper","Mini Schnauzer"],["Ava Brooks","Milo","Maltipoo"],
+    ["Isaac Moreau","Bear","Newfoundland"],["Lucy Park","Kiwi","Westie"],["Emily Nguyen","Mochi","Shih Tzu"],
+    ["Henry Clarke","Duke","Standard Schnauzer"],
+  ];
+  const TIMES = ["09:00","09:30","10:00","10:30","11:00","12:30","13:00","14:00","14:30","15:30","16:00"];
+
+  // deterministic pseudo-random
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset()*60000); return z.toISOString().slice(0,10); };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+
+  let bookings = RAW.map((r, i) => {
+    const s = SERVICES[Math.floor(rnd() * SERVICES.length)];
+    const g = GROOMERS[i % GROOMERS.length];
+    const day = Math.floor(i * 1.1 + rnd() * 2);            // spread over ~5 weeks
+    const phone = `(514) 555-${String(1000 + Math.floor(rnd()*8999)).slice(0,4)}`;
+    return {
+      id: 1000 + i, customer: r[0], dog: r[1], breed: r[2], phone,
+      service: s.name, price: s.price, groomer: g.id,
+      date: iso(addDays(today, day)), time: TIMES[Math.floor(rnd() * TIMES.length)],
+      paid: rnd() < 0.35, method: null,
+    };
+  });
+  bookings.forEach(b => { if (b.paid) b.method = "Card (online deposit)"; });
+
+  // ---------- State ----------
+  const state = { q: "", groomer: "", from: iso(today), to: iso(addDays(today, 13)), status: "", sort: "date", dir: 1 };
+  const selected = new Set();
+  let lastUndo = null, toastTimer = null;
+
+  // ---------- Helpers ----------
+  const $ = id => document.getElementById(id);
+  const money = n => "$" + n.toLocaleString(undefined, { minimumFractionDigits: 0 });
+  const groomerOf = id => GROOMERS.find(g => g.id === id);
+  const initials = n => n.split(" ").map(p => p[0]).join("").slice(0,2);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const fmtDay = s => {
+    const d = new Date(s + "T00:00:00");
+    const diff = Math.round((d - today) / 86400000);
+    const label = d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+    return diff === 0 ? `Today · ${label}` : diff === 1 ? `Tomorrow · ${label}` : label;
+  };
+  const fmtTime = t => { const [h, m] = t.split(":").map(Number); return `${((h + 11) % 12) + 1}:${String(m).padStart(2,"0")} ${h < 12 ? "AM" : "PM"}`; };
+
+  function filtered() {
+    const q = state.q.trim().toLowerCase();
+    return bookings.filter(b =>
+      (!state.groomer || b.groomer === state.groomer) &&
+      (!state.from || b.date >= state.from) &&
+      (!state.to || b.date <= state.to) &&
+      (!state.status || (state.status === "paid") === b.paid) &&
+      (!q || b.customer.toLowerCase().includes(q) || b.dog.toLowerCase().includes(q) || b.phone.replace(/\D/g,"").includes(q.replace(/\D/g,"") || "\u0000"))
+    ).sort((a, b) => {
+      const k = state.sort;
+      let va, vb;
+      if (k === "date") { va = a.date + a.time; vb = b.date + b.time; }
+      else if (k === "groomer") { va = groomerOf(a.groomer).name; vb = groomerOf(b.groomer).name; }
+      else { va = a[k]; vb = b[k]; }
+      return (va > vb ? 1 : va < vb ? -1 : 0) * state.dir;
+    });
+  }
+
+  // ---------- Render ----------
+  function render() {
+    const list = filtered();
+    const visibleIds = new Set(list.map(b => b.id));
+    for (const id of [...selected]) if (!visibleIds.has(id)) selected.delete(id); // drop hidden selections
+
+    const tbody = $("rows");
+    let html = "", lastDay = null;
+    for (const b of list) {
+      if (state.sort === "date" && b.date !== lastDay) {
+        html += `<tr class="day-row"><td colspan="8">${fmtDay(b.date)}</td></tr>`;
+        lastDay = b.date;
+      }
+      const g = groomerOf(b.groomer), sel = selected.has(b.id);
+      html += `<tr class="${sel ? "selected" : ""}" data-id="${b.id}">
+        <td class="chk"><input type="checkbox" ${sel ? "checked" : ""} ${b.paid ? "disabled title='Already paid'" : ""} aria-label="Select booking for ${esc(b.customer)}"></td>
+        <td data-col="customer"><div class="cust">${esc(b.customer)}</div><div class="muted">${esc(b.dog)} · ${esc(b.breed)}</div></td>
+        <td data-col="service">${esc(b.service)}</td>
+        <td data-col="time" class="num">${state.sort === "date" ? "" : `<span class="muted">${new Date(b.date+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})} · </span>`}${fmtTime(b.time)}</td>
+        <td data-col="groomer"><span class="groomer"><span class="avatar" style="background:${g.color}">${initials(g.name)}</span>${esc(g.name)}</span></td>
+        <td data-col="price" class="num">${money(b.price)}</td>
+        <td data-col="status">${b.paid ? `<span class="pill paid" title="${esc(b.method)}">Paid</span>` : `<span class="pill unpaid">Unpaid</span>`}</td>
+        <td data-col="action">${b.paid ? "" : `<button class="btn btn-sm" data-pay="${b.id}" type="button">Mark paid</button>`}</td>
+      </tr>`;
+    }
+    tbody.innerHTML = html;
+    $("empty").hidden = list.length > 0;
+
+    // stats + meta
+    const unpaid = list.filter(b => !b.paid);
+    $("statCount").textContent = list.length;
+    $("statUnpaid").textContent = unpaid.length;
+    $("statOwed").textContent = money(unpaid.reduce((s, b) => s + b.price, 0));
+    $("resultText").textContent = `${list.length} booking${list.length === 1 ? "" : "s"}` +
+      (state.from || state.to ? ` · ${state.from ? new Date(state.from+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}) : "…"} – ${state.to ? new Date(state.to+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"}) : "…"}` : "");
+
+    // select-all state
+    const sa = $("selectAll");
+    const selectable = unpaid.length;
+    sa.disabled = selectable === 0;
+    sa.checked = selectable > 0 && selected.size === selectable;
+    sa.indeterminate = selected.size > 0 && selected.size < selectable;
+
+    // sort arrows
+    document.querySelectorAll("th.sortable").forEach(th => {
+      const on = th.dataset.sort === state.sort;
+      th.querySelector(".arrow").textContent = on ? (state.dir > 0 ? "▲" : "▼") : "";
+      th.setAttribute("aria-sort", on ? (state.dir > 0 ? "ascending" : "descending") : "none");
+    });
+
+    // presets
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(matchesPreset(c.dataset.preset))));
+
+    renderBulk();
+  }
+
+  function renderBulk() {
+    const picks = bookings.filter(b => selected.has(b.id));
+    const total = picks.reduce((s, b) => s + b.price, 0);
+    $("bulkText").textContent = `${picks.length} selected · ${money(total)}`;
+    $("bulkPay").textContent = `Mark ${picks.length} as paid`;
+    $("bulk").classList.toggle("show", picks.length > 0);
+  }
+
+  // ---------- Paying ----------
+  let pending = [];
+  function openPay(ids) {
+    pending = ids;
+    const picks = bookings.filter(b => ids.includes(b.id));
+    const total = picks.reduce((s, b) => s + b.price, 0);
+    $("dlgTitle").textContent = picks.length === 1 ? "Mark booking as paid?" : `Mark ${picks.length} bookings as paid?`;
+    $("dlgSub").textContent = `Total collected: ${money(total)}`;
+    $("dlgList").innerHTML = picks.map(b =>
+      `<li><span>${esc(b.customer)} · ${esc(b.dog)} <span class="muted">${new Date(b.date+"T00:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span></span><span class="num">${money(b.price)}</span></li>`).join("");
+    $("dlgConfirm").textContent = picks.length === 1 ? "Mark paid" : `Mark ${picks.length} paid`;
+    $("payDialog").showModal();
+  }
+
+  $("payDialog").addEventListener("close", () => {
+    if ($("payDialog").returnValue !== "confirm") return;
+    const method = $("method").value;
+    const changed = bookings.filter(b => pending.includes(b.id) && !b.paid);
+    changed.forEach(b => { b.paid = true; b.method = method; selected.delete(b.id); });
+    lastUndo = changed.map(b => b.id);
+    render();
+    showToast(`${changed.length} booking${changed.length === 1 ? "" : "s"} marked paid (${method})`);
+  });
+
+  function showToast(msg) {
+    $("toastText").textContent = msg;
+    $("toast").classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("show"), 6000);
+  }
+  $("undo").addEventListener("click", () => {
+    if (!lastUndo) return;
+    bookings.forEach(b => { if (lastUndo.includes(b.id)) { b.paid = false; b.method = null; } });
+    lastUndo = null;
+    $("toast").classList.remove("show");
+    render();
+  });
+
+  // ---------- Date presets ----------
+  function presetRange(p) {
+    if (p === "today") return [iso(today), iso(today)];
+    if (p === "week") return [iso(today), iso(addDays(today, 6))];
+    if (p === "month") return [iso(today), iso(addDays(today, 29))];
+  }
+  function matchesPreset(p) { const [f, t] = presetRange(p); return state.from === f && state.to === t; }
+
+  // ---------- Events ----------
+  GROOMERS.forEach(g => $("groomer").insertAdjacentHTML("beforeend", `<option value="${g.id}">${g.name}</option>`));
+  function syncInputs() {
+    $("q").value = state.q; $("groomer").value = state.groomer; $("from").value = state.from;
+    $("to").value = state.to; $("status").value = state.status;
+  }
+  $("q").addEventListener("input", e => { state.q = e.target.value; render(); });
+  $("groomer").addEventListener("change", e => { state.groomer = e.target.value; render(); });
+  $("status").addEventListener("change", e => { state.status = e.target.value; render(); });
+  $("from").addEventListener("change", e => { state.from = e.target.value; if (state.to && state.from > state.to) { state.to = state.from; $("to").value = state.to; } render(); });
+  $("to").addEventListener("change", e => { state.to = e.target.value; if (state.from && state.to < state.from) { state.from = state.to; $("from").value = state.from; } render(); });
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => {
+    [state.from, state.to] = presetRange(c.dataset.preset); syncInputs(); render();
+  }));
+  function clearFilters() {
+    Object.assign(state, { q: "", groomer: "", from: iso(today), to: "", status: "" });
+    syncInputs(); render();
+  }
+  $("clear").addEventListener("click", clearFilters);
+
+  document.querySelectorAll("th.sortable").forEach(th => th.addEventListener("click", () => {
+    const k = th.dataset.sort;
+    state.dir = state.sort === k ? -state.dir : 1; state.sort = k; render();
+  }));
+
+  $("rows").addEventListener("click", e => {
+    const payBtn = e.target.closest("[data-pay]");
+    if (payBtn) { openPay([Number(payBtn.dataset.pay)]); return; }
+    const tr = e.target.closest("tr[data-id]");
+    if (!tr) return;
+    const id = Number(tr.dataset.id), b = bookings.find(x => x.id === id);
+    if (b.paid) return;
+    // toggle when clicking the checkbox or anywhere on the row
+    if (e.target.matches("input[type=checkbox]")) { e.target.checked ? selected.add(id) : selected.delete(id); }
+    else if (!e.target.closest("button, a")) { selected.has(id) ? selected.delete(id) : selected.add(id); }
+    render();
+  });
+
+  $("selectAll").addEventListener("change", e => {
+    const unpaid = filtered().filter(b => !b.paid);
+    if (e.target.checked) unpaid.forEach(b => selected.add(b.id)); else selected.clear();
+    render();
+  });
+  $("bulkClear").addEventListener("click", () => { selected.clear(); render(); });
+  $("bulkPay").addEventListener("click", () => openPay([...selected]));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && selected.size && !$("payDialog").open) { selected.clear(); render(); } });
+
+  syncInputs();
+  render();
+</script>
+</body>
+</html>

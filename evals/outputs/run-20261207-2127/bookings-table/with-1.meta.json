@@ -1,0 +1,15 @@
+{
+  "case": "bookings-table",
+  "condition": "with",
+  "run": 1,
+  "status": "ok",
+  "num_turns": 4,
+  "duration_s": 111,
+  "cost_usd": 0.6883508000000002,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "bookings.html"
+  ],
+  "final_text": "I've built the Bookings mockup as a single HTML file with no external dependencies: `/private<project>/bookings.html`. I checked that the script has no syntax errors, but I haven't opened the page in a browser, so I haven't seen it running.\n\n**The table:** each row has a checkbox, customer (with phone), dog (with breed), service, date and time, groomer (with a colour dot), price and a Paid/Unpaid badge. Rows are sorted earliest first, and today's bookings are labelled \"Today\". The sample data is 20 bookings from Dec 7 to Dec 22, 2026, split across four groomers.\n\n**Filters:**\n- **Search:** matches customer name, phone number or dog name as you type.\n- **Groomer:** a dropdown with \"All groomers\" as the default.\n- **Date range:** from and to date pickers, plus Today / This week / All upcoming buttons. The matching button highlights when the dates line up with it.\n- **Payment status:** an extra filter I added (Any / Unpaid only / Paid only). Filtering to unpaid, selecting all and marking them paid is the quickest way to settle up at the end of the day.\n- A \"Reset filters\" button appears when nothing matches.\n\n**Marking several bookings as paid:**\n- Tick rows (clicking anywhere on a row works) or use the select-all box in the header, which selects only the rows currently shown.\n- A bar then appears with the number selected and the amount to collect, e.g. \"$215 to collect \u00b7 1 already paid\". The button reads \"Mark 3 as paid\" and only changes bookings that are unpaid.\n- Afterwards, a message confirms how many bookings were marked and the total, with an **Undo** link.\n- Changing a filter removes any selected rows that are no longer visible, so a bulk action can't change bookings you can't see.\n\n**Also on the page:** summary cards at the top (bookings shown, number unpaid, amount outstanding) that update with the filters, a sidebar for the rest of the admin, a dark mode that follows the system setting, and a layout that works on a phone.\n\nThe data lives in the page, so changes like marking bookings paid are lost when you reload."
+}

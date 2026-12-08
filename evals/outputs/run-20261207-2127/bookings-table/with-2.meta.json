@@ -1,0 +1,15 @@
+{
+  "case": "bookings-table",
+  "condition": "with",
+  "run": 2,
+  "status": "ok",
+  "num_turns": 4,
+  "duration_s": 114,
+  "cost_usd": 0.6862958,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "bookings.html"
+  ],
+  "final_text": "I built the Bookings page mockup as a single self-contained HTML file at `/private<project>/bookings.html`. It has no outside dependencies, so you can open it straight in a browser. I checked that the script has no syntax errors, but I haven't clicked through it in a browser yet.\n\n**What's on the page:**\n- **Table** with customer (plus dog and breed), service, date and time, groomer, price and paid status. When sorted by date, rows are grouped under day headings (\"Today\", \"Tomorrow\", then weekday dates). You can also sort by customer, groomer or price.\n- **Filters:**\n  - a groomer dropdown\n  - from and to date fields\n  - quick buttons for Today, Next 7 days and Next 30 days\n  - a Paid / Unpaid filter\n  - a search box that matches customer name, dog name or phone number\n  - a \"Clear filters\" link\n- **Summary figures** above the table, based on the current filters: number of bookings, number unpaid, and total amount still owed.\n- **Marking several as paid:**\n  - Tick bookings one by one (clicking anywhere on the row works) or use the \"select all\" box in the header.\n  - A bar appears at the bottom showing \"3 selected \u00b7 $245\" and a **Mark 3 as paid** button.\n  - That opens a confirmation listing each booking and the total, with a choice of payment method.\n  - After you confirm, a message appears with an **Undo** button for about 6 seconds.\n  - Each unpaid row also has its own \"Mark paid\" button.\n\n**Choices I made:**\n- Only unpaid bookings can be ticked, so \"select all\" means \"all unpaid bookings shown\".\n- If a filter hides a booking you had ticked, it is unticked, so you never pay for bookings you can't see.\n- The page opens showing the next 14 days.\n- The bookings are made-up sample data (28 bookings across 4 groomers), with dates counted from today so the mockup always looks current.\n- It has a dark mode, and on phones the table switches to stacked cards.\n\nI also added a \"+ New booking\" button and a sidebar menu so it looks like the rest of an admin tool. Neither of them does anything yet."
+}

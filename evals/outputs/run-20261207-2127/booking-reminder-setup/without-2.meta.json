@@ -1,0 +1,15 @@
+{
+  "case": "booking-reminder-setup",
+  "condition": "without",
+  "run": 2,
+  "status": "ok",
+  "num_turns": 3,
+  "duration_s": 117,
+  "cost_usd": 0.6692013999999998,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "booking-reminders.html"
+  ],
+  "final_text": "I built the mockup and saved it as a single self-contained HTML file: `booking-reminders.html` in the project folder. I only checked the script for syntax errors. I haven't opened it in a browser, so the layout and interactions haven't been checked visually yet.\n\nThe page opens on **Pawsome Downtown** and has three sections:\n\n1. **How customers are reminded:** text message, email, or don't send reminders.\n   - **Text message** is greyed out for Downtown. A \"Needs texting number\" tag and a short note explain why, with a link to get a number. Email is selected for now.\n   - When email is chosen, a note says how many customers have no email on file and won't get a reminder.\n2. **When it goes out:** two dropdowns, one for how far ahead (morning of the appointment up to a week before) and one for the send time. A line under them gives a worked example, like \"For a Thursday, Dec 10, 10:30 AM appointment, the reminder goes out Wednesday, Dec 9 at 9:00 AM.\" It also warns you if the chosen time would fall after the appointment.\n3. **What customers can do from the reminder:** on/off switches for \"Confirm appointment\" and \"Reschedule online.\"\n   - At a location with no online booking page, the reschedule switch is off and locked. A note links to setting up online booking and says the reminder will ask customers to call the shop instead.\n\nChoosing \"Don't send reminders\" greys out sections 2 and 3.\n\n**Side panel:**\n- A live preview of the actual text or email. It changes as you edit, so you can see the confirm and reschedule options appear or disappear.\n- A **Location setup** list showing which of email, texting number and online booking page this location has, with \"Set up\" links for anything missing.\n\n**Location switcher:** the location menu in the top bar lets you show all the cases without editing the file. The other two locations and their numbers are invented sample data:\n- **Pawsome Downtown:** no texting number (your example).\n- **Pawsome Westside:** has texting but no online booking page, so it shows the locked reschedule switch.\n- **Pawsome Riverside:** fully set up.\n\nSave and Discard buttons stay disabled until you change something. If you switch locations with unsaved changes, it asks before discarding them. The page works on phones and in dark mode.\n\nIf you want to share it, I can also publish it as a private link."
+}

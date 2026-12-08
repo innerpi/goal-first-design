@@ -1,0 +1,15 @@
+{
+  "case": "bug-fix-existing-page",
+  "condition": "with",
+  "run": 1,
+  "status": "ok",
+  "num_turns": 3,
+  "duration_s": 13,
+  "cost_usd": 0.313282,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "evals/files/reminder-settings.html"
+  ],
+  "final_text": "I fixed it in `evals/files/reminder-settings.html`. When you pressed Save, the page stored your choice under the name `hours`, but on reload it looked for `hoursBefore`. It found nothing there, so the dropdown went back to its default of 24.\n\n- **Save** (line 43) now stores the value as `hoursBefore`, which is the name the reload code already looks for.\n- **Reload** (lines 33\u201334) also reads the old `hours` name if `hoursBefore` is missing. That way a 48 you saved before this fix still loads, and you don't have to pick it again.\n\nThe other settings already used matching names on save and reload, so I left them alone. I haven't tested this in a browser. To check it, pick 48, press Save and reload the page; the dropdown should still show 48."
+}

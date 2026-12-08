@@ -10,5 +10,11 @@
   {"query": "build the bookings table page in the admin: columns customer, service, date, staff, paid. filters by staff and date, bulk mark as paid", "should_trigger": false},
   {"query": "design a landing page for our photo booth rental business with hero, pricing, testimonials and a contact form", "should_trigger": false},
   {"query": "create an analytics dashboard for the admin showing bookings per week, revenue and top services, with charts", "should_trigger": false},
-  {"query": "the guest-facing kiosk start screen needs bigger buttons, make 'Take photo' and 'Boomerang' 80px tall", "should_trigger": false}
+  {"query": "the guest-facing kiosk start screen needs bigger buttons, make 'Take photo' and 'Boomerang' 80px tall", "should_trigger": false},
+  {"query": "add a dark mode toggle to the profile settings page", "should_trigger": false},
+  {"query": "build the page where the owner picks which emails they get when someone books", "should_trigger": false},
+  {"query": "build the API keys settings page: list keys, create, revoke", "should_trigger": false},
+  {"query": "build the users and roles admin page", "should_trigger": false},
+  {"query": "design a privacy settings page with three toggles: show my name, show my photos, allow search engines", "should_trigger": true},
+  {"query": "rework our onboarding wizard for new venues: business name, booking link, payment, first event", "should_trigger": true}
 ]

@@ -1,0 +1,17 @@
+{
+  "case": "booking-reminder-setup",
+  "condition": "with",
+  "run": 1,
+  "status": "ok",
+  "num_turns": 14,
+  "duration_s": 261,
+  "cost_usd": 1.365763,
+  "skill_calls": [
+    "goal-first-design"
+  ],
+  "page_saved": true,
+  "html_files_found": [
+    "design/booking-reminders-mockup-20261207-2130.html"
+  ],
+  "final_text": "I've built the mockup: a single self-contained HTML file that opens by double-click. It's saved in your project folder at `design/booking-reminders-mockup-20261207-2130.html`.\n\n**How the page is laid out:** the screen is organised around what the customer gets rather than a list of settings.\n\n- **Title and location picker:** \"Booking reminders for [Pawsome Downtown \u25be]\", with a line saying whether this location matches your business-wide defaults.\n- **Status at the top:** it opens in the problem state for Downtown. The status line says *\"Reminders aren't going out: Pawsome Downtown has no texting number yet,\"* and that 20 were skipped in the last two days. Below it is a short history: skipped, skipped, will skip, scheduled. It has two buttons: **Send by email instead** and **Get a texting number**.\n- **1. How should reminders reach customers?** A compact choice of Text, Email or Don't send. Text is greyed out with \"no texting number\" and a link to fix it. Downtown is still saved on Text (inherited from the business defaults), so that is called out too. Choosing \"Don't send\" hides the rest of the page and leaves one sentence saying customers won't get a reminder.\n- **2. What can customers do from the reminder?** Three large options: Reminder only, Confirm, and Confirm or reschedule. Each one walks through what the customer does, step by step, and the wording adapts to the channel (for example \"Reply C\" for a text, \"Tap Confirm\" for an email). Confirm or reschedule is greyed out at any location without an online booking page.\n- **3. What customers will see:** a live preview of the actual text or email for a real-looking appointment (Biscuit's full groom on Tue Dec 9), plus the page the customer lands on after tapping. Beside it is a list of checks, with problems first: no texting number, customers missing a mobile number or email, booking page live, and appointments found on the calendar.\n- **4. When:** one sentence, \"1 day before the appointment, at 9:00 AM\", with a Change button.\n- **Advanced (closed):** second reminder, notifying the groomer about reschedules, prep notes, and where email replies go.\n- **Save / Cancel bar:** stays at the bottom of the screen. Any unsaved change also shows an \"After you save: \u2026\" line under the status.\n\n**Other locations:** the location picker also has two sample locations so you can see the other cases:\n- **Pawsome Eastside:** has a texting number but no online booking page, so reschedule links won't work.\n- **Pawsome Riverside:** everything is set up.\n\n**Checks I ran:** I looked at it at desktop and phone width, and the phone layout has no sideways scrolling. I also ran a scripted click-through: choosing Email and Confirm or reschedule, saving, then switching locations. Downtown's status changed to \"Ready: 12 customers\u2026 get a reminder by email on Dec 8\", and the saved settings held when switching locations.\n\nThe project had no existing design system, so the fonts and colours are my own. All names and contact details are made up. The buttons that would lead to other screens (such as setting up a texting number) only show a short message in this mockup."
+}

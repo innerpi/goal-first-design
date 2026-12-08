@@ -1,3 +1,5 @@
+Superseded by [RESULTS-20261207-2141.md](RESULTS-20261207-2141.md).
+
 # Test results
 
 Tested on 2026-12-07 with Claude Opus 5.5 in Claude Code. Every test used a fresh agent that had never seen the skill.

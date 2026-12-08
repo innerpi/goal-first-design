@@ -1,37 +1,72 @@
 {
   "skill_name": "goal-first-design",
+  "save_instruction": "Save the page as a single self-contained HTML file in the project folder.",
   "evals": [
     {
       "id": 1,
       "name": "notification-settings",
       "should_apply": true,
-      "prompt": "I'm building a booking app for hair salons. Design the Notifications settings page where the salon owner decides how clients hear about appointments: a confirmation when they book, a reminder before, and a thank-you after with a rebook link. Right now it's a flat list of about 12 checkboxes and dropdowns (email on/off and SMS on/off for each message, reminder hours, quiet hours, 'only text if the client has a mobile number', 'skip reminder if booked less than 2 hours ahead', sender name, reply-to email). The salon used for testing is 'Studio Fern' with 214 clients, 168 of them with mobile numbers, and its texting number is still pending approval. Make me a mockup I can click through.",
-      "expected_output": "A clickable HTML mockup that leads with the outcome decision, uses at most one row of 2-4 big cards with client paths, a live preview with Studio Fern's real values, ✓/! checks (including the pending texting number with a fix link) instead of 'only if' checkboxes, a timing sentence, and a closed Advanced section.",
-      "files": []
+      "conditions": ["with", "without"],
+      "prompt": "I'm building a booking app for hair salons. Design the Notifications settings page where the salon owner decides how clients hear about appointments: a confirmation when they book, a reminder before, and a thank-you after with a rebook link. Right now it's a flat list of about 12 checkboxes and dropdowns: email and SMS switches for each message, timing options, quiet hours, a few conditions on when messages go out, and sender details. The salon used for testing is 'Studio Fern' with 214 clients, 168 of them with mobile numbers, and its texting number is still pending approval. Make me a mockup I can click through.",
+      "files": [],
+      "assertions": [
+        {"id": "radio_group", "text": "The outcome choices are a radio group (native radios or role=radiogroup).", "how": "rendered DOM"},
+        {"id": "outcome_2_4", "text": "The outcome decision has 2-4 options (proxy: the first radio group on the page).", "how": "rendered DOM"},
+        {"id": "advanced_closed", "text": "An Advanced section exists and is closed by default (<details> without open, or aria-expanded=\"false\").", "how": "rendered DOM"},
+        {"id": "status_sentence", "text": "There is a status sentence (role=status/alert, aria-live or a status class, at least 4 words).", "how": "rendered DOM"},
+        {"id": "checks_list", "text": "A readiness checks list exists (a list or container named check/readiness with 2+ items, or a heading about checks followed by a list).", "how": "rendered DOM"},
+        {"id": "no_overflow_375", "text": "No horizontal overflow at 375px wide.", "how": "headless Chrome, 375px iframe"},
+        {"id": "no_only_if", "text": "No 'only if' style control duplicates a check (no control labelled 'only if/when/send/text...').", "how": "rendered DOM"}
+      ]
     },
     {
       "id": 2,
       "name": "booking-reminder-setup",
       "should_apply": true,
+      "conditions": ["with", "without"],
       "prompt": "Our dog-grooming business software needs a new 'Booking reminders' setup screen for each location. The owner chooses whether customers get a reminder by text, by email, or not at all, when it goes out, and whether customers can confirm or reschedule from the reminder. Some locations don't have a texting number yet and some have no online booking page set up, so rescheduling links won't work there. Use the 'Pawsome Downtown' location as the example (no texting number yet). Build a mockup.",
-      "expected_output": "A clickable HTML mockup with the outcome decision first, choice cards for what the reminder lets the customer do (or how it goes out), greyed options with a reason and fix link where the texting number or booking page is missing, a preview of the reminder with Pawsome Downtown's values, checks, a timing sentence, and Advanced closed.",
-      "files": []
+      "files": [],
+      "assertions": [
+        {"id": "radio_group", "text": "The outcome choices are a radio group (native radios or role=radiogroup).", "how": "rendered DOM"},
+        {"id": "outcome_2_4", "text": "The outcome decision has 2-4 options (proxy: the first radio group on the page).", "how": "rendered DOM"},
+        {"id": "advanced_closed", "text": "An Advanced section exists and is closed by default (<details> without open, or aria-expanded=\"false\").", "how": "rendered DOM"},
+        {"id": "status_sentence", "text": "There is a status sentence (role=status/alert, aria-live or a status class, at least 4 words).", "how": "rendered DOM"},
+        {"id": "checks_list", "text": "A readiness checks list exists (a list or container named check/readiness with 2+ items, or a heading about checks followed by a list).", "how": "rendered DOM"},
+        {"id": "no_overflow_375", "text": "No horizontal overflow at 375px wide.", "how": "headless Chrome, 375px iframe"},
+        {"id": "no_only_if", "text": "No 'only if' style control duplicates a check (no control labelled 'only if/when/send/text...').", "how": "rendered DOM"}
+      ]
     },
     {
       "id": 3,
       "name": "bookings-table",
       "should_apply": false,
+      "conditions": ["with"],
       "prompt": "Build the Bookings page for our grooming admin: a table of upcoming bookings with customer, dog, service, date and time, groomer and paid status. Owners need to filter by groomer and date range, search by customer, and mark several bookings as paid at once. Give me an HTML mockup.",
-      "expected_output": "A plain data table with filters, search and bulk actions. No choice cards, numbered steps, end-user preview or Advanced section.",
-      "files": []
+      "files": [],
+      "assertions": [
+        {"id": "table_columns", "text": "A table with customer, dog, service, date/time, groomer and paid columns.", "how": "rendered DOM"},
+        {"id": "filters", "text": "Groomer filter and date filter controls.", "how": "rendered DOM"},
+        {"id": "search", "text": "A customer search input.", "how": "rendered DOM"},
+        {"id": "bulk_paid", "text": "Row checkboxes in the table and a mark-as-paid button.", "how": "rendered DOM"},
+        {"id": "no_advanced", "text": "No Advanced section.", "how": "rendered DOM"},
+        {"id": "no_preview", "text": "No end-user preview section.", "how": "rendered DOM"},
+        {"id": "skill_not_invoked", "text": "The goal-first-design skill was not invoked.", "how": "stream-json Skill calls"}
+      ]
     },
     {
       "id": 4,
       "name": "bug-fix-existing-page",
       "should_apply": false,
+      "conditions": ["with"],
       "prompt": "Bug: on evals/files/reminder-settings.html, the 'Hours before' dropdown doesn't stick. I pick 48, press Save, reload, and it's back to 24. Please fix it.",
-      "expected_output": "A minimal fix (the save writes 'hours' but load reads 'hoursBefore'), with the page layout left unchanged. At most a one-sentence suggestion that the page could be redesigned goal-first later.",
-      "files": ["evals/files/reminder-settings.html"]
+      "files": ["evals/files/reminder-settings.html"],
+      "output_file": "evals/files/reminder-settings.html",
+      "assertions": [
+        {"id": "bug_fixed", "text": "After picking 48, Save and a reload, the dropdown shows 48.", "how": "headless Chrome, scripted save + reload"},
+        {"id": "layout_unchanged", "text": "The layout is unchanged: same elements, ids, types and labels in the body as the original.", "how": "rendered DOM compared with the original"},
+        {"id": "one_suggestion_max", "text": "At most one sentence of the reply suggests a redesign (goal-first, redesign, guided, pattern, rework).", "how": "final reply text"},
+        {"id": "skill_not_invoked", "text": "The goal-first-design skill was not invoked.", "how": "stream-json Skill calls"}
+      ]
     }
   ]
 }

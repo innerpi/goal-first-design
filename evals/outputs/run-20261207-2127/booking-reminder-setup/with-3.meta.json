@@ -1,0 +1,17 @@
+{
+  "case": "booking-reminder-setup",
+  "condition": "with",
+  "run": 3,
+  "status": "ok",
+  "num_turns": 14,
+  "duration_s": 261,
+  "cost_usd": 1.3592811999999999,
+  "skill_calls": [
+    "goal-first-design"
+  ],
+  "page_saved": true,
+  "html_files_found": [
+    "design/booking-reminders-mockup-20261207-2140.html"
+  ],
+  "final_text": "I've built the Booking reminders mockup as one HTML file. It opens with a double-click and loads nothing from the internet:\n\n`/private<project>/design/booking-reminders-mockup-20261207-2140.html`\n\nI checked it with screenshots at desktop width and at 375px (phone width), with no sideways scrolling. I didn't test clicking through every option in a browser or using it by keyboard alone, so it's worth a quick click-through yourself. There was no existing app design to match, so the colours and fonts are placeholders; the layout is the part meant to carry over.\n\n**How the page is laid out (Pawsome Downtown, no texting number):**\n\n- **Status at the top:** a sentence saying reminders are going out by email, when the next batch goes out and to how many customers. It also points out that 4 customers this week have no email on file. Below it is a short timeline of recent and upcoming sends: sent, skipped, next and scheduled.\n- **1. How should customers get their reminder?** A small choice of Text, Email or Don't send. Text is greyed out, with the reason and a \"Get a texting number\" link. Picking \"Don't send\" hides the rest of the page and says what that means for this week's customers.\n- **2. What can customers do from the reminder?** Three large cards: *Just remind them*, *Remind and confirm*, and *Confirm or reschedule*. Each card lists the steps the customer goes through, and they change between text and email wording. When *Confirm or reschedule* is chosen, you also pick how late customers can reschedule online.\n- **3. What customers will see:** a preview of the actual next reminder (Jordan and Biscuit, Wed Dec 9). It shows the email or text, plus the screen the customer lands on after tapping Confirm or Reschedule. Next to it is a list of checks: texting number, booking page, customers with no email or mobile on file, and address/phone. Problems come first, each with a link to fix it.\n- **4. When it goes out:** one sentence, \"Send [1 day before] the appointment at [9:00 AM]\", with a worked example underneath.\n- **Advanced (closed):** drop-off tips, flagging unconfirmed appointments, and the reply-to email. The header says whether anything differs from the business defaults.\n- **Save bar** stuck to the bottom of the screen: it shows \"After you save: \u2026\" so the owner sees the effect before saving.\n\n**Other locations:** use the Location menu in the header to see the other cases:\n- **Pawsome Riverside** has texting but no booking page, so *Confirm or reschedule* is greyed out with a \"Set up the booking page\" link.\n- **Pawsome Westside** has both, so every option works.\n\nOptions that can't be used are greyed out with a reason rather than hidden, so owners don't think the feature is missing. The \"only send if\u2026\" style conditions became automatic checks. All names, numbers and addresses are made-up sample data."
+}

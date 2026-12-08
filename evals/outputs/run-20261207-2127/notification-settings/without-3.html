@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Client Messages Settings</title>
+<style>
+:root{
+  --bg:#f6f5f1; --surface:#ffffff; --surface-2:#f1f0eb; --border:#e3e1d9; --border-strong:#cfccc1;
+  --text:#1f2420; --muted:#626a63; --faint:#8b928b;
+  --accent:#2f6b4f; --accent-strong:#24563f; --accent-soft:#e4efe8; --on-accent:#ffffff;
+  --warn:#8a5a00; --warn-bg:#fdf3dc; --warn-border:#f0d99c;
+  --bad:#a33a2c; --bad-bg:#fbe9e6;
+  --ok:#2f6b4f;
+  --bubble:#e9e9ee; --bubble-text:#1f2420;
+  --shadow:0 1px 2px rgba(20,30,20,.06),0 4px 16px rgba(20,30,20,.05);
+  --radius:12px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#141714; --surface:#1c201c; --surface-2:#232823; --border:#2f352f; --border-strong:#3e463e;
+    --text:#e8ebe7; --muted:#a3aba3; --faint:#7d857d;
+    --accent:#6fbf94; --accent-strong:#8bd1aa; --accent-soft:#213328; --on-accent:#0f1a13;
+    --warn:#f0c46a; --warn-bg:#2e2614; --warn-border:#5a4719;
+    --bad:#f08f80; --bad-bg:#371d19; --ok:#6fbf94;
+    --bubble:#2c312c; --bubble-text:#e8ebe7;
+    --shadow:0 1px 2px rgba(0,0,0,.3);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#141714; --surface:#1c201c; --surface-2:#232823; --border:#2f352f; --border-strong:#3e463e;
+  --text:#e8ebe7; --muted:#a3aba3; --faint:#7d857d;
+  --accent:#6fbf94; --accent-strong:#8bd1aa; --accent-soft:#213328; --on-accent:#0f1a13;
+  --warn:#f0c46a; --warn-bg:#2e2614; --warn-border:#5a4719;
+  --bad:#f08f80; --bad-bg:#371d19; --ok:#6fbf94;
+  --bubble:#2c312c; --bubble-text:#e8ebe7;
+  --shadow:0 1px 2px rgba(0,0,0,.3);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* App shell */
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{border-right:1px solid var(--border);background:var(--surface);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:700}
+.brand b{display:block;font-size:14px}
+.brand span{font-size:12px;color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:500}
+.nav a:hover{background:var(--surface-2);color:var(--text)}
+.nav a.on{background:var(--accent-soft);color:var(--accent-strong)}
+.nav .sub{padding-left:36px;font-size:13px}
+.nav svg{width:18px;height:18px;flex:none}
+.demo{margin-top:auto;border:1px dashed var(--border-strong);border-radius:10px;padding:10px;font-size:12px;color:var(--muted)}
+.demo b{display:block;color:var(--text);font-size:12px;margin-bottom:6px;letter-spacing:.02em;text-transform:uppercase}
+.demo label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+main{padding:28px 32px 120px;min-width:0}
+.crumbs{font-size:13px;color:var(--muted);margin-bottom:6px}
+h1{font-size:26px;line-height:1.2;margin:0 0 6px;letter-spacing:-.01em}
+.lede{color:var(--muted);margin:0 0 20px;max-width:62ch}
+
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start;max-width:1180px}
+
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn-border);color:var(--text);border-radius:var(--radius);padding:12px 14px;margin-bottom:20px;max-width:1180px}
+.banner svg{flex:none;color:var(--warn);margin-top:2px}
+.banner b{color:var(--warn)}
+.banner.ok{background:var(--accent-soft);border-color:transparent}
+.banner.ok svg,.banner.ok b{color:var(--accent-strong)}
+
+.section-h{display:flex;align-items:baseline;justify-content:space-between;margin:4px 0 10px}
+.section-h h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0}
+.section-h span{font-size:12px;color:var(--faint)}
+
+/* Journey cards */
+.journey{position:relative;display:flex;flex-direction:column;gap:14px;margin-bottom:32px}
+.journey::before{content:"";position:absolute;left:27px;top:30px;bottom:30px;width:2px;background:var(--border)}
+.card{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);transition:border-color .15s}
+.card.sel{border-color:var(--accent)}
+.card-head{display:flex;gap:14px;align-items:flex-start;padding:16px 16px 12px;cursor:pointer}
+.step{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--accent);color:var(--on-accent);position:relative;z-index:1;margin-left:2px;box-shadow:0 0 0 4px var(--surface)}
+.card.off .step{background:var(--border-strong);color:var(--surface)}
+.card-title{flex:1;min-width:0}
+.card-title h3{margin:0;font-size:16px}
+.card-title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.preview-link{background:none;border:0;color:var(--accent);font-weight:600;font-size:13px;cursor:pointer;padding:4px 6px;border-radius:6px;white-space:nowrap}
+.preview-link:hover{background:var(--accent-soft)}
+.card.sel .preview-link{color:var(--muted)}
+.card-body{padding:0 16px 16px 56px;display:flex;flex-direction:column;gap:14px}
+
+.channels{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chan{border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;align-items:center;gap:10px;background:var(--surface-2)}
+.chan.on{background:var(--surface);border-color:var(--border-strong)}
+.chan-txt{flex:1;min-width:0}
+.chan-txt b{display:flex;align-items:center;gap:6px;font-size:14px}
+.chan-txt span{font-size:12px;color:var(--muted)}
+.pill{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-border)}
+
+.switch{appearance:none;border:0;padding:0;width:38px;height:22px;border-radius:999px;background:var(--border-strong);position:relative;cursor:pointer;flex:none;transition:background .15s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row-label{font-size:13px;color:var(--muted);min-width:64px}
+.seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:9px;padding:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:5px 11px;border-radius:7px;cursor:pointer;font-size:13px;color:var(--muted);font-weight:500}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08);font-weight:600}
+select,input[type=text],input[type=email],input[type=time]{background:var(--surface);border:1px solid var(--border-strong);border-radius:8px;padding:6px 9px;font-size:13px;min-height:32px}
+select{padding-right:6px}
+
+.checks{display:flex;flex-direction:column;gap:8px}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:13px;cursor:pointer}
+.check input{margin:2px 0 0;accent-color:var(--accent);width:15px;height:15px;flex:none}
+.check small{display:block;color:var(--muted);font-size:12px}
+
+.reach{display:flex;gap:8px;align-items:flex-start;font-size:13px;border-top:1px solid var(--border);padding-top:12px;margin-top:2px}
+.reach .dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none;background:var(--ok)}
+.reach.warn .dot{background:var(--warn)}
+.reach.bad .dot{background:var(--bad)}
+.reach.bad{color:var(--bad)}
+.reach .sub{color:var(--muted);display:block;font-size:12px}
+.card.off .card-body > :not(.channels):not(.reach){display:none}
+.card.off .reach{color:var(--muted)}
+.card.off .reach .dot{background:var(--border-strong)}
+.fallback{background:var(--surface-2);border-radius:9px;padding:10px 12px}
+
+/* Rules panels */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:14px}
+.panel-row{display:flex;gap:16px;align-items:flex-start;padding:14px 16px}
+.panel-row + .panel-row{border-top:1px solid var(--border)}
+.panel-row .lbl{flex:1;min-width:0}
+.panel-row .lbl b{display:block;font-size:14px}
+.panel-row .lbl span{font-size:12px;color:var(--muted)}
+.panel-row .ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.panel-row input[type=text],.panel-row input[type=email]{width:220px}
+.ro{font-variant-numeric:tabular-nums;font-weight:600}
+.muted{color:var(--muted)}
+
+/* Preview */
+.preview{position:sticky;top:20px;display:flex;flex-direction:column;gap:14px}
+.pv-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.pv-head{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);gap:8px}
+.pv-head b{font-size:13px}
+.pv-head .seg button{padding:3px 10px;font-size:12px}
+.pv-body{padding:16px;min-height:220px;position:relative}
+.pv-meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+.phone{background:var(--surface-2);border-radius:18px;padding:14px 12px 18px;border:1px solid var(--border)}
+.phone .from{text-align:center;font-size:11px;color:var(--muted);margin-bottom:10px}
+.bubble{background:var(--bubble);color:var(--bubble-text);padding:9px 12px;border-radius:16px 16px 16px 4px;max-width:88%;font-size:13.5px;line-height:1.4;white-space:pre-wrap}
+.bubble a{color:var(--accent-strong)}
+.email{border:1px solid var(--border);border-radius:10px;overflow:hidden;font-size:13px}
+.email .eh{padding:10px 12px;background:var(--surface-2);border-bottom:1px solid var(--border)}
+.email .eh div{color:var(--muted);font-size:12px}
+.email .eh b{font-size:13.5px}
+.email .eb{padding:14px 12px}
+.email .eb p{margin:0 0 10px}
+.email .btn{display:inline-block;background:var(--accent);color:var(--on-accent);padding:7px 14px;border-radius:8px;font-weight:600;font-size:13px}
+.appt{border:1px solid var(--border);border-radius:8px;padding:8px 10px;margin:0 0 12px;font-size:12.5px}
+.pv-off{position:absolute;inset:0;background:color-mix(in srgb,var(--surface) 78%,transparent);display:grid;place-items:center;text-align:center;padding:20px}
+.pv-off div{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);font-size:13px;max-width:240px}
+.btn-sm{border:1px solid var(--border-strong);background:var(--surface);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;margin-top:8px}
+.btn-sm:hover{border-color:var(--accent);color:var(--accent-strong)}
+
+.tl{list-style:none;margin:0;padding:4px 14px 14px}
+.tl li{display:grid;grid-template-columns:14px 1fr;gap:10px;padding:8px 0;position:relative}
+.tl li::before{content:"";position:absolute;left:6px;top:24px;bottom:-8px;width:2px;background:var(--border)}
+.tl li:last-child::before{display:none}
+.tl .pt{width:14px;height:14px;border-radius:50%;border:2px solid var(--accent);background:var(--surface);margin-top:3px;position:relative;z-index:1}
+.tl li.appt-pt .pt{background:var(--text);border-color:var(--text)}
+.tl li.skip .pt{border-color:var(--border-strong)}
+.tl li.skip .tl-t{color:var(--faint)}
+.tl-t{font-size:13px;font-weight:600}
+.tl-d{font-size:12px;color:var(--muted)}
+.tl-n{font-size:12px;color:var(--warn)}
+
+/* Save bar */
+.savebar{position:fixed;left:232px;right:0;bottom:0;display:flex;justify-content:center;padding:12px 16px;pointer-events:none;transform:translateY(120%);transition:transform .2s}
+.savebar.show{transform:none}
+.savebar-in{pointer-events:auto;display:flex;align-items:center;gap:14px;background:var(--text);color:var(--bg);border-radius:12px;padding:10px 10px 10px 16px;box-shadow:0 8px 30px rgba(0,0,0,.25);max-width:100%}
+.savebar-in span{font-size:13px}
+.btn{border:0;border-radius:8px;padding:7px 14px;font-weight:600;cursor:pointer;font-size:13px}
+.btn.ghost{background:transparent;color:var(--bg);opacity:.8}
+.btn.ghost:hover{opacity:1}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(150%);background:var(--accent);color:var(--on-accent);padding:9px 16px;border-radius:10px;font-weight:600;transition:transform .2s;z-index:5}
+.toast.show{transform:translateX(-50%)}
+
+@media (max-width:1100px){
+  .layout{grid-template-columns:1fr}
+  .preview{position:static}
+}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px 16px;border-right:0;border-bottom:1px solid var(--border)}
+  .brand{padding:0;margin-right:auto}
+  .nav{display:none}
+  .demo{margin:0;width:100%}
+  main{padding:20px 16px 120px}
+  .savebar{left:0}
+  .channels{grid-template-columns:1fr}
+  .card-body{padding:0 14px 14px 14px}
+  .journey::before{display:none}
+  .panel-row{flex-direction:column;gap:8px}
+  .panel-row .ctl{justify-content:flex-start;width:100%}
+  .panel-row input[type=text],.panel-row input[type=email]{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">SF</div><div><b>Studio Fern</b><span>Settings</span></div></div>
+    <nav class="nav" aria-label="Settings">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Booking</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>Staff</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3l12 18M18 3L6 21"/><circle cx="6" cy="6" r="3"/><circle cx="18" cy="6" r="3"/></svg>Services</a>
+      <a href="#" class="on" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/></svg>Notifications</a>
+      <a href="#" class="sub">Client messages</a>
+      <a href="#" class="sub" style="color:var(--faint)">Staff alerts</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>Payments</a>
+    </nav>
+    <div class="demo">
+      <b>Mockup controls</b>
+      <label>Texting number approved <button class="switch" role="switch" aria-checked="false" id="demoApproved" aria-label="Simulate texting number approved"></button></label>
+    </div>
+  </aside>
+
+  <main>
+    <div class="crumbs">Settings / Notifications</div>
+    <h1>Client messages</h1>
+    <p class="lede">What Studio Fern's 214 clients hear from you around each appointment, and how. Changes apply to future bookings.</p>
+
+    <div class="banner" id="banner" role="status"></div>
+
+    <div class="layout">
+      <div>
+        <div class="section-h"><h2>The client's journey</h2><span>214 clients · 168 with a mobile number</span></div>
+        <div class="journey" id="journey"></div>
+
+        <div class="section-h"><h2>Delivery rules</h2><span>Apply to all three messages</span></div>
+        <div class="panel">
+          <div class="panel-row">
+            <div class="lbl"><b>Quiet hours for texts</b><span>A text due in this window waits until it ends. Emails still send on time.</span></div>
+            <div class="ctl">
+              <input type="time" id="qFrom" aria-label="Quiet hours start">
+              <span class="muted">to</span>
+              <input type="time" id="qTo" aria-label="Quiet hours end">
+              <button class="switch" role="switch" id="qOn" aria-label="Quiet hours"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-h"><h2>Sender details</h2><span>What clients see</span></div>
+        <div class="panel">
+          <div class="panel-row">
+            <div class="lbl"><b>Sender name</b><span>Shown on emails and at the start of every text.</span></div>
+            <div class="ctl"><input type="text" id="sName" aria-label="Sender name"></div>
+          </div>
+          <div class="panel-row">
+            <div class="lbl"><b>Reply-to email</b><span>Where client replies to emails land.</span></div>
+            <div class="ctl"><input type="email" id="sReply" aria-label="Reply-to email"></div>
+          </div>
+          <div class="panel-row">
+            <div class="lbl"><b>Texting number</b><span id="numHint"></span></div>
+            <div class="ctl"><span class="ro">(604) 555-0182</span><span class="pill" id="numPill">Pending approval</span></div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="preview" aria-label="Message preview">
+        <div class="pv-card">
+          <div class="pv-head">
+            <b id="pvTitle">Preview</b>
+            <div class="seg" role="group" aria-label="Preview channel">
+              <button data-pvch="sms">Text</button><button data-pvch="email">Email</button>
+            </div>
+          </div>
+          <div class="pv-body" id="pvBody"></div>
+        </div>
+        <div class="pv-card">
+          <div class="pv-head"><b>Example: Maya's booking</b><span class="muted" style="font-size:12px">Balayage + cut</span></div>
+          <ol class="tl" id="timeline"></ol>
+        </div>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="savebar" id="savebar"><div class="savebar-in"><span id="saveCount"></span><button class="btn ghost" id="discard">Discard</button><button class="btn primary" id="save">Save changes</button></div></div>
+<div class="toast" id="toast">Saved</div>
+
+<script>
+const TOTAL = 214, MOBILE = 168, NO_MOBILE = TOTAL - MOBILE;
+
+const initial = {
+  confirm:{email:true, sms:true, fallback:true},
+  remind:{email:false, sms:true, fallback:true, timing:'24', skipUnder:'12'},
+  thanks:{email:true, sms:false, fallback:true, timing:'next', onlyCompleted:true, rebook:true, skipIfBooked:true},
+  quiet:{on:true, from:'20:00', to:'09:00'},
+  sender:{name:'Studio Fern', reply:'hello@studiofern.example'}
+};
+let saved = JSON.parse(JSON.stringify(initial));
+let state = JSON.parse(JSON.stringify(initial));
+let smsApproved = false;
+let selected = 'remind';
+let pvChannel = 'sms';
+
+const META = {
+  confirm:{n:1, title:'Booking confirmation', desc:'Sent right after a client books, reschedules or is booked by staff.'},
+  remind:{n:2, title:'Appointment reminder', desc:'A nudge before the visit, with a link to reschedule.'},
+  thanks:{n:3, title:'Thank-you & rebook', desc:'Sent after the visit, with a link to book the next one.'}
+};
+
+// Sample appointment (Maya): booked Mon Dec 7 10:15, appointment Thu Dec 10 4:00–6:30 PM
+const BOOKED = new Date(2026,11,7,10,15), APPT = new Date(2026,11,10,16,0), APPT_END = new Date(2026,11,10,18,30);
+
+function cardHTML(k){
+  const m = META[k];
+  let extra = '';
+  if(k==='remind'){
+    extra = `
+      <div class="row"><span class="row-label">Send</span>
+        <div class="seg" role="group" aria-label="Reminder timing" data-seg="remind.timing">
+          <button data-v="48">2 days before</button><button data-v="24">1 day before</button><button data-v="2">2 hours before</button>
+        </div></div>
+      <div class="row"><span class="row-label">Skip if</span>
+        <span style="font-size:13px">they booked less than</span>
+        <select data-bind="remind.skipUnder" aria-label="Skip reminder threshold">
+          <option value="0">— never skip —</option><option value="6">6 hours</option><option value="12">12 hours</option><option value="24">24 hours</option>
+        </select>
+        <span style="font-size:13px">ahead (they just got a confirmation)</span></div>`;
+  }
+  if(k==='thanks'){
+    extra = `
+      <div class="row"><span class="row-label">Send</span>
+        <div class="seg" role="group" aria-label="Thank-you timing" data-seg="thanks.timing">
+          <button data-v="2h">2 hours after</button><button data-v="next">Next morning</button><button data-v="week">1 week after</button>
+        </div></div>
+      <div class="checks">
+        <label class="check"><input type="checkbox" data-bind="thanks.onlyCompleted"><span>Only after completed visits<small>Skip no-shows and cancellations.</small></span></label>
+        <label class="check"><input type="checkbox" data-bind="thanks.rebook"><span>Include a rebook link<small>Suggests a date based on the service's usual interval (balayage: 8 weeks).</small></span></label>
+        <label class="check" data-show="thanks.rebook"><input type="checkbox" data-bind="thanks.skipIfBooked"><span>Leave out the rebook link if they already have a future booking</span></label>
+      </div>`;
+  }
+  return `
+  <section class="card" data-card="${k}" aria-labelledby="h-${k}">
+    <div class="card-head" data-select="${k}">
+      <div class="step">${m.n}</div>
+      <div class="card-title"><h3 id="h-${k}">${m.title}</h3><p>${m.desc}</p></div>
+      <button class="preview-link" data-select="${k}">Preview</button>
+    </div>
+    <div class="card-body">
+      <div class="channels">
+        <div class="chan" data-chan="${k}.email">
+          <div class="chan-txt"><b>Email</b><span>All ${TOTAL} clients</span></div>
+          <button class="switch" role="switch" data-bind="${k}.email" aria-label="${m.title} by email"></button>
+        </div>
+        <div class="chan" data-chan="${k}.sms">
+          <div class="chan-txt"><b>Text <span class="pill" data-pending>Pending</span></b><span>${MOBILE} with a mobile number</span></div>
+          <button class="switch" role="switch" data-bind="${k}.sms" aria-label="${m.title} by text"></button>
+        </div>
+      </div>
+      <label class="check fallback" data-fallback="${k}"><input type="checkbox" data-bind="${k}.fallback"><span>Email anyone who can't get a text<small data-fbnote></small></span></label>
+      ${extra}
+      <div class="reach" data-reach="${k}"></div>
+    </div>
+  </section>`;
+}
+
+const journey = document.getElementById('journey');
+journey.innerHTML = ['confirm','remind','thanks'].map(cardHTML).join('');
+
+const get = p => p.split('.').reduce((o,k)=>o[k], state);
+const set = (p,v) => { const ks=p.split('.'); ks.slice(0,-1).reduce((o,k)=>o[k],state)[ks.at(-1)] = v; };
+
+// Bind controls
+document.querySelectorAll('[data-bind]').forEach(el=>{
+  const p = el.dataset.bind;
+  if(el.classList.contains('switch')) el.addEventListener('click', e=>{ e.stopPropagation(); set(p,!get(p)); onChange(p); });
+  else if(el.type==='checkbox') el.addEventListener('change', ()=>{ set(p, el.checked); onChange(p); });
+  else el.addEventListener('change', ()=>{ set(p, el.value); onChange(p); });
+});
+document.querySelectorAll('[data-seg]').forEach(g=>{
+  g.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return; set(g.dataset.seg, b.dataset.v); onChange(g.dataset.seg); });
+});
+document.querySelectorAll('[data-select]').forEach(el=>el.addEventListener('click', e=>{
+  if(e.target.closest('.switch')) return;
+  selected = el.dataset.select; pickChannel(); render();
+}));
+document.querySelectorAll('[data-pvch]').forEach(b=>b.addEventListener('click',()=>{ pvChannel=b.dataset.pvch; render(); }));
+
+const qOn=document.getElementById('qOn'), qFrom=document.getElementById('qFrom'), qTo=document.getElementById('qTo');
+qOn.addEventListener('click',()=>{ state.quiet.on=!state.quiet.on; onChange(); });
+qFrom.addEventListener('change',()=>{ state.quiet.from=qFrom.value||'20:00'; onChange(); });
+qTo.addEventListener('change',()=>{ state.quiet.to=qTo.value||'09:00'; onChange(); });
+const sName=document.getElementById('sName'), sReply=document.getElementById('sReply');
+sName.addEventListener('input',()=>{ state.sender.name=sName.value; onChange(); });
+sReply.addEventListener('input',()=>{ state.sender.reply=sReply.value; onChange(); });
+document.getElementById('demoApproved').addEventListener('click',e=>{ smsApproved=!smsApproved; e.currentTarget.setAttribute('aria-checked',smsApproved); render(); });
+
+function onChange(path){
+  // When a channel is toggled on for the selected card, preview it
+  if(path && /\.(email|sms)$/.test(path)){
+    const [k,ch] = path.split('.');
+    if(get(path)){ selected=k; pvChannel=ch; } else if(k===selected) pickChannel();
+  }
+  render();
+}
+function pickChannel(){
+  const m=state[selected];
+  if(!m[pvChannel]) pvChannel = m.sms ? 'sms' : m.email ? 'email' : pvChannel;
+}
+
+// Reach
+function reach(k){
+  const m = state[k];
+  if(!m.email && !m.sms) return {cls:'off', main:`Off — clients won't get a ${META[k].title.toLowerCase()}.`};
+  const textNow = m.sms && smsApproved ? MOBILE : 0;
+  const fb = m.sms && !m.email && m.fallback;
+  const emailN = m.email ? TOTAL : fb ? TOTAL - textNow : 0;
+  const reached = m.email ? TOTAL : textNow + emailN;
+  const parts = [];
+  if(textNow) parts.push(`${textNow} by text`);
+  if(emailN) parts.push(`${emailN === TOTAL ? 'all '+TOTAL : emailN} by email`);
+  let cls='ok', main, sub='';
+  if(reached===TOTAL) main = `Reaches all ${TOTAL} clients — ${parts.join(', ')}.`;
+  else if(reached===0){ cls='bad'; main = `Right now, no one gets this.`; sub = `Texts can't go out until your number is approved, and email is off. Turn on email or the fallback above.`; }
+  else { cls='warn'; main = `Reaches ${reached} of ${TOTAL} clients — ${parts.join(', ')}.`; sub = `${NO_MOBILE} clients have no mobile number and won't hear anything.`; }
+  if(m.sms && !smsApproved && reached>0) sub = (sub? sub+' ' : '') + (m.email||fb
+      ? `Texts to ${MOBILE} clients start automatically once your number is approved.`
+      : `Texts start once your number is approved.`);
+  if(m.sms && m.email && cls==='ok') sub = (sub? sub+' ':'') + `Clients with a mobile get both.`;
+  return {cls, main, sub};
+}
+
+// Time helpers
+const fmt = d => d.toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+const toMin = s => { const [h,m]=s.split(':').map(Number); return h*60+m; };
+function inQuiet(d){
+  if(!state.quiet.on) return false;
+  const t=d.getHours()*60+d.getMinutes(), f=toMin(state.quiet.from), e=toMin(state.quiet.to);
+  return f<e ? (t>=f && t<e) : (t>=f || t<e);
+}
+function releaseAt(d){
+  const e=toMin(state.quiet.to), r=new Date(d); r.setHours(Math.floor(e/60), e%60, 0, 0);
+  if(r<=d) r.setDate(r.getDate()+1);
+  return r;
+}
+function sendTime(k){
+  if(k==='confirm') return new Date(BOOKED);
+  if(k==='remind') return new Date(APPT - (+state.remind.timing)*3600e3);
+  const t=state.thanks.timing;
+  if(t==='2h') return new Date(+APPT_END + 2*3600e3);
+  const d=new Date(APPT_END); d.setDate(d.getDate()+(t==='week'?7:1)); d.setHours(10,0,0,0); return d;
+}
+function remindPhrase(){
+  return {'48':'on Thursday, Dec 10','24':'tomorrow','2':'today'}[state.remind.timing];
+}
+
+function messages(k){
+  const name = state.sender.name.trim() || 'Studio Fern';
+  const rebook = state.thanks.rebook;
+  if(k==='confirm') return {
+    sms:`${name}: You're booked, Maya! Balayage + cut with Jo, Thu Dec 10 at 4:00 PM. Change or cancel: <a>fern.bk/r8Q2</a>\nReply STOP to opt out.`,
+    subject:`You're booked: Thu Dec 10 at 4:00 PM`,
+    body:`<p>Hi Maya,</p><p>Thanks for booking with ${esc(name)}. Here are your details:</p>`,
+    appt:true, cta:'Manage booking'
+  };
+  if(k==='remind') return {
+    sms:`${name}: See you ${remindPhrase()} at 4:00 PM for Balayage + cut with Jo. Need to change? <a>fern.bk/r8Q2</a>`,
+    subject:`Reminder: your appointment ${remindPhrase()} at 4:00 PM`,
+    body:`<p>Hi Maya,</p><p>Just a reminder that we'll see you ${remindPhrase()}.</p>`,
+    appt:true, cta:'Reschedule or cancel'
+  };
+  return {
+    sms:`${name}: Thanks for coming in, Maya! Hope you love your new colour.` + (rebook ? `\nReady for your next visit? Around Feb 4 works well for balayage: <a>fern.bk/again</a>` : ''),
+    subject:`Thanks for visiting ${name}`,
+    body:`<p>Hi Maya,</p><p>Thanks for coming in today — we hope you love your new colour.</p>` + (rebook ? `<p>Balayage usually looks its best with a refresh after about 8 weeks. We've suggested a few times around <b>Wed Feb 4</b>.</p>` : ''),
+    appt:false, cta: rebook ? 'Book my next visit' : null
+  };
+}
+const esc = s => s.replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function renderPreview(){
+  const k=selected, m=state[k], msg=messages(k);
+  document.getElementById('pvTitle').textContent = META[k].title;
+  document.querySelectorAll('[data-pvch]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.pvch===pvChannel));
+  const t = sendTime(k);
+  let when;
+  if(pvChannel==='sms' && inQuiet(t)) when = `Due ${fmt(t)} · held for quiet hours, sends ${fmt(releaseAt(t))}`;
+  else when = k==='confirm' ? `Sends right after booking · ${fmt(t)}` : `Sends ${fmt(t)}`;
+  const name = esc(state.sender.name.trim()||'Studio Fern');
+  let html = `<div class="pv-meta">${when}</div>`;
+  if(pvChannel==='sms'){
+    html += `<div class="phone"><div class="from">(604) 555-0182</div><div class="bubble">${msg.sms.replace(/\n/g,'<br>')}</div></div>`;
+  } else {
+    html += `<div class="email"><div class="eh"><div>From ${name} · reply to ${esc(state.sender.reply)}</div><b>${esc(msg.subject)}</b></div><div class="eb">${msg.body}`
+      + (msg.appt ? `<div class="appt"><b>Balayage + cut</b> with Jo<br>Thu, Dec 10 · 4:00–6:30 PM<br><span class="muted">Studio Fern</span></div>` : '')
+      + (msg.cta ? `<span class="btn">${msg.cta}</span>` : '') + `</div></div>`;
+  }
+  const chName = pvChannel==='sms' ? 'text' : 'email';
+  if(!m[pvChannel]){
+    html += `<div class="pv-off"><div>This message isn't sent by ${chName}.<br><button class="btn-sm" id="pvTurnOn">Turn on ${chName}</button></div></div>`;
+  } else if(pvChannel==='sms' && !smsApproved){
+    html += `<div class="pv-meta" style="margin:10px 0 0;color:var(--warn)">Not sending yet — starts when your texting number is approved.</div>`;
+  }
+  document.getElementById('pvBody').innerHTML = html;
+  const b=document.getElementById('pvTurnOn');
+  if(b) b.onclick=()=>{ state[k][pvChannel]=true; render(); };
+}
+
+function renderTimeline(){
+  const rows=[];
+  const item=(k,label)=>{
+    const m=state[k], t=sendTime(k);
+    if(!m.email && !m.sms) return `<li class="skip"><div class="pt"></div><div><div class="tl-t">${label}</div><div class="tl-d">Off</div></div></li>`;
+    let chans=[]; if(m.sms) chans.push(smsApproved?'Text':'Text (once approved)'); if(m.email) chans.push('Email'); else if(m.sms && m.fallback) chans.push(smsApproved?'Email if no mobile':'Email until approved');
+    let note='';
+    if(m.sms && inQuiet(t)) note = `<div class="tl-n">Text waits for quiet hours to end: ${fmt(releaseAt(t))}</div>`;
+    return `<li${k===selected?' style="font-weight:600"':''}><div class="pt"></div><div><div class="tl-t">${label}</div><div class="tl-d">${k==='confirm'?'Booked '+fmt(t):fmt(t)} · ${chans.join(' + ')}</div>${note}</div></li>`;
+  };
+  rows.push(item('confirm','Confirmation'));
+  // reminder skip logic: Maya booked ~78h ahead
+  const lead = (APPT-BOOKED)/3600e3;
+  const sendAt = sendTime('remind');
+  if(state.remind.email||state.remind.sms){
+    if(+state.remind.skipUnder && lead < +state.remind.skipUnder) rows.push(`<li class="skip"><div class="pt"></div><div><div class="tl-t">Reminder</div><div class="tl-d">Skipped — booked less than ${state.remind.skipUnder}h ahead</div></div></li>`);
+    else rows.push(item('remind','Reminder'));
+  } else rows.push(item('remind','Reminder'));
+  rows.push(`<li class="appt-pt"><div class="pt"></div><div><div class="tl-t">Appointment</div><div class="tl-d">${fmt(APPT)} – 6:30 PM · Jo</div></div></li>`);
+  rows.push(item('thanks','Thank-you' + (state.thanks.rebook?' & rebook':'')));
+  document.getElementById('timeline').innerHTML = rows.join('');
+}
+
+function diffCount(){
+  let n=0;
+  for(const s of Object.keys(state)) for(const f of Object.keys(state[s])) if(state[s][f]!==saved[s][f]) n++;
+  return n;
+}
+
+function render(){
+  // Banner
+  const banner=document.getElementById('banner');
+  const anyText=['confirm','remind','thanks'].some(k=>state[k].sms);
+  if(smsApproved){
+    banner.className='banner ok';
+    banner.innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg><div><b>Texting is live.</b> Messages from (604) 555-0182 now go to clients with a mobile number.</div>`;
+  } else {
+    banner.className='banner';
+    banner.innerHTML=`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div><b>Your texting number is pending approval.</b> Carriers usually approve within 3–5 business days. ${anyText ? 'You can set up texts now — they’ll start on their own once approved. Until then, nothing goes out by text.' : 'You can set up texts now and they’ll start on their own once approved.'}</div>`;
+  }
+  document.getElementById('numPill').style.display = smsApproved ? 'none' : '';
+  document.getElementById('numHint').textContent = smsApproved ? 'Approved. Clients can reply STOP to opt out.' : 'Submitted Dec 3. We’ll email you when it’s approved.';
+
+  // Cards
+  ['confirm','remind','thanks'].forEach(k=>{
+    const m=state[k], card=document.querySelector(`[data-card="${k}"]`);
+    card.classList.toggle('off', !m.email && !m.sms);
+    card.classList.toggle('sel', k===selected);
+    card.querySelector('.preview-link').textContent = k===selected ? 'Previewing' : 'Preview';
+    card.querySelector(`[data-chan="${k}.email"]`).classList.toggle('on', m.email);
+    card.querySelector(`[data-chan="${k}.sms"]`).classList.toggle('on', m.sms);
+    card.querySelectorAll('[data-pending]').forEach(p=>p.style.display=smsApproved?'none':'');
+    const fb=card.querySelector(`[data-fallback="${k}"]`);
+    fb.style.display = (m.sms && !m.email) ? '' : 'none';
+    fb.querySelector('[data-fbnote]').textContent = smsApproved
+      ? `Covers the ${NO_MOBILE} clients without a mobile number.`
+      : `Covers the ${NO_MOBILE} clients without a mobile number — and everyone else until texting is approved.`;
+    const r=reach(k), rel=card.querySelector(`[data-reach="${k}"]`);
+    rel.className='reach '+r.cls;
+    rel.innerHTML=`<span class="dot"></span><span>${r.main}${r.sub?`<span class="sub">${r.sub}</span>`:''}</span>`;
+  });
+  document.querySelectorAll('[data-bind]').forEach(el=>{
+    const v=get(el.dataset.bind);
+    if(el.classList.contains('switch')) el.setAttribute('aria-checked', !!v);
+    else if(el.type==='checkbox') el.checked=!!v;
+    else el.value=v;
+  });
+  document.querySelectorAll('[data-seg]').forEach(g=>{
+    const v=get(g.dataset.seg);
+    g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b.dataset.v===v));
+  });
+  document.querySelectorAll('[data-show]').forEach(el=>el.style.display = get(el.dataset.show) ? '' : 'none');
+
+  // Rules & sender
+  qOn.setAttribute('aria-checked', state.quiet.on);
+  qFrom.value=state.quiet.from; qTo.value=state.quiet.to;
+  qFrom.disabled=qTo.disabled=!state.quiet.on;
+  if(document.activeElement!==sName) sName.value=state.sender.name;
+  if(document.activeElement!==sReply) sReply.value=state.sender.reply;
+
+  renderPreview();
+  renderTimeline();
+
+  const n=diffCount();
+  document.getElementById('savebar').classList.toggle('show', n>0);
+  document.getElementById('saveCount').textContent = `${n} unsaved change${n===1?'':'s'}`;
+}
+
+document.getElementById('discard').onclick=()=>{ state=JSON.parse(JSON.stringify(saved)); pickChannel(); render(); };
+document.getElementById('save').onclick=()=>{
+  saved=JSON.parse(JSON.stringify(state)); render();
+  const t=document.getElementById('toast'); t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800);
+};
+
+render();
+</script>
+</body>
+</html>

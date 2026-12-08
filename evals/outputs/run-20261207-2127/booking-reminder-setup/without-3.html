@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Booking Reminders Settings</title>
+<style>
+  :root {
+    --bg: #f6f4f0;
+    --surface: #ffffff;
+    --surface-2: #faf8f5;
+    --border: #e4dfd7;
+    --text: #22201c;
+    --muted: #6b655c;
+    --accent: #2f6f5e;
+    --accent-ink: #ffffff;
+    --accent-soft: #e3efea;
+    --warn-bg: #fdf3e1;
+    --warn-border: #efd3a0;
+    --warn-text: #7a4e0c;
+    --disabled: #b3ada3;
+    --bubble: #e9e6e0;
+    --focus: #2f6f5e55;
+    --shadow: 0 1px 2px rgba(0,0,0,.04), 0 2px 8px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171614; --surface: #211f1c; --surface-2: #1c1a18; --border: #38342e;
+      --text: #ece8e1; --muted: #a39d93; --accent: #6cc0a6; --accent-ink: #0f1d18;
+      --accent-soft: #1f3530; --warn-bg: #2e2516; --warn-border: #5c4520; --warn-text: #f0c983;
+      --disabled: #5d5850; --bubble: #2c2925; --focus: #6cc0a655;
+      --shadow: 0 1px 2px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171614; --surface: #211f1c; --surface-2: #1c1a18; --border: #38342e;
+    --text: #ece8e1; --muted: #a39d93; --accent: #6cc0a6; --accent-ink: #0f1d18;
+    --accent-soft: #1f3530; --warn-bg: #2e2516; --warn-border: #5c4520; --warn-text: #f0c983;
+    --disabled: #5d5850; --bubble: #2c2925; --focus: #6cc0a655;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  a { color: var(--accent); font-weight: 600; }
+  .topbar {
+    display: flex; align-items: center; gap: 12px; padding: 12px 24px;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .brand { font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .brand svg { color: var(--accent); }
+  .crumbs { color: var(--muted); font-size: 14px; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px; }
+  .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -.01em; }
+  .sub { color: var(--muted); margin: 0; }
+  .loc label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+  select, input[type="time"] {
+    font: inherit; color: var(--text); background: var(--surface);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-height: 40px;
+  }
+  select:focus-visible, input:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+  .section { padding: 20px 22px; border-top: 1px solid var(--border); }
+  .section:first-child { border-top: 0; }
+  .section.off { opacity: .45; pointer-events: none; }
+  h2 { font-size: 16px; margin: 0 0 2px; }
+  .hint { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+
+  .status-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.ok { background: var(--accent); }
+  .dot.no { background: #d08a1c; }
+
+  .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 560px) { .options { grid-template-columns: 1fr; } }
+  .opt { position: relative; }
+  .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .opt .box {
+    display: flex; flex-direction: column; gap: 6px; height: 100%;
+    padding: 14px; border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface);
+  }
+  .opt .box svg { color: var(--muted); }
+  .opt .t { font-weight: 600; }
+  .opt .d { font-size: 13px; color: var(--muted); }
+  .opt input:checked + .box { border-color: var(--accent); background: var(--accent-soft); }
+  .opt input:checked + .box svg { color: var(--accent); }
+  .opt input:focus-visible + .box { outline: 3px solid var(--focus); }
+  .opt input:disabled { cursor: not-allowed; }
+  .opt input:disabled + .box { border-style: dashed; background: var(--surface-2); }
+  .opt input:disabled + .box .t, .opt input:disabled + .box svg { color: var(--disabled); }
+  .tag { align-self: flex-start; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; padding: 2px 6px; border-radius: 4px; background: var(--warn-bg); color: var(--warn-text); border: 1px solid var(--warn-border); }
+
+  .notice {
+    display: flex; gap: 10px; margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+    background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); font-size: 14px;
+  }
+  .notice svg { flex: none; margin-top: 2px; }
+  .notice a { color: inherit; text-decoration: underline; }
+  [hidden] { display: none !important; }
+
+  .timing { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .timing span { color: var(--muted); }
+
+  .toggle-row { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .toggle-row:first-of-type { border-top: 0; padding-top: 0; }
+  .toggle-row .t { font-weight: 600; }
+  .toggle-row .d { font-size: 13px; color: var(--muted); }
+  .switch { position: relative; flex: none; width: 44px; height: 26px; }
+  .switch input { opacity: 0; width: 100%; height: 100%; margin: 0; position: absolute; cursor: pointer; z-index: 1; }
+  .switch .track { position: absolute; inset: 0; border-radius: 999px; background: var(--border); transition: background .15s; }
+  .switch .track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+  .switch input:checked + .track { background: var(--accent); }
+  .switch input:checked + .track::after { transform: translateX(18px); }
+  .switch input:focus-visible + .track { outline: 3px solid var(--focus); outline-offset: 2px; }
+  .switch input:disabled { cursor: not-allowed; }
+  .switch input:disabled + .track { opacity: .45; }
+
+  .footer { display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 16px 22px; border-top: 1px solid var(--border); background: var(--surface-2); border-radius: 0 0 12px 12px; }
+  .saved { color: var(--accent); font-size: 14px; font-weight: 600; margin-right: auto; }
+  button { font: inherit; font-weight: 600; border-radius: 8px; padding: 9px 16px; cursor: pointer; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+  /* Preview */
+  .preview { position: sticky; top: 16px; padding: 18px; }
+  .preview h3 { margin: 0 0 2px; font-size: 14px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  .preview .when { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+  .phone { border: 1px solid var(--border); border-radius: 22px; padding: 16px 12px; background: var(--surface-2); }
+  .phone .from { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+  .bubble { background: var(--bubble); border-radius: 16px 16px 16px 4px; padding: 10px 12px; font-size: 14px; }
+  .email { border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .email .eh { padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--surface-2); font-size: 13px; }
+  .email .eh div { color: var(--muted); }
+  .email .eh strong { color: var(--text); }
+  .email .eb { padding: 14px 12px; font-size: 14px; }
+  .email .eb p { margin: 0 0 10px; }
+  .appt { border-left: 3px solid var(--accent); padding: 6px 10px; margin: 10px 0; background: var(--surface-2); font-size: 13px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .btns span { font-size: 13px; font-weight: 600; padding: 7px 12px; border-radius: 6px; }
+  .btns .p { background: var(--accent); color: var(--accent-ink); }
+  .btns .s { border: 1px solid var(--accent); color: var(--accent); }
+  .empty { text-align: center; color: var(--muted); padding: 32px 12px; border: 1.5px dashed var(--border); border-radius: 10px; font-size: 14px; }
+  .mock-note { margin-top: 16px; font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="9" r="2.2"/><circle cx="10" cy="5.5" r="2.2"/><circle cx="14" cy="5.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M12 11c-3 0-6 4.2-6 6.6C6 19.5 7.6 20 9 20c1.2 0 2-.6 3-.6s1.8.6 3 .6c1.4 0 3-.5 3-2.4C18 15.2 15 11 12 11z"/></svg>
+      Pawsome
+    </div>
+    <div class="crumbs">Settings › Locations › <span id="crumbLoc">Pawsome Downtown</span> › Booking reminders</div>
+  </div>
+
+  <div class="wrap">
+    <div class="head">
+      <div>
+        <h1>Booking reminders</h1>
+        <p class="sub">Remind customers about upcoming grooming appointments at this location.</p>
+      </div>
+      <div class="loc">
+        <label for="location">Location</label>
+        <select id="location">
+          <option value="downtown" selected>Pawsome Downtown</option>
+          <option value="westside">Pawsome Westside</option>
+          <option value="harbour">Pawsome Harbour</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid">
+      <form class="card" id="form" onsubmit="return false">
+        <div class="section">
+          <h2>Location setup</h2>
+          <p class="hint">What this location can use for reminders right now.</p>
+          <div class="status-row">
+            <span class="chip"><span class="dot" id="smsDot"></span><span id="smsChip"></span></span>
+            <span class="chip"><span class="dot ok"></span>Email sending ready</span>
+            <span class="chip"><span class="dot" id="bookDot"></span><span id="bookChip"></span></span>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>How should customers be reminded?</h2>
+          <p class="hint">Pick one. Customers who haven't given contact details for that method won't get a reminder.</p>
+          <div class="options" role="radiogroup" aria-label="Reminder method">
+            <label class="opt">
+              <input type="radio" name="method" value="text" id="mText">
+              <span class="box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
+                <span class="t">Text message</span>
+                <span class="d">Sent to the customer's mobile number.</span>
+                <span class="tag" id="textTag" hidden>Needs texting number</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="method" value="email" checked>
+              <span class="box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                <span class="t">Email</span>
+                <span class="d">Sent to the customer's email address.</span>
+              </span>
+            </label>
+            <label class="opt">
+              <input type="radio" name="method" value="none">
+              <span class="box">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>
+                <span class="t">Don't send</span>
+                <span class="d">No reminders from this location.</span>
+              </span>
+            </label>
+          </div>
+          <div class="notice" id="smsNotice" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+            <div><strong><span class="locName">Pawsome Downtown</span> doesn't have a texting number yet.</strong> Text reminders will be available once one is set up. <a href="#">Set up a texting number</a></div>
+          </div>
+        </div>
+
+        <div class="section" id="timingSec">
+          <h2>When should it go out?</h2>
+          <p class="hint">Based on the appointment start time, in the location's time zone.</p>
+          <div class="timing">
+            <select id="lead" aria-label="How far ahead">
+              <option value="1">1 day before</option>
+              <option value="2" selected>2 days before</option>
+              <option value="3">3 days before</option>
+              <option value="7">1 week before</option>
+            </select>
+            <span>at</span>
+            <input type="time" id="sendAt" value="10:00" aria-label="Send time">
+          </div>
+        </div>
+
+        <div class="section" id="actionsSec">
+          <h2>What can customers do from the reminder?</h2>
+          <p class="hint">Responses show up on the appointment in your calendar.</p>
+
+          <div class="toggle-row">
+            <div>
+              <div class="t">Confirm the appointment</div>
+              <div class="d" id="confirmDesc">Adds a “Confirm” button. The appointment is marked confirmed when they tap it.</div>
+            </div>
+            <label class="switch"><input type="checkbox" id="allowConfirm" checked aria-label="Let customers confirm"><span class="track"></span></label>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div class="t">Reschedule</div>
+              <div class="d">Adds a link to pick a new time on your online booking page.</div>
+              <div class="notice" id="bookNotice" hidden>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                <div><strong><span class="locName"></span> has no online booking page.</strong> Rescheduling links need one to work. Customers can still call to reschedule. <a href="#">Set up online booking</a></div>
+              </div>
+            </div>
+            <label class="switch"><input type="checkbox" id="allowResched" checked aria-label="Let customers reschedule"><span class="track"></span></label>
+          </div>
+        </div>
+
+        <div class="footer">
+          <span class="saved" id="saved" hidden>✓ Saved</span>
+          <button type="button" id="cancel">Cancel</button>
+          <button type="button" class="primary" id="save">Save changes</button>
+        </div>
+      </form>
+
+      <aside class="card preview" aria-live="polite">
+        <h3>Customer preview</h3>
+        <p class="when" id="whenText"></p>
+        <div id="previewBody"></div>
+        <p class="mock-note">Example appointment: Biscuit (Goldendoodle) · Full groom · Sat, Dec 12 at 9:30 AM</p>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  const LOCS = {
+    downtown: { name: "Pawsome Downtown", sms: false, booking: true, phone: "(416) 555-0142" },
+    westside: { name: "Pawsome Westside", sms: true, booking: false, phone: "(416) 555-0188" },
+    harbour:  { name: "Pawsome Harbour",  sms: true, booking: true, phone: "(416) 555-0107" }
+  };
+  const $ = id => document.getElementById(id);
+  const form = $("form");
+
+  function loc() { return LOCS[$("location").value]; }
+  function method() { return form.querySelector('input[name="method"]:checked').value; }
+
+  function fmtTime(v) {
+    const [h, m] = v.split(":").map(Number);
+    const ap = h >= 12 ? "PM" : "AM";
+    return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${ap}`;
+  }
+
+  function applyLocation() {
+    const L = loc();
+    $("crumbLoc").textContent = L.name;
+    document.querySelectorAll(".locName").forEach(e => e.textContent = L.name);
+
+    $("smsDot").className = "dot " + (L.sms ? "ok" : "no");
+    $("smsChip").textContent = L.sms ? "Texting number ready" : "No texting number";
+    $("bookDot").className = "dot " + (L.booking ? "ok" : "no");
+    $("bookChip").textContent = L.booking ? "Online booking page live" : "No online booking page";
+
+    const mText = $("mText");
+    mText.disabled = !L.sms;
+    $("textTag").hidden = L.sms;
+    $("smsNotice").hidden = L.sms;
+    if (!L.sms && mText.checked) form.querySelector('input[value="email"]').checked = true;
+
+    const r = $("allowResched");
+    r.disabled = !L.booking;
+    if (!L.booking) r.checked = false;
+    else if (r.dataset.touched !== "1") r.checked = true;
+    $("bookNotice").hidden = L.booking;
+    render();
+  }
+
+  function render() {
+    const L = loc(), m = method();
+    const off = m === "none";
+    $("timingSec").classList.toggle("off", off);
+    $("actionsSec").classList.toggle("off", off);
+    $("timingSec").setAttribute("aria-disabled", off);
+    $("actionsSec").setAttribute("aria-disabled", off);
+
+    const leadSel = $("lead");
+    const leadText = leadSel.options[leadSel.selectedIndex].text;
+    const t = fmtTime($("sendAt").value);
+    const confirm = $("allowConfirm").checked;
+    const resched = $("allowResched").checked && L.booking;
+
+    if (off) {
+      $("whenText").textContent = "";
+      $("previewBody").innerHTML = `<div class="empty">Customers at ${L.name} won't receive appointment reminders.</div>`;
+      return;
+    }
+    $("whenText").textContent = `Sends ${leadText} at ${t}`;
+
+    if (m === "text") {
+      let msg = `Hi Sam! Reminder: Biscuit's Full groom at ${L.name} is Sat, Dec 12 at 9:30 AM.`;
+      if (confirm) msg += ` Reply C to confirm.`;
+      if (resched) msg += ` Need a new time? pawsome.link/r/8KX2`;
+      if (!confirm && !resched) msg += ` Questions? Call ${L.phone}.`;
+      $("previewBody").innerHTML = `<div class="phone"><div class="from">${L.name}</div><div class="bubble">${msg}</div></div>`;
+    } else {
+      const btns = (confirm || resched)
+        ? `<div class="btns">${confirm ? '<span class="p">Confirm appointment</span>' : ""}${resched ? `<span class="${confirm ? "s" : "p"}">Reschedule</span>` : ""}</div>` : "";
+      const callLine = resched ? "" : `<p>Need to change your time? Call us at ${L.phone}.</p>`;
+      $("previewBody").innerHTML = `
+        <div class="email">
+          <div class="eh"><div>From: <strong>${L.name}</strong></div><div>Subject: <strong>See you Saturday, Biscuit!</strong></div></div>
+          <div class="eb">
+            <p>Hi Sam,</p>
+            <p>This is a reminder of Biscuit's upcoming appointment.</p>
+            <div class="appt"><strong>Full groom</strong><br>Sat, Dec 12 · 9:30 AM<br>${L.name}</div>
+            ${callLine}
+            ${btns}
+          </div>
+        </div>`;
+    }
+  }
+
+  $("location").addEventListener("change", applyLocation);
+  form.addEventListener("change", e => {
+    if (e.target.id === "allowResched") e.target.dataset.touched = "1";
+    $("saved").hidden = true;
+    render();
+  });
+  $("sendAt").addEventListener("input", render);
+  $("save").addEventListener("click", () => { $("saved").hidden = false; });
+  $("cancel").addEventListener("click", () => { form.reset(); $("allowResched").dataset.touched = ""; applyLocation(); $("saved").hidden = true; });
+
+  applyLocation();
+</script>
+</body>
+</html>

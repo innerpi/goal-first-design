@@ -1,0 +1,725 @@
+{
+  "model": "claude-opus-5-5",
+  "max_turns": 6,
+  "runs_per_query": 3,
+  "timeout_s": 600,
+  "setting_sources": "project,local",
+  "passed": 18,
+  "total": 18,
+  "results": [
+    {
+      "query": "can you design the notification settings page for my salon booking app? owners pick whether clients get email or sms confirmations, reminders and a thank-you text. right now its like 12 checkboxes and nobody understands it",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "I need a booking reminder setup screen for each location in our grooming software. owner picks text/email/none, timing, and whether customers can reschedule from the reminder. mockup please",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "make the automatic review request settings in app/settings/reviews/page.tsx goal-first, like the Texts tab. it's a wall of dropdowns",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 6
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 4
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 4
+        }
+      ]
+    },
+    {
+      "query": "Redesign our Sharing settings tab: owners choose if guests get a public gallery link, a password link, or nothing, plus download permissions. Currently 9 toggles. Show me an HTML mockup first.",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "we're adding a 'Staff shift reminders' admin page where the manager decides how staff get told about upcoming shifts (push, sms, email) and when. can you lay out the page?",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "build the first-time setup for a new venue in our kiosk app: operator picks whether guests get prints, digital only, or both, and connects the printer. plan the operator screens",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "fix: the save button on src/pages/settings/notifications.tsx doesn't persist quiet hours after reload, it always resets to 9pm",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 3
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 4
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 3
+        }
+      ]
+    },
+    {
+      "query": "change the label 'Hours before' to 'Send reminder' on the reminder settings page, and fix the typo in the helper text 'recieve'",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 3
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 3
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 4
+        }
+      ]
+    },
+    {
+      "query": "build the bookings table page in the admin: columns customer, service, date, staff, paid. filters by staff and date, bulk mark as paid",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 5
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "design a landing page for our photo booth rental business with hero, pricing, testimonials and a contact form",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 8
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 6
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "create an analytics dashboard for the admin showing bookings per week, revenue and top services, with charts",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "the guest-facing kiosk start screen needs bigger buttons, make 'Take photo' and 'Boomerang' 80px tall",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 3
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 4
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 4
+        }
+      ]
+    },
+    {
+      "query": "add a dark mode toggle to the profile settings page",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 2
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 2
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 2
+        }
+      ]
+    },
+    {
+      "query": "build the page where the owner picks which emails they get when someone books",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "ok",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 5
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 1,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "build the API keys settings page: list keys, create, revoke",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 1,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 1,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 1,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "build the users and roles admin page",
+      "should_trigger": false,
+      "triggered": 0,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": false,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "design a privacy settings page with three toggles: show my name, show my photos, allow search engines",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    },
+    {
+      "query": "rework our onboarding wizard for new venues: business name, booking link, payment, first event",
+      "should_trigger": true,
+      "triggered": 3,
+      "conclusive": 3,
+      "inconclusive": 0,
+      "pass": true,
+      "runs": [
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        },
+        {
+          "triggered": true,
+          "conclusive": true,
+          "status": "max_turns",
+          "skills_called": [
+            "goal-first-design"
+          ],
+          "reads_of_skill_md": 0,
+          "skill_listed_at_start": true,
+          "num_turns": 7
+        }
+      ]
+    }
+  ]
+}

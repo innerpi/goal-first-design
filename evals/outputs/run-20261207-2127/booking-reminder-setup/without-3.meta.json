@@ -1,0 +1,15 @@
+{
+  "case": "booking-reminder-setup",
+  "condition": "without",
+  "run": 3,
+  "status": "ok",
+  "num_turns": 2,
+  "duration_s": 83,
+  "cost_usd": 0.5321615000000001,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "booking-reminders-mockup.html"
+  ],
+  "final_text": "I've built the mockup as a single HTML file with no outside dependencies: `/private<project>/booking-reminders-mockup.html`. I haven't opened it in a browser yet, so give it a quick click-through.\n\n**What's on the screen (Pawsome Downtown)**\n- **Location setup:** a short status row showing what this location can use. Here that's no texting number, email ready, and the online booking page live.\n- **How customers are reminded:** three cards for Text message, Email and Don't send. Text is greyed out and labelled \"Needs texting number,\" with a note underneath and a \"Set up a texting number\" link. Email is selected by default.\n- **When it goes out:** how far ahead (1 day, 2 days, 3 days or 1 week before) and a send time. Both are relative to the appointment, in the location's time zone.\n- **What customers can do:** switches for \"Confirm\" and \"Reschedule.\"\n- **Customer preview:** a panel showing the actual text or email for a sample appointment, which updates as you change settings. If neither button is on, the message tells the customer to phone the shop instead. \"Don't send\" greys out the timing and action sections and the preview says no reminders go out.\n\n**Two other example locations**\nThe location dropdown at the top includes two made-up locations so you can see the other cases:\n- **Pawsome Westside:** has a texting number but no online booking page. The Reschedule switch is forced off and a note explains why, with a \"Set up online booking\" link. The reminder tells customers to call to reschedule instead.\n- **Pawsome Harbour:** has everything set up, so all options are available.\n\nSave and Cancel only behave like a mockup: Save shows a \"Saved\" message and Cancel resets the form. The page works on a phone-width screen and in dark mode."
+}

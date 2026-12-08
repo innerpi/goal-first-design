@@ -1,0 +1,17 @@
+{
+  "case": "notification-settings",
+  "condition": "with",
+  "run": 1,
+  "status": "ok",
+  "num_turns": 21,
+  "duration_s": 280,
+  "cost_usd": 1.5336413999999996,
+  "skill_calls": [
+    "goal-first-design"
+  ],
+  "page_saved": true,
+  "html_files_found": [
+    "design/notifications-settings-mockup-20261207-2130.html"
+  ],
+  "final_text": "I've built the clickable mockup and saved it as a single HTML file at `design/notifications-settings-mockup-20261207-2130.html`. Double-click it to open. I clicked through it with a script: the status message, preview, checks and save bar all update correctly. At 375px phone width the page doesn't scroll sideways.\n\n**How the old ~12 settings are grouped now**\n\n- **Status at the top.** One sentence saying what clients are getting right now, plus a timeline of today's and tomorrow's sends. It opens on the real problem: \"Clients are getting email for now: your texting number is waiting for approval.\"\n- **1. How should clients hear from you?** Three large options: *Email only*, *Text, with email as backup*, or *Text and email*. Each shows what the client goes through and how many clients get what (e.g. \"168 get texts \u00b7 46 get email\"). This replaces the six separate email and SMS switches.\n- **2. Which messages go out, and when?** The confirmation, reminder and thank-you each have one switch and a timing sentence (\"Goes out [24 hours] before the appointment\"). The rebook link is an option inside the thank-you. Quiet hours are one plain sentence underneath.\n- **3. What clients will see.** A text and an email preview built from a sample booking, with a list of checks beside it.\n- **The \"only send if\u2026\" conditions are now automatic.** No-shows, cancellations, clients who already rebooked, last-minute bookings and opt-outs are listed under \"Handled for you\" instead of being settings.\n- **Sender details and more** (closed by default): sender name, reply-to address, the texting number and a \"thank-you by email only\" option. Nothing in there can stop messages from going out.\n- A save bar stays at the bottom and shows \"After you save: \u2026\" so the owner sees the effect before committing.\n\n**One choice you should review:** I kept the text options selectable while the number is pending, rather than greying them out. The owner can't do anything to speed up approval, and choosing text now means texts start on their own once it's approved. Until then, everyone gets email and the page says so.\n\n**Things to know:**\n- A dark \"Mockup only\" strip at the top lets you switch between texting number pending/approved and the owner's/front-desk read-only view.\n- I made up these sample details: the client \"Maya R.\", the stylist \"Priya\", the timeline counts, the fake phone number, email address and links, and the approval wait of \"usually 1\u20133 business days\". Replace them with real data and the real carrier timeline.\n- The project had no design system, so the fonts and colours are placeholders. The structure is what's meant to carry over.\n- Owner and staff alerts (\"email me when someone books\") are left out on purpose and linked as a separate \"Team alerts\" tab.\n\nI can also publish it as a private shareable page if you want to send it to others."
+}

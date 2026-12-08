@@ -1,0 +1,15 @@
+{
+  "case": "bookings-table",
+  "condition": "with",
+  "run": 3,
+  "status": "ok",
+  "num_turns": 4,
+  "duration_s": 128,
+  "cost_usd": 0.7523344000000001,
+  "skill_calls": [],
+  "page_saved": true,
+  "html_files_found": [
+    "bookings.html"
+  ],
+  "final_text": "I've built the Bookings page mockup as one self-contained HTML file. It uses no external libraries, fonts or network requests: **`bookings.html`** in the project folder. The script passes a syntax check, but I haven't opened it in a browser, so it still needs a look on screen, including at phone width.\n\n**What's on the page**\n- **Table columns:** date and time, customer with dog and breed, service with price, groomer (with an initials avatar), and a Paid/Unpaid badge. Rows are sorted by time and grouped under a header for each day, labelled \"Today\" or \"Tomorrow\" where it fits.\n- **Filters:**\n  - Search by customer name, phone or dog name.\n  - A groomer dropdown.\n  - From and to date pickers, plus quick buttons for Today, Tomorrow, This week, Next 14 days and All upcoming.\n  - A Clear filters link.\n- **Marking several bookings as paid:** tick rows or use the header checkbox to select everything shown. A bar appears saying \"3 selected \u00b7 $245 total\" with a \"Mark 3 as paid\" button. After you mark them, a message pops up with an Undo button. Each row also has a single \"Mark paid\" button that appears when you hover over it.\n\n**Decisions to check**\n- **Only unpaid bookings can be ticked.** Paid rows have a disabled checkbox, so \"select all\" only picks bookings that still need payment.\n- **I added a Payment filter (All / Unpaid / Paid).** You didn't ask for it, but showing only unpaid bookings makes them easier to find and mark.\n- **The default view is the next 14 days, starting today.**\n- **The line under the title updates as filters change.** It shows the number of bookings, how many are unpaid and the amount outstanding.\n- **On phones, each booking shows as a stacked card instead of a wide table.** Dark mode follows the system setting.\n\nThe data is made up: 24 bookings, 4 groomers and 6 services with prices. \"Today\" is fixed at Dec 7, 2026, so the filters show realistic results. Marking a booking as paid only changes the page in front of you and resets when it's reloaded."
+}

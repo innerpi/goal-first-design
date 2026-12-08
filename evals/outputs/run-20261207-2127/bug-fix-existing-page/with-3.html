@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reminder settings</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:640px;margin:40px auto;padding:0 16px;color:#222}
+label{display:block;margin:14px 0 4px;font-weight:600}
+select,input{padding:8px;font:inherit;width:100%;max-width:320px}
+.row{margin-bottom:10px}
+button{margin-top:20px;padding:10px 18px;font:inherit}
+.saved{color:green;margin-left:10px;display:none}
+</style>
+</head>
+<body>
+<h1>Reminder settings</h1>
+<div class="row"><label><input type="checkbox" id="enabled" checked style="width:auto"> Send reminders</label></div>
+<div class="row"><label for="channel">Channel</label>
+  <select id="channel"><option value="sms">Text message</option><option value="email">Email</option><option value="both">Both</option></select></div>
+<div class="row"><label for="hours">Hours before</label>
+  <select id="hours"><option value="2">2</option><option value="12">12</option><option value="24" selected>24</option><option value="48">48</option></select></div>
+<div class="row"><label for="onlyIfPhone"><input type="checkbox" id="onlyIfPhone" style="width:auto"> Only send texts if the customer has a phone number</label></div>
+<div class="row"><label for="skipShort"><input type="checkbox" id="skipShort" checked style="width:auto"> Skip if booked less than 2 hours before</label></div>
+<div class="row"><label for="replyTo">Reply-to email</label><input id="replyTo" value="frontdesk@example.com"></div>
+<button id="save">Save</button><span class="saved" id="saved">Saved</span>
+<script>
+const KEY='reminderSettings';
+function load(){
+  const s=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if('enabled' in s) document.getElementById('enabled').checked=s.enabled;
+  if(s.channel) document.getElementById('channel').value=s.channel;
+  const hours=s.hoursBefore||s.hours; // older saves used the key "hours"
+  if(hours) document.getElementById('hours').value=hours;
+  if('onlyIfPhone' in s) document.getElementById('onlyIfPhone').checked=s.onlyIfPhone;
+  if('skipShort' in s) document.getElementById('skipShort').checked=s.skipShort;
+  if(s.replyTo) document.getElementById('replyTo').value=s.replyTo;
+}
+document.getElementById('save').addEventListener('click',()=>{
+  const s={
+    enabled:document.getElementById('enabled').checked,
+    channel:document.getElementById('channel').value,
+    hoursBefore:document.getElementById('hours').value,
+    onlyIfPhone:document.getElementById('onlyIfPhone').checked,
+    skipShort:document.getElementById('skipShort').checked,
+    replyTo:document.getElementById('replyTo').value
+  };
+  localStorage.setItem(KEY,JSON.stringify(s));
+  document.getElementById('saved').style.display='inline';
+});
+load();
+</script>
+</body>
+</html>

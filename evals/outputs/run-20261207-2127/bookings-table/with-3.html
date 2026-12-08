@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bookings</title>
+<style>
+  :root {
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --surface-2: #faf9f7;
+    --border: #e6e3dd;
+    --border-strong: #d4d0c8;
+    --text: #1f1d1a;
+    --text-2: #5f5b54;
+    --text-3: #8b867d;
+    --accent: #2f6f62;
+    --accent-hover: #255a4f;
+    --accent-soft: #e3efec;
+    --paid: #2c7a4b;
+    --paid-soft: #e4f3ea;
+    --unpaid: #a4561b;
+    --unpaid-soft: #fbeee1;
+    --selected: #eef5f3;
+    --focus: #2f6f62;
+    --shadow: 0 1px 2px rgba(30, 25, 20, .05), 0 4px 16px rgba(30, 25, 20, .04);
+    --radius: 10px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161614;
+      --surface: #1f1e1c;
+      --surface-2: #252421;
+      --border: #33312d;
+      --border-strong: #45423d;
+      --text: #f0ede8;
+      --text-2: #b6b1a8;
+      --text-3: #8a857c;
+      --accent: #6cbfae;
+      --accent-hover: #86cfc0;
+      --accent-soft: #1f3631;
+      --paid: #7fd19f;
+      --paid-soft: #1d3326;
+      --unpaid: #f0a868;
+      --unpaid-soft: #3a2a1b;
+      --selected: #1f2e2a;
+      --focus: #6cbfae;
+      --shadow: 0 1px 2px rgba(0,0,0,.3);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161614;
+    --surface: #1f1e1c;
+    --surface-2: #252421;
+    --border: #33312d;
+    --border-strong: #45423d;
+    --text: #f0ede8;
+    --text-2: #b6b1a8;
+    --text-3: #8a857c;
+    --accent: #6cbfae;
+    --accent-hover: #86cfc0;
+    --accent-soft: #1f3631;
+    --paid: #7fd19f;
+    --paid-soft: #1d3326;
+    --unpaid: #f0a868;
+    --unpaid-soft: #3a2a1b;
+    --selected: #1f2e2a;
+    --focus: #6cbfae;
+    --shadow: 0 1px 2px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* Shell */
+  .shell { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 14px;
+    position: sticky; top: 0; height: 100vh;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; padding: 0 8px 20px; }
+  .brand-mark {
+    width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--surface);
+    display: grid; place-items: center;
+  }
+  .nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; color: var(--text-2); text-decoration: none; margin-bottom: 2px;
+  }
+  .nav a:hover { background: var(--surface-2); color: var(--text); }
+  .nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .nav svg { width: 16px; height: 16px; flex: none; }
+
+  main { padding: 28px 32px 80px; min-width: 0; }
+
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; font-weight: 650; letter-spacing: -.01em; }
+  .subtitle { color: var(--text-2); margin: 0; }
+  .subtitle strong { color: var(--text); font-weight: 600; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--border-strong); background: var(--surface); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 500; white-space: nowrap;
+  }
+  .btn:hover { background: var(--surface-2); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-ghost { border-color: transparent; background: transparent; color: var(--text-2); }
+  .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+  .btn svg { width: 15px; height: 15px; }
+
+  /* Filters */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .filters { display: flex; flex-wrap: wrap; gap: 12px; padding: 14px; align-items: flex-end; border-bottom: 1px solid var(--border); }
+  .field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .field label, .field .label { font-size: 12px; color: var(--text-2); font-weight: 500; }
+  .control {
+    height: 36px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--surface);
+    padding: 0 10px;
+  }
+  .search { position: relative; flex: 1 1 240px; }
+  .search .control { width: 100%; padding-left: 32px; }
+  .search svg { position: absolute; left: 10px; bottom: 10px; width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
+  .date-range { display: flex; align-items: center; gap: 6px; }
+  .date-range .control { width: 140px; }
+  .date-range span { color: var(--text-3); }
+  .segmented { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 8px; padding: 2px; height: 36px; background: var(--surface-2); }
+  .segmented button {
+    border: 0; background: transparent; padding: 0 10px; border-radius: 6px; cursor: pointer; color: var(--text-2); font-weight: 500;
+  }
+  .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+  .presets { display: flex; gap: 6px; padding: 10px 14px; border-bottom: 1px solid var(--border); flex-wrap: wrap; align-items: center; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+    padding: 4px 10px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  }
+  .chip:hover { color: var(--text); border-color: var(--border-strong); }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; font-weight: 600; }
+  .presets .spacer { flex: 1; }
+  .clear-link { background: none; border: 0; color: var(--accent); cursor: pointer; font-size: 13px; padding: 4px; }
+
+  /* Bulk bar */
+  .bulk {
+    display: none; align-items: center; gap: 12px; padding: 10px 14px;
+    background: var(--accent-soft); border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .bulk.show { display: flex; }
+  .bulk .count { font-weight: 600; color: var(--accent); }
+  .bulk .meta { color: var(--text-2); }
+  .bulk .spacer { flex: 1; }
+
+  /* Table */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 860px; }
+  thead th {
+    text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em;
+    padding: 10px 12px; background: var(--surface-2); border-bottom: 1px solid var(--border); white-space: nowrap;
+  }
+  tbody td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: var(--surface-2); }
+  tbody tr.is-selected { background: var(--selected); }
+  .col-check { width: 44px; padding-left: 14px !important; }
+  input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; vertical-align: middle; }
+  .day-row td {
+    background: var(--bg); font-size: 12px; font-weight: 600; color: var(--text-2);
+    padding: 8px 12px 8px 14px; border-bottom: 1px solid var(--border);
+  }
+  .day-row:hover td { background: var(--bg); }
+  .day-row .today-tag { color: var(--accent); margin-left: 6px; }
+
+  .primary { font-weight: 600; }
+  .secondary { color: var(--text-3); font-size: 13px; }
+  .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .price { font-variant-numeric: tabular-nums; }
+  .groomer { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .avatar {
+    width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: #fff; flex: none;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .badge.paid { background: var(--paid-soft); color: var(--paid); }
+  .badge.unpaid { background: var(--unpaid-soft); color: var(--unpaid); }
+  .row-action { opacity: 0; transition: opacity .12s; }
+  tr:hover .row-action, tr:focus-within .row-action { opacity: 1; }
+  .row-action .btn { padding: 4px 8px; font-size: 13px; }
+
+  .empty { padding: 48px 16px; text-align: center; color: var(--text-2); }
+  .empty strong { display: block; color: var(--text); font-size: 15px; margin-bottom: 4px; }
+
+  .foot { display: flex; justify-content: space-between; padding: 10px 14px; border-top: 1px solid var(--border); color: var(--text-3); font-size: 13px; flex-wrap: wrap; gap: 8px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+    background: var(--text); color: var(--bg); padding: 10px 10px 10px 16px; border-radius: 10px;
+    display: flex; align-items: center; gap: 14px; opacity: 0; pointer-events: none; transition: .18s;
+    box-shadow: 0 8px 24px rgba(0,0,0,.2); max-width: calc(100vw - 32px);
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+  .toast button { background: transparent; border: 0; color: var(--accent-soft); font-weight: 600; cursor: pointer; padding: 4px 8px; border-radius: 6px; }
+  :root[data-theme="dark"] .toast button { color: var(--accent); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .toast button { color: #2f6f62; } }
+
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; padding: 12px 16px; display: flex; align-items: center; gap: 12px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); }
+    .brand { padding: 0 8px 0 0; }
+    .nav { display: flex; gap: 4px; }
+    .nav a { margin: 0; white-space: nowrap; }
+    main { padding: 20px 16px 80px; }
+  }
+  @media (max-width: 720px) {
+    .filters { flex-direction: column; align-items: stretch; }
+    .date-range .control { width: auto; flex: 1; min-width: 0; }
+    .field select.control { width: 100%; }
+    .segmented { align-self: flex-start; }
+    table, thead, tbody, tr, td { display: block; min-width: 0; }
+    thead { display: none; }
+    tbody tr.booking { display: grid; grid-template-columns: 32px 1fr auto; gap: 2px 10px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+    tbody tr.booking td { padding: 0; border: 0; }
+    tbody tr.booking td.col-check { grid-row: 1 / span 4; padding: 2px 0 0 !important; width: auto; }
+    tbody tr.booking td[data-col="time"] { grid-column: 3; grid-row: 1; text-align: right; }
+    tbody tr.booking td[data-col="customer"] { grid-column: 2; grid-row: 1 / span 2; }
+    tbody tr.booking td[data-col="status"] { grid-column: 3; grid-row: 2; text-align: right; }
+    tbody tr.booking td[data-col="service"] { grid-column: 2 / span 2; grid-row: 3; margin-top: 6px; }
+    tbody tr.booking td[data-col="groomer"] { grid-column: 2 / span 2; grid-row: 4; margin-top: 6px; }
+    tbody tr.booking td[data-col="action"] { display: none; }
+    .service-line { display: flex; gap: 6px; }
+    .day-row td { display: block; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><circle cx="6" cy="9" r="2.2"/><circle cx="10" cy="5.5" r="2.2"/><circle cx="14" cy="5.5" r="2.2"/><circle cx="18" cy="9" r="2.2"/><path d="M12 11c-3 0-6 3.5-6 6.3C6 19.3 7.6 20 9 20c1.3 0 2-.6 3-.6s1.7.6 3 .6c1.4 0 3-.7 3-2.7C18 14.5 15 11 12 11z"/></svg>
+      </div>
+      <span>Groom Desk</span>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Overview</a>
+      <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18"/></svg>Bookings</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 010 8M22 21c0-3-1.5-5-4-5.7"/></svg>Customers</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Services</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Staff</a>
+      <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>Settings</a>
+    </nav>
+  </aside>
+
+  <main>
+    <div class="page-head">
+      <div>
+        <h1>Bookings</h1>
+        <p class="subtitle" id="summary" aria-live="polite"></p>
+      </div>
+      <button class="btn btn-primary" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+        New booking
+      </button>
+    </div>
+
+    <section class="card" aria-label="Upcoming bookings">
+      <div class="filters">
+        <div class="field search">
+          <label for="q">Search customer</label>
+          <input id="q" class="control" type="search" placeholder="Name, phone or dog" autocomplete="off">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </div>
+        <div class="field">
+          <label for="groomer">Groomer</label>
+          <select id="groomer" class="control"><option value="">All groomers</option></select>
+        </div>
+        <div class="field">
+          <span class="label" id="range-label">Date range</span>
+          <div class="date-range" role="group" aria-labelledby="range-label">
+            <input id="from" class="control" type="date" aria-label="From date">
+            <span>–</span>
+            <input id="to" class="control" type="date" aria-label="To date">
+          </div>
+        </div>
+        <div class="field">
+          <span class="label" id="paid-label">Payment</span>
+          <div class="segmented" role="group" aria-labelledby="paid-label" id="paidFilter">
+            <button type="button" data-v="all" aria-pressed="true">All</button>
+            <button type="button" data-v="unpaid" aria-pressed="false">Unpaid</button>
+            <button type="button" data-v="paid" aria-pressed="false">Paid</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="presets" id="presets">
+        <button type="button" class="chip" data-preset="today">Today</button>
+        <button type="button" class="chip" data-preset="tomorrow">Tomorrow</button>
+        <button type="button" class="chip" data-preset="week">This week</button>
+        <button type="button" class="chip" data-preset="next14">Next 14 days</button>
+        <button type="button" class="chip" data-preset="all">All upcoming</button>
+        <span class="spacer"></span>
+        <button type="button" class="clear-link" id="clear">Clear filters</button>
+      </div>
+
+      <div class="bulk" id="bulk" role="region" aria-label="Bulk actions">
+        <span class="count" id="bulkCount"></span>
+        <span class="meta" id="bulkMeta"></span>
+        <span class="spacer"></span>
+        <button type="button" class="btn btn-ghost" id="bulkClear">Clear selection</button>
+        <button type="button" class="btn btn-primary" id="bulkPaid">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+          <span id="bulkPaidLabel">Mark as paid</span>
+        </button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Upcoming bookings</caption>
+          <thead>
+            <tr>
+              <th class="col-check"><input type="checkbox" id="selectAll" aria-label="Select all unpaid bookings shown"></th>
+              <th>Date &amp; time</th>
+              <th>Customer &amp; dog</th>
+              <th>Service</th>
+              <th>Groomer</th>
+              <th>Status</th>
+              <th><span class="visually-hidden">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="foot">
+        <span id="footCount"></span>
+        <span>Times shown in shop local time</span>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toastMsg"></span>
+  <button type="button" id="toastUndo">Undo</button>
+</div>
+
+<script>
+(function () {
+  const TODAY = new Date(2026, 11, 7); // Mon Dec 7, 2026 (mock "now")
+
+  const GROOMERS = {
+    maya:  { name: "Maya Chen",    color: "#2f6f62" },
+    jordan:{ name: "Jordan Ruiz",  color: "#8a5a9e" },
+    priya: { name: "Priya Patel",  color: "#c06a2b" },
+    sam:   { name: "Sam Okafor",   color: "#3d6fb0" }
+  };
+
+  const SERVICES = {
+    full:   { name: "Full groom",        price: 95 },
+    bath:   { name: "Bath & brush",      price: 55 },
+    puppy:  { name: "Puppy intro",       price: 45 },
+    nails:  { name: "Nail trim",         price: 20 },
+    deshed: { name: "De-shed treatment", price: 75 },
+    spa:    { name: "Spa package",       price: 120 }
+  };
+
+  // [dayOffset, "HH:MM", customer, phone, dog, breed, service, groomer, paid]
+  const RAW = [
+    [0, "08:30", "Hannah Lewis",    "(604) 555-0142", "Biscuit", "Goldendoodle",        "full",   "maya",   true],
+    [0, "09:00", "Marcus Bell",     "(604) 555-0178", "Juno",    "Border Collie",       "deshed", "jordan", false],
+    [0, "10:30", "Aiko Tanaka",     "(604) 555-0119", "Mochi",   "Shiba Inu",           "bath",   "priya",  false],
+    [0, "13:00", "Rachel Gomez",    "(604) 555-0163", "Pepper",  "Miniature Schnauzer", "full",   "maya",   false],
+    [0, "15:30", "Owen Fraser",     "(604) 555-0107", "Rocket",  "Jack Russell",        "nails",  "sam",    true],
+    [1, "09:00", "Lena Novak",      "(604) 555-0191", "Olive",   "Cavapoo",             "puppy",  "priya",  false],
+    [1, "11:00", "David Kim",       "(604) 555-0134", "Bear",    "Newfoundland",        "spa",    "jordan", true],
+    [1, "14:00", "Hannah Lewis",    "(604) 555-0142", "Maple",   "Golden Retriever",    "deshed", "maya",   false],
+    [2, "08:30", "Tom Whitaker",    "(604) 555-0155", "Winston", "English Bulldog",     "bath",   "sam",    false],
+    [2, "10:00", "Sofia Rossi",     "(604) 555-0186", "Luna",    "Poodle (Standard)",   "full",   "maya",   true],
+    [2, "13:30", "Grace Adeyemi",   "(604) 555-0127", "Kobe",    "Labrador",            "bath",   "jordan", false],
+    [3, "09:30", "Marcus Bell",     "(604) 555-0178", "Juno",    "Border Collie",       "nails",  "sam",    false],
+    [3, "12:00", "Elena Petrova",   "(604) 555-0113", "Teddy",   "Pomeranian",          "full",   "priya",  true],
+    [4, "10:00", "Chris Morgan",    "(604) 555-0149", "Ziggy",   "Australian Shepherd", "deshed", "jordan", false],
+    [4, "14:30", "Nadia Haddad",    "(604) 555-0172", "Coco",    "Bichon Frisé",        "spa",    "maya",   false],
+    [5, "09:00", "Ben Carter",      "(604) 555-0138", "Murphy",  "Cocker Spaniel",      "full",   "priya",  false],
+    [5, "11:30", "Aiko Tanaka",     "(604) 555-0119", "Mochi",   "Shiba Inu",           "nails",  "sam",    true],
+    [8, "10:00", "Isabel Moreno",   "(604) 555-0195", "Nacho",   "Chihuahua",           "puppy",  "priya",  false],
+    [8, "13:00", "Rachel Gomez",    "(604) 555-0163", "Pepper",  "Miniature Schnauzer", "bath",   "maya",   false],
+    [9, "09:30", "Liam O'Connor",   "(604) 555-0104", "Fergus",  "Scottish Terrier",    "full",   "jordan", true],
+    [10,"11:00", "Grace Adeyemi",   "(604) 555-0127", "Kobe",    "Labrador",            "deshed", "sam",    false],
+    [11,"15:00", "Sofia Rossi",     "(604) 555-0186", "Luna",    "Poodle (Standard)",   "spa",    "maya",   false],
+    [15,"10:30", "David Kim",       "(604) 555-0134", "Bear",    "Newfoundland",        "bath",   "jordan", false],
+    [17,"09:00", "Elena Petrova",   "(604) 555-0113", "Teddy",   "Pomeranian",          "nails",  "priya",  false]
+  ];
+
+  const bookings = RAW.map((r, i) => {
+    const d = addDays(TODAY, r[0]);
+    const [h, m] = r[1].split(":").map(Number);
+    d.setHours(h, m);
+    return { id: "BK-" + (2041 + i), date: d, customer: r[2], phone: r[3], dog: r[4], breed: r[5], service: r[6], groomer: r[7], paid: r[8] };
+  });
+
+  // ---------- helpers ----------
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function startOfDay(d) { const x = new Date(d); x.setHours(0,0,0,0); return x; }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+  function parseIso(s) { if (!s) return null; const [y,m,dd] = s.split("-").map(Number); return new Date(y, m-1, dd); }
+  const fmtDay = new Intl.DateTimeFormat("en-CA", { weekday: "long", month: "long", day: "numeric" });
+  const fmtShort = new Intl.DateTimeFormat("en-CA", { weekday: "short", month: "short", day: "numeric" });
+  const fmtTime = new Intl.DateTimeFormat("en-CA", { hour: "numeric", minute: "2-digit" });
+  const money = n => "$" + n.toLocaleString("en-CA");
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const initials = n => n.split(" ").map(p => p[0]).join("").slice(0,2);
+
+  // ---------- state ----------
+  const state = { q: "", groomer: "", from: iso(TODAY), to: iso(addDays(TODAY, 13)), paid: "all", selected: new Set() };
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    q: $("q"), groomer: $("groomer"), from: $("from"), to: $("to"), paidFilter: $("paidFilter"),
+    presets: $("presets"), clear: $("clear"), rows: $("rows"), selectAll: $("selectAll"),
+    bulk: $("bulk"), bulkCount: $("bulkCount"), bulkMeta: $("bulkMeta"), bulkPaid: $("bulkPaid"), bulkPaidLabel: $("bulkPaidLabel"), bulkClear: $("bulkClear"),
+    summary: $("summary"), footCount: $("footCount"), toast: $("toast"), toastMsg: $("toastMsg"), toastUndo: $("toastUndo")
+  };
+
+  Object.entries(GROOMERS).forEach(([k, g]) => {
+    const o = document.createElement("option"); o.value = k; o.textContent = g.name; els.groomer.appendChild(o);
+  });
+  els.from.min = iso(TODAY);
+  els.to.min = iso(TODAY);
+
+  // ---------- filtering ----------
+  function visible() {
+    const q = state.q.trim().toLowerCase();
+    const from = parseIso(state.from);
+    const to = parseIso(state.to);
+    const toEnd = to ? addDays(to, 1) : null;
+    return bookings
+      .filter(b => !state.groomer || b.groomer === state.groomer)
+      .filter(b => !from || b.date >= from)
+      .filter(b => !toEnd || b.date < toEnd)
+      .filter(b => state.paid === "all" || (state.paid === "paid") === b.paid)
+      .filter(b => !q || [b.customer, b.phone, b.dog].some(v => v.toLowerCase().includes(q)) || b.phone.replace(/\D/g,"").includes(q.replace(/\D/g,"") || "\u0000"))
+      .sort((a, b) => a.date - b.date);
+  }
+
+  // ---------- render ----------
+  function render() {
+    const list = visible();
+    const visibleIds = new Set(list.map(b => b.id));
+    // drop selections that are no longer visible or are already paid
+    [...state.selected].forEach(id => {
+      const b = bookings.find(x => x.id === id);
+      if (!visibleIds.has(id) || b.paid) state.selected.delete(id);
+    });
+
+    if (!list.length) {
+      els.rows.innerHTML = `<tr><td colspan="7"><div class="empty"><strong>No bookings match these filters</strong>Try widening the date range or clearing the search.</div></td></tr>`;
+    } else {
+      let html = "", lastDay = "";
+      list.forEach(b => {
+        const dayKey = iso(b.date);
+        if (dayKey !== lastDay) {
+          lastDay = dayKey;
+          const isToday = dayKey === iso(TODAY);
+          const isTomorrow = dayKey === iso(addDays(TODAY, 1));
+          const dayCount = list.filter(x => iso(x.date) === dayKey).length;
+          html += `<tr class="day-row"><td colspan="7">${fmtDay.format(b.date)}${isToday ? '<span class="today-tag">· Today</span>' : isTomorrow ? '<span class="today-tag">· Tomorrow</span>' : ""} <span class="secondary">· ${dayCount} booking${dayCount>1?"s":""}</span></td></tr>`;
+        }
+        const g = GROOMERS[b.groomer], s = SERVICES[b.service];
+        const sel = state.selected.has(b.id);
+        html += `<tr class="booking${sel ? " is-selected" : ""}" data-id="${b.id}">
+          <td class="col-check">${b.paid
+            ? `<input type="checkbox" disabled aria-label="${esc(b.customer)} already paid" title="Already paid">`
+            : `<input type="checkbox" class="row-check" ${sel ? "checked" : ""} aria-label="Select booking for ${esc(b.customer)}, ${esc(b.dog)}">`}</td>
+          <td data-col="time"><div class="time primary">${fmtTime.format(b.date)}</div><div class="secondary">${fmtShort.format(b.date)}</div></td>
+          <td data-col="customer"><div class="primary">${esc(b.customer)}</div><div class="secondary">${esc(b.dog)} · ${esc(b.breed)}</div></td>
+          <td data-col="service"><div class="service-line"><span>${esc(s.name)}</span> <span class="secondary price">${money(s.price)}</span></div></td>
+          <td data-col="groomer"><span class="groomer"><span class="avatar" style="background:${g.color}" aria-hidden="true">${initials(g.name)}</span>${esc(g.name)}</span></td>
+          <td data-col="status"><span class="badge ${b.paid ? "paid" : "unpaid"}">${b.paid ? "Paid" : "Unpaid"}</span></td>
+          <td data-col="action" class="row-action">${b.paid ? "" : `<button type="button" class="btn mark-one">Mark paid</button>`}</td>
+        </tr>`;
+      });
+      els.rows.innerHTML = html;
+    }
+
+    // select-all state (only unpaid rows are selectable)
+    const selectable = list.filter(b => !b.paid);
+    const selCount = state.selected.size;
+    els.selectAll.disabled = selectable.length === 0;
+    els.selectAll.checked = selectable.length > 0 && selCount === selectable.length;
+    els.selectAll.indeterminate = selCount > 0 && selCount < selectable.length;
+
+    // bulk bar
+    if (selCount) {
+      const total = [...state.selected].reduce((sum, id) => sum + SERVICES[bookings.find(b => b.id === id).service].price, 0);
+      els.bulk.classList.add("show");
+      els.bulkCount.textContent = `${selCount} selected`;
+      els.bulkMeta.textContent = `${money(total)} total`;
+      els.bulkPaidLabel.textContent = selCount === 1 ? "Mark as paid" : `Mark ${selCount} as paid`;
+    } else {
+      els.bulk.classList.remove("show");
+    }
+
+    // summary
+    const unpaid = list.filter(b => !b.paid);
+    const outstanding = unpaid.reduce((s, b) => s + SERVICES[b.service].price, 0);
+    els.summary.innerHTML = `<strong>${list.length}</strong> booking${list.length === 1 ? "" : "s"} · <strong>${unpaid.length}</strong> unpaid · <strong>${money(outstanding)}</strong> outstanding`;
+    els.footCount.textContent = `Showing ${list.length} of ${bookings.length} upcoming bookings`;
+
+    // sync controls
+    els.from.value = state.from; els.to.value = state.to;
+    els.paidFilter.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state.paid)));
+    const active = activePreset();
+    els.presets.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c.dataset.preset === active)));
+  }
+
+  // ---------- presets ----------
+  function presetRange(p) {
+    const t = TODAY;
+    switch (p) {
+      case "today": return [iso(t), iso(t)];
+      case "tomorrow": return [iso(addDays(t,1)), iso(addDays(t,1))];
+      case "week": { const dow = (t.getDay() + 6) % 7; return [iso(t), iso(addDays(t, 6 - dow))]; }
+      case "next14": return [iso(t), iso(addDays(t, 13))];
+      case "all": return [iso(t), ""];
+    }
+  }
+  function activePreset() {
+    return ["today","tomorrow","week","next14","all"].find(p => { const [f, to] = presetRange(p); return f === state.from && to === state.to; }) || "";
+  }
+
+  // ---------- mark paid ----------
+  let undoIds = [], toastTimer;
+  function markPaid(ids) {
+    ids = ids.filter(id => !bookings.find(b => b.id === id).paid);
+    if (!ids.length) return;
+    let total = 0;
+    ids.forEach(id => { const b = bookings.find(x => x.id === id); b.paid = true; total += SERVICES[b.service].price; state.selected.delete(id); });
+    undoIds = ids;
+    render();
+    showToast(`${ids.length} booking${ids.length > 1 ? "s" : ""} marked as paid · ${money(total)}`);
+  }
+  function showToast(msg) {
+    els.toastMsg.textContent = msg;
+    els.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => els.toast.classList.remove("show"), 6000);
+  }
+  els.toastUndo.addEventListener("click", () => {
+    undoIds.forEach(id => { bookings.find(b => b.id === id).paid = false; });
+    undoIds = [];
+    els.toast.classList.remove("show");
+    render();
+  });
+
+  // ---------- events ----------
+  els.q.addEventListener("input", e => { state.q = e.target.value; render(); });
+  els.groomer.addEventListener("change", e => { state.groomer = e.target.value; render(); });
+  els.from.addEventListener("change", e => {
+    state.from = e.target.value;
+    if (state.to && state.from && state.to < state.from) state.to = state.from;
+    render();
+  });
+  els.to.addEventListener("change", e => {
+    state.to = e.target.value;
+    if (state.to && state.from && state.to < state.from) state.from = state.to;
+    render();
+  });
+  els.paidFilter.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    state.paid = b.dataset.v; render();
+  });
+  els.presets.addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    [state.from, state.to] = presetRange(c.dataset.preset); render();
+  });
+  els.clear.addEventListener("click", () => {
+    state.q = ""; els.q.value = ""; state.groomer = ""; els.groomer.value = "";
+    state.paid = "all"; [state.from, state.to] = presetRange("all");
+    render();
+  });
+  els.rows.addEventListener("change", e => {
+    if (!e.target.classList.contains("row-check")) return;
+    const id = e.target.closest("tr").dataset.id;
+    e.target.checked ? state.selected.add(id) : state.selected.delete(id);
+    render();
+  });
+  els.rows.addEventListener("click", e => {
+    const btn = e.target.closest(".mark-one");
+    if (btn) markPaid([btn.closest("tr").dataset.id]);
+  });
+  els.selectAll.addEventListener("change", e => {
+    const selectable = visible().filter(b => !b.paid);
+    state.selected = e.target.checked ? new Set(selectable.map(b => b.id)) : new Set();
+    render();
+  });
+  els.bulkClear.addEventListener("click", () => { state.selected.clear(); render(); });
+  els.bulkPaid.addEventListener("click", () => markPaid([...state.selected]));
+
+  render();
+})();
+</script>
+</body>
+</html>

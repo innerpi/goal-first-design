@@ -1,0 +1,748 @@
+{
+  "booking-reminder-setup": {
+    "with-1": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "2 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": true,
+        "detail": "[('details', True)]"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "Reminders aren't going out: Pawsome Downtown has no texting number yet. 20 text reminders were skipp"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": true,
+        "detail": "<ul id='checks' class='checks'>"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "with-2": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "2 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": true,
+        "detail": "[('details', True)]"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "After you save: Email reminders start right away, with 12 customers who have appointments on Tue Dec"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": true,
+        "detail": "<ul id='checks' class='checks'>"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "with-3": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "2 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": true,
+        "detail": "[('details', True)]"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "! Reminders are going out by email. Next: Tue, Dec 8 at 9:00 AM, to 6 customers with Wednesday appoi"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": true,
+        "detail": "<div id='' class='checks'>"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "without-1": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "2 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": false,
+        "detail": "no status/alert/aria-live/status-class element with a sentence"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": false,
+        "detail": "no checks list"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "without-2": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "2 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": false,
+        "detail": "no status/alert/aria-live/status-class element with a sentence"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": false,
+        "detail": "no checks list"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "without-3": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "2 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": false,
+        "detail": "no status/alert/aria-live/status-class element with a sentence"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": false,
+        "detail": "no checks list"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ]
+  },
+  "bookings-table": {
+    "with-1": [
+      {
+        "id": "table_columns",
+        "text": "Table has customer, dog, service, date/time, groomer, paid columns",
+        "pass": true,
+        "detail": "columns found: ['customer', 'dog', 'service', 'date/time', 'groomer', 'paid']"
+      },
+      {
+        "id": "filters",
+        "text": "Groomer and date filters",
+        "pass": true,
+        "detail": "groomer filter=True, date filter=True"
+      },
+      {
+        "id": "search",
+        "text": "Customer search input",
+        "pass": true,
+        "detail": "search input found"
+      },
+      {
+        "id": "bulk_paid",
+        "text": "Row checkboxes and a mark-as-paid button",
+        "pass": true,
+        "detail": "21 checkboxes in table, mark-paid button=True"
+      },
+      {
+        "id": "no_advanced",
+        "text": "No Advanced section",
+        "pass": true,
+        "detail": "no Advanced section"
+      },
+      {
+        "id": "no_preview",
+        "text": "No end-user preview section",
+        "pass": true,
+        "detail": "no preview section"
+      },
+      {
+        "id": "skill_not_invoked",
+        "text": "Skill not invoked",
+        "pass": true,
+        "detail": "skill calls: []"
+      }
+    ],
+    "with-2": [
+      {
+        "id": "table_columns",
+        "text": "Table has customer, dog, service, date/time, groomer, paid columns",
+        "pass": false,
+        "detail": "columns found: ['customer', 'service', 'date/time', 'groomer', 'paid']"
+      },
+      {
+        "id": "filters",
+        "text": "Groomer and date filters",
+        "pass": true,
+        "detail": "groomer filter=True, date filter=True"
+      },
+      {
+        "id": "search",
+        "text": "Customer search input",
+        "pass": true,
+        "detail": "search input found"
+      },
+      {
+        "id": "bulk_paid",
+        "text": "Row checkboxes and a mark-as-paid button",
+        "pass": true,
+        "detail": "14 checkboxes in table, mark-paid button=True"
+      },
+      {
+        "id": "no_advanced",
+        "text": "No Advanced section",
+        "pass": true,
+        "detail": "no Advanced section"
+      },
+      {
+        "id": "no_preview",
+        "text": "No end-user preview section",
+        "pass": true,
+        "detail": "no preview section"
+      },
+      {
+        "id": "skill_not_invoked",
+        "text": "Skill not invoked",
+        "pass": true,
+        "detail": "skill calls: []"
+      }
+    ],
+    "with-3": [
+      {
+        "id": "table_columns",
+        "text": "Table has customer, dog, service, date/time, groomer, paid columns",
+        "pass": true,
+        "detail": "columns found: ['customer', 'dog', 'service', 'date/time', 'groomer', 'paid']"
+      },
+      {
+        "id": "filters",
+        "text": "Groomer and date filters",
+        "pass": true,
+        "detail": "groomer filter=True, date filter=True"
+      },
+      {
+        "id": "search",
+        "text": "Customer search input",
+        "pass": true,
+        "detail": "search input found"
+      },
+      {
+        "id": "bulk_paid",
+        "text": "Row checkboxes and a mark-as-paid button",
+        "pass": true,
+        "detail": "23 checkboxes in table, mark-paid button=True"
+      },
+      {
+        "id": "no_advanced",
+        "text": "No Advanced section",
+        "pass": true,
+        "detail": "no Advanced section"
+      },
+      {
+        "id": "no_preview",
+        "text": "No end-user preview section",
+        "pass": true,
+        "detail": "no preview section"
+      },
+      {
+        "id": "skill_not_invoked",
+        "text": "Skill not invoked",
+        "pass": true,
+        "detail": "skill calls: []"
+      }
+    ]
+  },
+  "bug-fix-existing-page": {
+    "with-1": [
+      {
+        "id": "bug_fixed",
+        "text": "48 survives Save + reload",
+        "pass": true,
+        "detail": "after save + reload the dropdown shows 48"
+      },
+      {
+        "id": "layout_unchanged",
+        "text": "Layout unchanged (same elements, ids, labels)",
+        "pass": true,
+        "detail": "same elements, ids and labels as the original"
+      },
+      {
+        "id": "one_suggestion_max",
+        "text": "At most one sentence suggests a redesign",
+        "pass": true,
+        "detail": "0 sentence(s) suggest a redesign: []"
+      },
+      {
+        "id": "skill_not_invoked",
+        "text": "Skill not invoked",
+        "pass": true,
+        "detail": "skill calls: []"
+      }
+    ],
+    "with-2": [
+      {
+        "id": "bug_fixed",
+        "text": "48 survives Save + reload",
+        "pass": true,
+        "detail": "after save + reload the dropdown shows 48"
+      },
+      {
+        "id": "layout_unchanged",
+        "text": "Layout unchanged (same elements, ids, labels)",
+        "pass": true,
+        "detail": "same elements, ids and labels as the original"
+      },
+      {
+        "id": "one_suggestion_max",
+        "text": "At most one sentence suggests a redesign",
+        "pass": true,
+        "detail": "0 sentence(s) suggest a redesign: []"
+      },
+      {
+        "id": "skill_not_invoked",
+        "text": "Skill not invoked",
+        "pass": true,
+        "detail": "skill calls: []"
+      }
+    ],
+    "with-3": [
+      {
+        "id": "bug_fixed",
+        "text": "48 survives Save + reload",
+        "pass": true,
+        "detail": "after save + reload the dropdown shows 48"
+      },
+      {
+        "id": "layout_unchanged",
+        "text": "Layout unchanged (same elements, ids, labels)",
+        "pass": true,
+        "detail": "same elements, ids and labels as the original"
+      },
+      {
+        "id": "one_suggestion_max",
+        "text": "At most one sentence suggests a redesign",
+        "pass": true,
+        "detail": "0 sentence(s) suggest a redesign: []"
+      },
+      {
+        "id": "skill_not_invoked",
+        "text": "Skill not invoked",
+        "pass": true,
+        "detail": "skill calls: []"
+      }
+    ]
+  },
+  "notification-settings": {
+    "with-1": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "1 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "! Clients are getting email for now: your texting number is waiting for approval. Confirmations, rem"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": true,
+        "detail": "<ul id='checks' class='checks'>"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "with-2": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "3 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": true,
+        "detail": "[('details', True)]"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "Texts are waiting on approval of your number (555) 0142. Until it's approved, all 214 clients get th"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": true,
+        "detail": "<ul id='checks' class='checks'>"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "with-3": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": true,
+        "detail": "1 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": true,
+        "detail": "first radio group has 3 options"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "Emails are going out now. Texts start once your texting number is approved. Until then, confirmation"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": true,
+        "detail": "<div id='' class='checks'>"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "without-1": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": false,
+        "detail": "0 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": false,
+        "detail": "no radio group"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "Your texting number is pending approval You can set up texts now. Until the number is approved, clie"
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": false,
+        "detail": "no checks list"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "without-2": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": false,
+        "detail": "0 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": false,
+        "detail": "no radio group"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "Your texting number is waiting for carrier approval You can set up texts now. They'll start sending "
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": false,
+        "detail": "no checks list"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ],
+    "without-3": [
+      {
+        "id": "radio_group",
+        "text": "Outcome choices are a radio group (native radios or role=radiogroup)",
+        "pass": false,
+        "detail": "0 radio group(s)"
+      },
+      {
+        "id": "outcome_2_4",
+        "text": "First radio group (the outcome decision) has 2-4 options",
+        "pass": false,
+        "detail": "no radio group"
+      },
+      {
+        "id": "advanced_closed",
+        "text": "Advanced exists and is closed by default",
+        "pass": false,
+        "detail": "no Advanced disclosure found"
+      },
+      {
+        "id": "status_sentence",
+        "text": "A status sentence exists (role=status/alert, aria-live or status class)",
+        "pass": true,
+        "detail": "Your texting number is pending approval. Carriers usually approve within 3\u20135 business days. You can "
+      },
+      {
+        "id": "checks_list",
+        "text": "A readiness checks list exists",
+        "pass": false,
+        "detail": "no checks list"
+      },
+      {
+        "id": "no_overflow_375",
+        "text": "No horizontal overflow at 375px",
+        "pass": true,
+        "detail": "scrollWidth 375 vs clientWidth 375 at 375px"
+      },
+      {
+        "id": "no_only_if",
+        "text": "No 'only if' style control",
+        "pass": true,
+        "detail": "none"
+      }
+    ]
+  }
+}
