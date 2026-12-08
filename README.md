@@ -4,7 +4,7 @@
 
 By Dan Goneau · MIT License · [Showcase and live demo](https://innerpi.github.io/goal-first-design/)
 
-![The redesigned Texts tab: a row of three buttons for how the text goes out, then three outcome cards, one selected and one greyed out with a Make album public link](docs/images/hero-20261207-2153.png)
+![The redesigned Texts tab: a row of three buttons for how the text goes out, then three outcome cards, one selected and one greyed out with a Make album public link](docs/images/hero-20261207-2209.png)
 
 ## What it does
 
@@ -35,9 +35,11 @@ The case study is the Texts tab in [boothroll.com](https://boothroll.com), which
 
 | Desktop | Phone (375px) |
 |---|---|
-| <img src="docs/images/after-desktop-20261207-2153.png" alt="The redesigned Texts tab at desktop width" width="520"> | <img src="docs/images/after-phone-20261207-2153.png" alt="The redesigned Texts tab at phone width, with cards as compact rows" width="220"> |
+| <a href="docs/images/after-desktop-20261207-2209.png"><img src="docs/images/after-first-screen-20261207-2209.png" alt="First screen of the redesigned Texts tab at desktop width: the on-hold status, the timeline, the how-it-goes-out choice and the three outcome cards" width="520"></a> | <a href="docs/images/after-phone-20261207-2209.png"><img src="docs/images/after-phone-first-screen-20261207-2209.png" alt="First screen of the redesigned Texts tab at phone width" width="220"></a> |
 
-[Open the live mockup](https://innerpi.github.io/goal-first-design/mockup.html): it opens on hold because the album is private, offers **Send the review text instead** as the main fix and **Make album public…** (which asks first), and greys out one option. Any unsaved change shows an "After you save" line under the status.
+Click either image for the full page.
+
+[Open the live mockup](https://innerpi.github.io/goal-first-design/mockup.html): it opens on hold because the album is private, offers **Switch to the review text** as the main fix and **Make album public…** (which asks first), and greys out one option. Any unsaved change shows an "After you save" line under the status.
 
 ## The six parts
 
@@ -158,7 +160,7 @@ goal-first-design/              The skill (this folder is what gets installed)
     accessibility.md            Keyboard, screen reader, contrast, touch
     mockups.md                  How to build and check a clickable mockup
   examples/
-    texts-tab-mockup-20261207-2153.html   The worked example
+    texts-tab-mockup-20261207-2209.html   The worked example
 docs/                           The showcase site (GitHub Pages)
   archive/                      Earlier versions of the worked example
 scripts/sync-mockup.sh          Copies the newest example to docs/mockup.html
@@ -168,7 +170,7 @@ install.sh                      One-line installer
 
 ## How it was tested
 
-Every test ran Claude Code headless (`claude -p`) in a fresh project with the skill installed, 3 runs per case. Timed-out runs are reported separately, not counted as passes.
+Every test ran Claude Code headless (`claude -p`) in a fresh project, with and without the skill installed, 3 runs per case. Timed-out runs are reported separately, not counted as passes.
 
 | Test | Result |
 |---|---|
@@ -177,7 +179,7 @@ Every test ran Claude Code headless (`claude -p`) in a fresh project with the sk
 | Blind grading of those pages by a separate agent that did not know which used the skill | 8.8 out of 10 with the skill, 5.3 without |
 | Should not apply: a bookings table and a bug fix | Skill never used. The bug fix kept the layout. |
 
-Limits: the samples are small (3 runs each), the grader is the same model and its rubric mirrors the skill, the trigger runs loaded only project-level skills, and in all 3 API-keys runs Claude read SKILL.md without invoking it. Details, raw results and every page the agents built: [`evals/RESULTS-20261207-2141.md`](evals/RESULTS-20261207-2141.md).
+Limits: the samples are small (3 runs each), the grader is the same model and its rubric mirrors the skill, the trigger runs loaded only project-level skills, and in all 3 API-keys runs Claude read SKILL.md without invoking it. The behaviour tests and grading ran on an earlier draft of the skill body, and every page built with the skill contained the phrase "There are 3 options", from a rule since removed, so the grader may have been able to tell those pages apart. Details, raw results and every page the agents built: [`evals/RESULTS-20261207-2141.md`](evals/RESULTS-20261207-2141.md).
 
 ## Credits
 
