@@ -4,7 +4,7 @@
 
 By Dan Goneau · MIT License · [Showcase and live demo](https://innerpi.github.io/goal-first-design/)
 
-![The redesigned Texts tab: status at the top, then numbered sections, choice cards, a live preview and checks](docs/images/after-desktop-20261207-1115.png)
+![The redesigned Texts tab: a compact "how it goes out" choice, then three outcome cards, one selected and one greyed out with a fix link](docs/images/hero-20261207-2055.png)
 
 ## What it does
 
@@ -31,13 +31,13 @@ The case study is the Texts tab in [boothroll.com](https://boothroll.com), which
 |---|---|
 | <img src="docs/images/before-automatic-tab-blurred-20261207-1115.png" alt="The old Automatic tab: a long list of checkboxes and dropdowns, each marked Business default" width="420"> | <img src="docs/images/before-this-event-tab-20261207-1115.png" alt="The old This event tab: only the event name and a Create event button" width="420"> |
 
-**After:** one page. A status sentence and timeline at the top. Then four numbered sections: how the text goes out, what it does (three choice cards, each showing the guest's path), what guests will see (a live preview with checks beside it), and when. Rare settings sit in a closed Advanced section.
+**After:** one page. A status sentence and timeline at the top, with a fix button when something is blocking the send. Then four numbered sections: a compact choice of how the text goes out, what it does (three big outcome cards, each showing the guest's path), what guests will see (a live preview with checks beside it), and when. Rare settings sit in a closed Advanced section.
 
 | Desktop | Phone (375px) |
 |---|---|
-| <img src="docs/images/after-desktop-20261207-1115.png" alt="The redesigned Texts tab at desktop width" width="520"> | <img src="docs/images/after-phone-20261207-1115.png" alt="The redesigned Texts tab at phone width, with cards stacked" width="220"> |
+| <img src="docs/images/after-desktop-20261207-2055.png" alt="The redesigned Texts tab at desktop width" width="520"> | <img src="docs/images/after-phone-20261207-2055.png" alt="The redesigned Texts tab at phone width, with cards as compact rows" width="220"> |
 
-[Open the live mockup](https://innerpi.github.io/goal-first-design/mockup.html) and click the cards. The preview, checks and status sentence change with each choice.
+[Open the live mockup](https://innerpi.github.io/goal-first-design/mockup.html). It starts with a real problem: the album is private, so the saved choice is on hold. Press **Make album public**, then click the cards. The preview, checks and status sentence change with each choice.
 
 ## The six parts
 
@@ -130,7 +130,7 @@ You need [Claude Code](https://claude.com/claude-code). Skills live in `~/.claud
 curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/install.sh | bash
 ```
 
-The installer downloads the skill into `~/.claude/skills/goal-first-design`. If you already have a copy, it moves the old one aside with a date in its name instead of deleting it.
+The installer downloads the tagged release into `~/.claude/skills/goal-first-design`. If you already have a copy, it moves the old one to `~/.claude/skill-backups/` with a date in its name instead of deleting it. To install the latest unreleased version, run it with `GOAL_FIRST_REF=main`.
 
 **Manual copy:**
 
@@ -158,25 +158,26 @@ goal-first-design/              The skill (this folder is what gets installed)
     accessibility.md            Keyboard, screen reader, contrast, touch
     mockups.md                  How to build and check a clickable mockup
   examples/
-    texts-tab-mockup-20261207-1115.html   The worked example
+    texts-tab-mockup-20261207-2055.html   The worked example
 docs/                           The showcase site (GitHub Pages)
+  archive/                      Earlier versions of the worked example
+scripts/sync-mockup.sh          Copies the newest example to docs/mockup.html
 evals/                          Test prompts and trigger tests
 install.sh                      One-line installer
 ```
 
 ## How it was tested
 
-The skill was tested with fresh Claude agents that had never seen it, on pages where it should apply and pages where it should not.
+Every test ran Claude Code headless (`claude -p`) in a fresh project with the skill installed, 3 runs per case. Timed-out runs are reported separately, not counted as passes.
 
-| Test | Should apply? | Result |
-|---|---|---|
-| Notification settings page | Yes | Used the skill. Pass. |
-| Booking-reminder setup | Yes | Used the skill. Pass. |
-| Bookings table | No | Did not use it. Pass. |
-| Bug fix on a settings page | No | Did not use it. Two-line fix, layout untouched. Pass. |
-| Trigger test: 12 real requests, skill installed in Claude Code | 6 yes, 6 no | 12 of 12 correct |
+| Test | Result |
+|---|---|
+| Trigger: 18 requests, including 6 near-misses such as an API keys page and an owner's own email alerts | 18 of 18 correct, 54 of 54 runs |
+| Behaviour: notification settings and booking reminders, checked against 7 written assertions | 40 of 42 with the skill, 21 of 42 without |
+| Blind grading of those pages by a separate agent that did not know which used the skill | 8.8 out of 10 with the skill, 5.3 without |
+| Should not apply: a bookings table and a bug fix | Skill never used. The bug fix kept the layout. |
 
-Details and the agents' actual mockups: [`evals/RESULTS.md`](evals/RESULTS.md).
+The results file also lists what these tests do not prove, such as small samples and a grader that is the same model. Details, raw results and every page the agents built: [`evals/RESULTS-20261207-2141.md`](evals/RESULTS-20261207-2141.md).
 
 ## Credits
 

@@ -7,7 +7,8 @@
 <meta name="description" content="A design method and Claude Code skill for admin and settings pages that lead with the decision that changes what a guest, staff member or customer gets. By Dan Goneau.">
 <meta property="og:title" content="Goal-first design">
 <meta property="og:description" content="Admin and settings pages that start with what the user wants to happen. A Claude Code skill by Dan Goneau.">
-<meta property="og:image" content="https://innerpi.github.io/goal-first-design/images/after-desktop-20261207-1115.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:image" content="https://innerpi.github.io/goal-first-design/images/hero-20261207-2055.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@400;500&display=swap" rel="stylesheet">
@@ -50,7 +51,7 @@ code,kbd{font-family:var(--mono);font-size:.88em;background:var(--code);border:1
 .shell{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1320px;margin:0 auto}
 .side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 20px 28px 28px;border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px;color:var(--ink);text-decoration:none}
-.mark{width:26px;height:26px;border-radius:7px;background:var(--ink);display:grid;place-items:center}
+.mark{width:26px;height:26px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center}
 .ver{font:500 12px var(--mono);color:var(--ink3);margin:0 0 24px 36px}
 .toc{list-style:none;margin:0;padding:0;font-size:14px}
 .toc li{margin:0}
@@ -95,13 +96,16 @@ p{margin:0 0 16px}
 figure{margin:24px 0 32px}
 figcaption{font-size:13px;color:var(--ink3);margin-top:10px}
 .frame{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2);box-shadow:var(--shadow)}
-.ba{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.ba{display:grid;gap:16px}
 .tag{display:inline-block;font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:10px}
 .tag.before{background:var(--bad-bg);color:var(--bad)}
 .tag.after{background:var(--ok-bg);color:var(--ok)}
 .scroll-shot{max-height:620px;overflow:auto}
-.findings{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:8px 0 24px;padding:0;list-style:none}
+a.frame{display:block}
+.frame img{width:100%}
+.findings{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 24px;padding:0;list-style:none}
 .findings li{border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14.5px;color:var(--ink2);background:var(--bg)}
+:is(.findings,.edges,.results)>:last-child:nth-child(odd){grid-column:1/-1}
 .findings b{display:block;font:500 12px var(--mono);color:var(--bad);margin-bottom:4px}
 
 /* demo */
@@ -140,10 +144,10 @@ td:first-child{font-weight:500;width:34%}
 .yes{background:var(--ok-bg);color:var(--ok)} .no{background:var(--bad-bg);color:var(--bad)} .part-fit{background:var(--warn-bg);color:var(--warn)}
 
 /* edge cases */
-.edges{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:16px}
+.edges{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .edge{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg)}
 .edge .c{font:500 12px var(--mono);color:var(--accent)}
-.edge h4{margin:2px 0 6px;font:600 15px var(--sans)}
+.edge h3{margin:2px 0 6px;font:600 15px var(--sans)}
 .edge p{margin:0;font-size:14px;color:var(--ink2)}
 .group-label{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin:28px 0 0}
 
@@ -165,21 +169,21 @@ td:first-child{font-weight:500;width:34%}
 /* sources */
 .sources{list-style:none;padding:0;margin:16px 0;display:grid;gap:12px}
 .sources li{border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.sources h4{margin:0 0 4px;font:600 15px var(--sans)}
+.sources h3{margin:0 0 4px;font:600 15px var(--sans)}
 .sources p{margin:0 0 6px;font-size:14.5px;color:var(--ink2)}
 .sources cite{font-style:normal;font-size:13px;color:var(--ink3)}
 
 /* install */
-pre{margin:0;overflow-x:auto;font:14px/1.6 var(--mono);color:var(--ink)}
-.codeblock{position:relative;border:1px solid var(--line);border-radius:10px;background:var(--code);padding:16px 18px;margin:12px 0 20px}
-.copy{position:absolute;top:10px;right:10px;border:1px solid var(--line2);background:var(--bg);color:var(--ink2);font:500 12px var(--sans);border-radius:6px;padding:5px 9px;cursor:pointer}
-.codeblock pre{padding-right:64px}
+.codeblock{border:1px solid var(--line);border-radius:10px;background:var(--code);margin:12px 0 20px}
+.code-head{display:flex;justify-content:space-between;align-items:center;padding:6px 8px 6px 16px;border-bottom:1px solid var(--line);font:500 12px var(--mono);color:var(--ink3)}
+.copy{border:1px solid var(--line2);background:var(--bg);color:var(--ink2);font:500 12px var(--sans);border-radius:6px;padding:4px 9px;cursor:pointer}
+pre{margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 var(--mono);color:var(--ink)}
 
 /* tests */
-.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:16px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
 .result{border:1px solid var(--line);border-radius:10px;padding:16px}
 .result .k{font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink3)}
-.result h4{margin:4px 0 6px;font:600 15px var(--sans)}
+.result h3{margin:4px 0 6px;font:600 15px var(--sans)}
 .result p{margin:0;font-size:14px;color:var(--ink2)}
 .pass{color:var(--ok);font-weight:600}
 
@@ -196,7 +200,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
   main{padding:0 16px 64px}
 }
 @media (max-width:720px){
-  .ba,.trade,.uses{grid-template-columns:1fr}
+  .trade,.uses,.findings,.edges,.results{grid-template-columns:1fr}
   .part{grid-template-columns:1fr}
   .part img{max-width:320px}
   .hero{padding-top:40px}
@@ -205,6 +209,8 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
   .demo{padding:10px}
   .demo iframe{height:720px}
   .prompt{flex-direction:column;align-items:flex-start}
+  table,tbody,tr,td{display:block;min-width:0} thead{display:none}
+  td{border:0} td:first-child{width:auto;padding-bottom:0} tr{border-bottom:1px solid var(--line)} tr:last-child{border-bottom:0}
 }
 </style>
 </head>
@@ -213,10 +219,10 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
 <div class="shell">
   <aside class="side" aria-label="Contents">
     <a class="brand" href="#top">
-      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="#fff"/></svg></span>
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></span>
       Goal-first design
     </a>
-    <p class="ver">v1.0.0 · Dec 2026</p>
+    <p class="ver">v1.1.0 · Dec 2026</p>
     <nav>
       <ol class="toc">
         <li><a href="#overview"><span class="n">01</span>Overview</a></li>
@@ -247,7 +253,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <p class="lede">Settings pages usually ask owners to configure a system. A goal-first page asks what they want to happen to their customer, shows what will actually happen, and checks what is ready before anyone hits Save.</p>
       <dl class="meta">
         <div><dt>Author</dt><dd>Dan Goneau</dd></div>
-        <div><dt>Version</dt><dd>1.0.0</dd></div>
+        <div><dt>Version</dt><dd>1.1.0</dd></div>
         <div><dt>Applies to</dt><dd>Admin, settings, setup</dd></div>
         <div><dt>License</dt><dd>MIT</dd></div>
       </dl>
@@ -284,31 +290,31 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <div class="ba">
         <figure>
           <span class="tag before">Before</span>
-          <div class="frame scroll-shot" tabindex="0" aria-label="Before screenshot, scrollable">
+          <a class="frame" href="images/before-automatic-tab-blurred-20261207-1115.png">
             <img src="images/before-automatic-tab-blurred-20261207-1115.png" alt="The old Automatic tab: a log of skipped sends, then a long list of checkboxes and dropdowns, each labelled Business default" width="1020" height="1912" loading="lazy">
-          </div>
-          <figcaption>The old "Automatic" tab: 15 equal-weight controls. A second tab, "This event", held only the event name.</figcaption>
+          </a>
+          <figcaption>The old "Automatic" tab: 15 equal-weight controls. A second tab, "This event", held only the event name. <a href="images/before-automatic-tab-blurred-20261207-1115.png">Open full size</a></figcaption>
         </figure>
         <figure>
           <span class="tag after">After</span>
-          <div class="frame scroll-shot" tabindex="0" aria-label="After screenshot, scrollable">
-            <img src="images/after-desktop-20261207-1115.png" alt="The redesigned Texts tab: a status sentence and timeline, then numbered sections with choice cards, a preview of the text and the page it opens, checks, timing and a closed Advanced section" width="1600" height="2677" loading="lazy">
-          </div>
-          <figcaption>One page. Status at the top, then how, what, what guests see, and when. Rare settings closed in Advanced.</figcaption>
+          <a class="frame" href="images/after-desktop-20261207-2055.png">
+            <img src="images/after-desktop-20261207-2055.png" alt="The redesigned Texts tab: a status sentence and timeline, then numbered sections with choice cards, a preview of the text and the page it opens, checks, timing and a closed Advanced section" width="2200" height="3817" loading="lazy">
+          </a>
+          <figcaption>One page. Status at the top, then how, what, what guests see, and when. Rare settings closed in Advanced. <a href="images/after-desktop-20261207-2055.png">Open full size</a></figcaption>
         </figure>
       </div>
       <figure>
         <span class="tag after">After · Phone, 375px</span>
         <div class="frame" style="max-width:300px">
-          <div class="scroll-shot" tabindex="0" aria-label="Phone screenshot, scrollable"><img src="images/after-phone-20261207-1115.png" alt="The redesigned Texts tab at phone width with cards stacked into full-width rows" width="750" height="8416" loading="lazy"></div>
+          <div class="scroll-shot" tabindex="0" role="region" aria-label="Phone screenshot, scrollable"><img src="images/after-phone-20261207-2055.png" alt="The redesigned Texts tab at phone width with cards stacked into full-width rows" width="750" height="5293" loading="lazy"></div>
         </div>
-        <figcaption>At phone width the cards stack, the timeline scrolls inside its box, and the page never scrolls sideways.</figcaption>
+        <figcaption>At phone width the cards become compact rows, the two previews sit side by side, the timeline shows only the last and next send, and Save stays in reach. <a href="images/after-phone-20261207-2055.png">Open full size</a></figcaption>
       </figure>
     </section>
 
     <section id="demo" aria-labelledby="h-demo">
       <div class="sec-head"><span class="sec-num">03</span><h2 id="h-demo">Live mockup</h2></div>
-      <div class="col"><p class="intro">This is the actual mockup, not a picture of it. The album is private, so two options are greyed out with a reason, one check shows a problem, and the status sentence says what to do. Pick a different way to send, open Advanced, or use the arrow keys on the cards.</p></div>
+      <div class="col"><p class="intro">This is the actual mockup, not a picture of it. The album is private, so the saved choice is on hold, one option is greyed out with a reason and a fix link, and the status sentence says what to do. Press Make album public to unlock every card, then pick a card and watch the preview, checks and status change. Try "Don't text" too.</p></div>
       <div class="demo-bar">
         <div class="seg" role="group" aria-label="Preview width">
           <button type="button" aria-pressed="true" data-w="desktop">Desktop</button>
@@ -319,7 +325,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <div class="demo" id="demoFrame">
         <iframe src="mockup.html" title="Interactive mockup of the redesigned Texts tab" loading="lazy"></iframe>
       </div>
-      <p class="hint">Sample data. The business name and email are placeholders, and the event name is a sample.</p>
+      <p class="hint">Sample data. The event name, counts and email are samples.</p>
     </section>
 
     <section id="parts" aria-labelledby="h-parts">
@@ -335,7 +341,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
         <article class="part">
           <img src="images/parts/p2-choice-cards.svg" alt="Three choice cards, one selected, one greyed out with a fix link" width="320" height="180">
           <div><h3><span class="code">P2</span>Choice cards for the main decision</h3>
-            <p>Each card has an icon, a short title, a one-line promise and the end user's path ("A text with a link → How was the booth? → Great → Google review"). "There are 3 options" sits above the row. One row of big cards per page.</p>
+            <p>Each card has an icon, a short title, a one-line promise and the end user's path ("Text → Opens the album → Saves photos"). One row of big cards per page.</p>
             <div class="uses"><div class="u"><b>Use</b>2 to 4 options with different outcomes for the end user.</div><div class="s"><b>Skip</b>5+ options, wording-only differences, or a plain on/off.</div></div></div>
         </article>
         <article class="part">
@@ -402,29 +408,29 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <div class="col"><p class="intro">Each of these came from trying to break the rule: an adversarial review of the first draft, run before the rule was written down.</p></div>
       <p class="group-label">Structure</p>
       <div class="edges">
-        <div class="edge"><span class="c">E1</span><h4>A choice inside a choice</h4><p>Show the follow-up under the chosen card, as a normal control. Never cards inside cards.</p></div>
-        <div class="edge"><span class="c">E2</span><h4>Two equally big decisions</h4><p>Two numbered sections in the order people think of them. Big cards for at most one.</p></div>
-        <div class="edge"><span class="c">E3</span><h4>Defaults vs one item</h4><p>Same layout at both levels. Name the level in the title. Mark only what differs.</p></div>
-        <div class="edge"><span class="c">E4</span><h4>Power users</h4><p>No Next buttons, no "Are you sure?" on routine changes, Save always reachable, keyboard end to end.</p></div>
-        <div class="edge"><span class="c">E5</span><h4>Very long pages</h4><p>Past two screen heights, move rare settings to Advanced or split. Status stays on top.</p></div>
-        <div class="edge"><span class="c">E6</span><h4>Used by habit</h4><p>No outcome to show and no decision to explain means a plain form is correct.</p></div>
-        <div class="edge"><span class="c">E7</span><h4>Card paths too long</h4><p>Past about four steps, simplify the options before shrinking the text.</p></div>
+        <div class="edge"><span class="c">E1</span><h3>A choice inside a choice</h3><p>Show the follow-up under the chosen card, as a normal control. Never cards inside cards.</p></div>
+        <div class="edge"><span class="c">E2</span><h3>Two equally big decisions</h3><p>Two numbered sections in the order people think of them. Big cards for at most one.</p></div>
+        <div class="edge"><span class="c">E3</span><h3>Defaults vs one item</h3><p>Same layout at both levels. Name the level in the title. Mark only what differs.</p></div>
+        <div class="edge"><span class="c">E4</span><h3>Power users</h3><p>No Next buttons, no "Are you sure?" on routine changes, Save always reachable, keyboard end to end.</p></div>
+        <div class="edge"><span class="c">E5</span><h3>Very long pages</h3><p>Past two screen heights, move rare settings to Advanced or split. Status stays on top.</p></div>
+        <div class="edge"><span class="c">E6</span><h3>Used by habit</h3><p>No outcome to show and no decision to explain means a plain form is correct.</p></div>
+        <div class="edge"><span class="c">E7</span><h3>Card paths too long</h3><p>Past about four steps, simplify the options before shrinking the text.</p></div>
       </div>
       <p class="group-label">States</p>
       <div class="edges">
-        <div class="edge"><span class="c">E8</span><h4>Empty state</h4><p>Defaults already chosen, and a sentence saying what happens if they save now.</p></div>
-        <div class="edge"><span class="c">E9</span><h4>Loading</h4><p>Keep the layout. Placeholders inside cards and preview. No jumping content.</p></div>
-        <div class="edge"><span class="c">E10</span><h4>Errors</h4><p>One plain sentence with a fix button. No raw codes. A single failed check is a ! row.</p></div>
-        <div class="edge"><span class="c">E11</span><h4>Grey out vs hide</h4><p>Grey with a reason when fixable. Hide when it can never apply. Never hide for a temporary problem.</p></div>
+        <div class="edge"><span class="c">E8</span><h3>Empty state</h3><p>Defaults already chosen, and a sentence saying what happens if they save now.</p></div>
+        <div class="edge"><span class="c">E9</span><h3>Loading</h3><p>Keep the layout. Placeholders inside cards and preview. No jumping content.</p></div>
+        <div class="edge"><span class="c">E10</span><h3>Errors</h3><p>One plain sentence with a fix button. No raw codes. A single failed check is a ! row.</p></div>
+        <div class="edge"><span class="c">E11</span><h3>Grey out vs hide</h3><p>Grey with a reason when fixable. Hide when it can never apply. Never hide for a temporary problem.</p></div>
       </div>
       <p class="group-label">People, scale and scope</p>
       <div class="edges">
-        <div class="edge"><span class="c">E12</span><h4>Read-only roles</h4><p>Show the outcome, not greyed-out controls.</p></div>
-        <div class="edge"><span class="c">E13</span><h4>Bulk edits</h4><p>Preview one real sample. "Applies to 20 albums. 3 have problems."</p></div>
-        <div class="edge"><span class="c">E14</span><h4>Several languages</h4><p>Preview in the end user's language. Let card titles wrap.</p></div>
-        <div class="edge"><span class="c">E15</span><h4>Phone width</h4><p>Test at 375px. Cards stack, the timeline scrolls in its box, the page never scrolls sideways.</p></div>
-        <div class="edge"><span class="c">E16</span><h4>Bug fix on an old page</h4><p>Keep the layout, make the fix, suggest the pattern in one sentence.</p></div>
-        <div class="edge"><span class="c">E17</span><h4>Expensive previews</h4><p>A template with real values is enough. Ask before building a rendering engine.</p></div>
+        <div class="edge"><span class="c">E12</span><h3>Read-only roles</h3><p>Show the outcome, not greyed-out controls.</p></div>
+        <div class="edge"><span class="c">E13</span><h3>Bulk edits</h3><p>Preview one real sample. "Applies to 20 albums. 3 have problems."</p></div>
+        <div class="edge"><span class="c">E14</span><h3>Several languages</h3><p>Preview in the end user's language. Let card titles wrap.</p></div>
+        <div class="edge"><span class="c">E15</span><h3>Phone width</h3><p>Test at 375px. Cards become compact rows, the timeline shows only the last and next step, the page never scrolls sideways.</p></div>
+        <div class="edge"><span class="c">E16</span><h3>Bug fix on an old page</h3><p>Keep the layout, make the fix, suggest the pattern in one sentence.</p></div>
+        <div class="edge"><span class="c">E17</span><h3>Expensive previews</h3><p>A template with real values is enough. Ask before building a rendering engine.</p></div>
       </div>
     </section>
 
@@ -466,13 +472,13 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <div class="sec-head"><span class="sec-num">09</span><h2 id="h-principles">Principles</h2></div>
       <div class="col"><p class="intro">Nothing here is new on its own. The pattern applies well-established interaction design ideas to admin pages, where they are often forgotten.</p>
       <ul class="sources">
-        <li><h4>Goals before tasks</h4><p>Goal-directed design separates what a person wants to achieve from the steps software makes them take. Choice cards name the goal and show the end user's steps.</p><cite>Alan Cooper, Robert Reimann, David Cronin and Christopher Noessel, <em>About Face: The Essentials of Interaction Design</em>, 4th ed., Wiley, 2014.</cite></li>
-        <li><h4>Show outcomes, not just options</h4><p>The gulf of evaluation is the gap between what a system did and what a person can tell it did. The preview and the status sentence close it.</p><cite>Don Norman, <em>The Design of Everyday Things</em>, revised ed., Basic Books, 2013.</cite></li>
-        <li><h4>Progressive disclosure</h4><p>Show the most important options first and move rare ones to a secondary place. The closed Advanced section is a direct application.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive Disclosure</a>, Nielsen Norman Group, 2006.</cite></li>
-        <li><h4>Recognition rather than recall; visibility of system status</h4><p>Cards with paths let owners recognise the right option instead of remembering what four settings combine to. The status sentence keeps them informed.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a>, Nielsen Norman Group.</cite></li>
-        <li><h4>Defaults that are right</h4><p>Most people keep the defaults they are given. Per-item pages start from defaults and mark only what differs.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/the-power-of-defaults/">The Power of Defaults</a>, Nielsen Norman Group, 2005.</cite></li>
-        <li><h4>Forms and wizards</h4><p>Ask in the order people think, and make every question count. Wizards suit novice or one-time tasks, which is why settings pages get numbered sections and first-time setup may get a real step-by-step flow.</p><cite>Luke Wroblewski, <em>Web Form Design: Filling in the Blanks</em>, Rosenfeld Media, 2008. Caroline Jarrett and Gerry Gaffney, <em>Forms that Work</em>, Morgan Kaufmann, 2008. Nielsen Norman Group, <a href="https://www.nngroup.com/articles/wizards/">Wizards: Definition and Design Recommendations</a>. GOV.UK Service Manual, <a href="https://www.gov.uk/service-manual/design/form-structure">Structuring forms</a>.</cite></li>
-        <li><h4>Accessible by construction</h4><p>Choice cards are a radio group: one tab stop, arrow keys to move, the selection announced. Status uses words and icons, never colour alone.</p><cite>W3C, <a href="https://www.w3.org/WAI/ARIA/apg/patterns/radio/">WAI-ARIA Authoring Practices: Radio Group Pattern</a>. W3C, <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, success criteria 1.4.1, 1.4.3 and 2.5.8.</cite></li>
+        <li><h3>Goals before tasks</h3><p>Goal-directed design separates what a person wants to achieve from the steps software makes them take. Choice cards name the goal and show the end user's steps.</p><cite>Alan Cooper, Robert Reimann, David Cronin and Christopher Noessel, <em>About Face: The Essentials of Interaction Design</em>, 4th ed., Wiley, 2014.</cite></li>
+        <li><h3>Show outcomes, not just options</h3><p>The gulf of evaluation is the gap between what a system did and what a person can tell it did. The preview and the status sentence close it.</p><cite>Don Norman, <em>The Design of Everyday Things</em>, revised ed., Basic Books, 2013.</cite></li>
+        <li><h3>Progressive disclosure</h3><p>Show the most important options first and move rare ones to a secondary place. The closed Advanced section is a direct application.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/progressive-disclosure/">Progressive Disclosure</a>, Nielsen Norman Group, 2006.</cite></li>
+        <li><h3>Recognition rather than recall; visibility of system status</h3><p>Cards with paths let owners recognise the right option instead of remembering what four settings combine to. The status sentence keeps them informed.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/ten-usability-heuristics/">10 Usability Heuristics for User Interface Design</a>, Nielsen Norman Group, 1994, updated 2024.</cite></li>
+        <li><h3>Defaults that are right</h3><p>Most people keep the defaults they are given. Per-item pages start from defaults and mark only what differs.</p><cite>Jakob Nielsen, <a href="https://www.nngroup.com/articles/the-power-of-defaults/">The Power of Defaults</a>, Nielsen Norman Group, 2005.</cite></li>
+        <li><h3>Forms and wizards</h3><p>Ask in the order people think, and make every question count. Wizards suit novice or one-time tasks, which is why settings pages get numbered sections and first-time setup may get a real step-by-step flow.</p><cite>Luke Wroblewski, <em>Web Form Design: Filling in the Blanks</em>, Rosenfeld Media, 2008. Caroline Jarrett and Gerry Gaffney, <em>Forms that Work</em>, Morgan Kaufmann, 2008. Nielsen Norman Group, <a href="https://www.nngroup.com/articles/wizards/">Wizards: Definition and Design Recommendations</a>. GOV.UK Service Manual, <a href="https://www.gov.uk/service-manual/design/form-structure">Structuring forms</a>.</cite></li>
+        <li><h3>Accessible by construction</h3><p>Choice cards are a radio group: one tab stop, arrow keys to move, the selection announced. Status uses words and icons, never colour alone.</p><cite>W3C, <a href="https://www.w3.org/WAI/ARIA/apg/patterns/radio/">WAI-ARIA Authoring Practices: Radio Group Pattern</a>. W3C, <a href="https://www.w3.org/TR/WCAG22/">WCAG 2.2</a>, success criteria 1.4.1, 1.4.3 and 2.5.8.</cite></li>
       </ul></div>
     </section>
 
@@ -481,32 +487,31 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <div class="col">
         <p class="intro">You need <a href="https://claude.com/claude-code">Claude Code</a>. The skill installs into <code>~/.claude/skills/goal-first-design</code>.</p>
         <h3>One line</h3>
-        <div class="codeblock"><pre id="c1">curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/install.sh | bash</pre><button class="copy" type="button" data-c="c1">Copy</button></div>
+        <div class="codeblock"><div class="code-head"><span>bash</span><button class="copy" type="button">Copy</button></div><pre>curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/install.sh | bash</pre></div>
         <p>If you already have a copy, the installer moves it aside with a date in its name instead of deleting it.</p>
         <h3>Manual copy</h3>
-        <div class="codeblock"><pre id="c2">git clone https://github.com/innerpi/goal-first-design.git
+        <div class="codeblock"><div class="code-head"><span>bash</span><button class="copy" type="button">Copy</button></div><pre>git clone https://github.com/innerpi/goal-first-design.git
 mkdir -p ~/.claude/skills
-cp -R goal-first-design/goal-first-design ~/.claude/skills/</pre><button class="copy" type="button" data-c="c2">Copy</button></div>
+cp -R goal-first-design/goal-first-design ~/.claude/skills/</pre></div>
         <h3>Make it your default</h3>
         <p>Add this line to <code>~/.claude/CLAUDE.md</code>, then restart Claude Code:</p>
-        <div class="codeblock"><pre id="c3">When building or redesigning a page, use the `goal-first-design` skill. Not for bug fixes.</pre><button class="copy" type="button" data-c="c3">Copy</button></div>
+        <div class="codeblock"><div class="code-head"><span>CLAUDE.md</span><button class="copy" type="button">Copy</button></div><pre>When building or redesigning a page, use the `goal-first-design` skill. Not for bug fixes.</pre></div>
       </div>
     </section>
 
     <section id="testing" aria-labelledby="h-testing">
       <div class="sec-head"><span class="sec-num">11</span><h2 id="h-testing">Testing</h2></div>
-      <div class="col"><p class="intro">The skill was tested with fresh Claude agents that had never seen it, on pages where it should apply and pages where it should not. Full results are in <a href="https://github.com/innerpi/goal-first-design/blob/main/evals/RESULTS.md">evals/RESULTS.md</a>.</p></div>
+      <div class="col"><p class="intro">Every test ran Claude Code headless in a fresh project with the skill installed, 3 runs per case. Timed-out runs are reported separately, not counted as passes. Full method, limits and raw results are in <a href="https://github.com/innerpi/goal-first-design/blob/main/evals/RESULTS-20261207-2141.md">evals/RESULTS-20261207-2141.md</a>.</p></div>
       <div class="results" id="results">
-        <div class="result"><span class="k">Behaviour · should apply</span><h4>Notification settings</h4><p><span class="pass">Pass.</span> Used the skill. Outcome cards with client paths, "only text if mobile" became a check, status on top.</p></div>
-        <div class="result"><span class="k">Behaviour · should apply</span><h4>Booking-reminder setup</h4><p><span class="pass">Pass.</span> Used the skill. Missing texting number and booking page became ! rows and greyed options with fix links.</p></div>
-        <div class="result"><span class="k">Behaviour · should not apply</span><h4>Bookings table</h4><p><span class="pass">Pass.</span> Skill not used. Plain table with filters, search and bulk actions.</p></div>
-        <div class="result"><span class="k">Behaviour · should not apply</span><h4>Bug fix</h4><p><span class="pass">Pass.</span> Skill not used. Two-line fix, layout untouched.</p></div>
-        <div class="result"><span class="k">Trigger test · real install</span><h4>12 of 12 correct</h4><p>6 settings and setup requests triggered the skill. Bug fix, label change, table, landing page, dashboard and guest kiosk did not.</p></div>
+        <div class="result"><span class="k">Trigger test · real install</span><h3>18 of 18 correct</h3><p>54 of 54 runs. Includes 6 near-misses: dark-mode toggle, owner's own email alerts, API keys, users and roles (no), a three-toggle privacy page and an onboarding wizard (yes).</p></div>
+        <div class="result"><span class="k">Behaviour · should apply</span><h3>40 of 42 assertions</h3><p>Notification settings and booking reminders, 3 runs each, against 7 written checks. Without the skill: 21 of 42.</p></div>
+        <div class="result"><span class="k">Blind grading</span><h3>8.8 vs 5.3 out of 10</h3><p>A separate agent scored the pages without knowing which used the skill. Every page built with the skill scored above every page built without it.</p></div>
+        <div class="result"><span class="k">Behaviour · should not apply</span><h3>Never used</h3><p>A bookings table and a bug fix. The skill was not used, and the bug fix left the layout alone.</p></div>
       </div>
     </section>
 
     <footer>
-      <p>Goal-first design by <strong>Dan Goneau</strong>. Released under the MIT License. Case study from boothroll.com; all names, counts and contact details in the mockup are samples.</p>
+      <p>Goal-first design by <strong>Dan Goneau</strong>. Released under the MIT License. Case study from boothroll.com. The event name, counts and email in the mockup are samples.</p>
     </footer>
   </main>
 </div>
@@ -528,7 +533,7 @@ document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',(
 }));
 // Copy buttons
 document.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',async()=>{
-  try{await navigator.clipboard.writeText(document.getElementById(b.dataset.c).textContent);b.textContent='Copied';}
+  try{await navigator.clipboard.writeText(b.closest('.codeblock').querySelector('pre').textContent);b.textContent='Copied';}
   catch(e){b.textContent='Select and copy';}
   setTimeout(()=>b.textContent='Copy',1600);
 }));
