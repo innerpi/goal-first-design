@@ -1,27 +1,42 @@
 #!/usr/bin/env bash
 # Installs the goal-first-design skill into ~/.claude/skills/goal-first-design.
-# An existing copy is moved aside with a timestamp, never deleted.
+# An existing copy is moved to ~/.claude/skill-backups, never deleted.
+# Everything runs inside main, so a cut-off download cannot run half a script.
 set -euo pipefail
 
-REPO="https://github.com/innerpi/goal-first-design.git"
-DEST_DIR="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}"
-DEST="$DEST_DIR/goal-first-design"
+main() {
+  local repo="https://github.com/innerpi/goal-first-design.git"
+  local ref="${GOAL_FIRST_REF:-v1.1.0}"
+  local dest="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/goal-first-design"
+  local backup_dir="${GOAL_FIRST_BACKUP_DIR:-$HOME/.claude/skill-backups}"
+  local backup=""
 
-command -v git >/dev/null 2>&1 || { echo "git is required. Install git and run this again." >&2; exit 1; }
+  command -v git >/dev/null 2>&1 || { echo "git is required. Install git and run this again." >&2; exit 1; }
 
-TMP="$(mktemp -d)"
-trap 'rm -rf "$TMP"' EXIT
+  tmp="$(mktemp -d)"
+  trap 'rm -rf "$tmp"' EXIT
 
-echo "Downloading goal-first-design..."
-git clone --quiet --depth 1 "$REPO" "$TMP/repo"
+  echo "Downloading goal-first-design ($ref)..."
+  git clone --quiet --depth 1 --branch "$ref" "$repo" "$tmp/repo"
+  [ -f "$tmp/repo/goal-first-design/SKILL.md" ] || { echo "Download is missing SKILL.md. Nothing was changed." >&2; exit 1; }
 
-mkdir -p "$DEST_DIR"
-if [ -e "$DEST" ]; then
-  BACKUP="$DEST.backup-$(date +%Y%m%d-%H%M%S)"
-  mv "$DEST" "$BACKUP"
-  echo "Moved your previous copy to $BACKUP"
-fi
+  mkdir -p "$(dirname "$dest")"
+  if [ -e "$dest" ]; then
+    mkdir -p "$backup_dir"
+    backup="$backup_dir/goal-first-design-$(date +%Y%m%d-%H%M%S)"
+    mv "$dest" "$backup"
+  fi
 
-cp -R "$TMP/repo/goal-first-design" "$DEST"
-echo "Installed to $DEST"
-echo "Restart Claude Code, then ask it to build or redesign a settings page."
+  if ! cp -R "$tmp/repo/goal-first-design" "$dest"; then
+    rm -rf "$dest"
+    [ -n "$backup" ] && mv "$backup" "$dest"
+    echo "Copy failed. Your previous copy was left in place." >&2
+    exit 1
+  fi
+
+  echo "Installed to $dest"
+  [ -n "$backup" ] && echo "Moved your previous copy to $backup"
+  echo "Restart Claude Code, then ask it to build or redesign a settings page."
+}
+
+main "$@"
