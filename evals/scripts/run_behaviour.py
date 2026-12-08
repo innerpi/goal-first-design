@@ -27,7 +27,7 @@ REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 
 def run_case(case, cond, n, skill_dir, out_dir, save_instruction):
-    proj = tempfile.mkdtemp(prefix="proj-")
+    proj = os.path.realpath(tempfile.mkdtemp(prefix="proj-"))  # realpath, so /private/var/... paths get stripped too
     if cond == "with":
         shutil.copytree(skill_dir, os.path.join(proj, ".claude", "skills", SKILL))
     for f in case.get("files", []):

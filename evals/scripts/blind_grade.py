@@ -17,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 
 MODEL = "claude-opus-5-5"
 
@@ -60,9 +61,15 @@ def grade_case(case, run_dir, key_dir):
                         "--permission-mode", "bypassPermissions"],
                        cwd=work, env=env, capture_output=True, text=True, timeout=2400)
     shutil.rmtree(work, ignore_errors=True)
-    reply = json.loads(p.stdout).get("result", "")
-    m = re.search(r"\{.*\}", reply, re.S)
-    scores = json.loads(m.group(0))
+    try:
+        reply = json.loads(p.stdout).get("result", "")
+        scores = json.loads(re.search(r"\{.*\}", reply, re.S).group(0))
+    except (ValueError, AttributeError):
+        raw = os.path.join(run_dir, f'grader-reply-{case["name"]}-{time.strftime("%Y%m%d-%H%M%S")}.txt')
+        with open(raw, "w") as f:
+            f.write(p.stdout + p.stderr)
+        print(f'{case["name"]}: grader reply is not valid JSON. Raw reply saved to {raw}', flush=True)
+        return {"error": "grader reply is not valid JSON", "raw_reply": raw}
 
     unblinded = {key[l]: {"letter": l, **scores[l]} for l in letters if l in scores}
     means = {}
@@ -80,7 +87,7 @@ def main():
     for case in spec["evals"]:
         if "without" in case["conditions"]:
             out[case["name"]] = grade_case(case, run_dir, key_dir)
-            print(case["name"], out[case["name"]]["mean"], flush=True)
+            print(case["name"], out[case["name"]].get("mean"), flush=True)
     with open(os.path.join(run_dir, "blind-grades.json"), "w") as f:
         json.dump(out, f, indent=2)
 
