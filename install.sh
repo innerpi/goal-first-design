@@ -24,13 +24,18 @@ main() {
   if [ -e "$dest" ]; then
     mkdir -p "$backup_dir"
     backup="$backup_dir/goal-first-design-$(date +%Y%m%d-%H%M%S)"
+    [ -e "$backup" ] && backup="$backup-$$"
     mv "$dest" "$backup"
   fi
 
   if ! cp -R "$tmp/repo/goal-first-design" "$dest"; then
     rm -rf "$dest"
-    [ -n "$backup" ] && mv "$backup" "$dest"
-    echo "Copy failed. Your previous copy was left in place." >&2
+    if [ -n "$backup" ]; then
+      mv "$backup" "$dest"
+      echo "Copy failed. Your previous copy was put back." >&2
+    else
+      echo "Copy failed. Nothing was installed." >&2
+    fi
     exit 1
   fi
 
