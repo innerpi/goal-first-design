@@ -57,7 +57,7 @@ Contents:
 **When the saved choice becomes unavailable** (for example, the album went private after the owner chose a photo option):
 - Keep it selected and selectable. Show its reason and fix link, but do not grey it out.
 - The status sentence explains the hold: "On hold: this album is private."
-- Make the option that already works the primary fix: "Send the review text instead". The fix for the blocked option comes second: "Make album public…".
+- Make the option that already works the primary fix: "Switch to the review text". It changes the draft, so the owner still saves. The fix for the blocked option comes second: "Make album public…".
 - Other unavailable options stay greyed out, each with its reason and a fix link.
 
 **If the card path grows past about four steps**, the options are too complex. Simplify the options before shrinking the text.

@@ -13,7 +13,7 @@ Most settings pages ask the owner to configure a system. A goal-first page asks 
 
 Core principle: **make the decision that changes the outcome the most prominent thing on the page, and show its result in the end user's terms.** Everything that does not change the outcome gets smaller, gets a sensible default, or moves out of the way. A setting the owner must understand before choosing is a design failure, not a documentation gap.
 
-The worked example is the Texts tab example bundled with this skill, `examples/texts-tab-mockup-20261207-2153.html`: a redesign of the Texts tab in boothroll.com, which went from 15 equal-weight checkboxes and dropdowns across two tabs to one guided page. Copy its structure, not its look.
+The worked example is the Texts tab example bundled with this skill, `examples/texts-tab-mockup-20261207-2209.html`: a redesign of the Texts tab in boothroll.com, which went from 15 equal-weight checkboxes and dropdowns across two tabs to one guided page. Copy its structure, not its look.
 
 ## Step 0: decide whether the pattern applies
 
@@ -22,7 +22,7 @@ Ask one question: **does a choice on this page change what a guest, staff member
 - Yes, and you are building a new page or doing a deliberate redesign: use the pattern.
 - You are fixing a bug, a typo or making a small change to an existing page: keep its layout, finish the fix, and at most suggest the pattern in one sentence.
 - The page is a data list or table, a dashboard, a store product page, a marketing page or a guest kiosk screen: do not use the pattern. Operator settings behind a lock or PIN do follow it.
-- The page only has a few independent toggles and changes nothing anyone else sees: use a plain grouped list of switches with one-line descriptions.
+- The page has no single decision with 2 or more different outcomes for the end user, only independent on/off toggles: use a plain grouped list of switches with one-line descriptions, even when others see the result.
 - The page sets the owner's own notifications ("email me when someone books"): not this pattern. Use a plain toggle list grouped by event.
 - The page mixes owner alerts with messages to end users: split it into two sections or pages, and use the pattern only for the end-user part.
 
@@ -100,4 +100,4 @@ When proposing a page, build a real clickable HTML mockup, never ASCII art or a 
 | `references/edge-cases.md` | Handling nested choices, two big decisions, defaults vs overrides, bulk edits, empty, loading, error, mobile, languages |
 | `references/accessibility.md` | Building the cards, preview, timeline and Advanced in real code |
 | `references/mockups.md` | Building the HTML mockup |
-| `examples/texts-tab-mockup-20261207-2153.html` | You want to see every part working together. Copy its structure, not its look. |
+| `examples/texts-tab-mockup-20261207-2209.html` | You want to see every part working together. Copy its structure, not its look. |

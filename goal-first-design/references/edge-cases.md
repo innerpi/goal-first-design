@@ -12,7 +12,7 @@ Each entry says what goes wrong and what to do. Where a rule lives in another fi
 
 **E4. Power users who edit often.** The guided layout must not slow repeat edits. Every control is visible without clicking Next, the selected card is clear at a glance, Save is always reachable (sticky bar on long pages), and the keyboard works end to end. Do not add "Are you sure?" to routine changes. If the owner edits the same thing daily, put that control in the first section.
 
-**E5. Very long pages.** More than about two screen heights means too much is on the page. Move rare settings to Advanced, or split into tabs. Keep the status sentence at the top so the outcome is visible without scrolling.
+**E5. Very long pages.** The status and the main decision must be visible on the first screen. If they are not, too much is on the page. Move rare settings to Advanced, or split into tabs. Keep the status sentence at the top so the outcome is visible without scrolling.
 
 **E6. Pattern used everywhere by habit.** See SKILL.md Step 0 and `page-types.md`.
 
