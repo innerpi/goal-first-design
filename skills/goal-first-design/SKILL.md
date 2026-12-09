@@ -4,7 +4,7 @@ description: Guided goal-first layout for admin settings or configuration pages.
 license: MIT
 metadata:
   author: Dan Goneau
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Goal-first design for admin and settings pages

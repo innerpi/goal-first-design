@@ -1,0 +1,15 @@
+{
+  "name": "goal-first-design",
+  "description": "Dan Goneau's Claude Code skills. Currently: goal-first-design.",
+  "owner": {
+    "name": "Dan Goneau",
+    "url": "https://github.com/innerpi"
+  },
+  "plugins": [
+    {
+      "name": "goal-first-design",
+      "source": "./",
+      "description": "Guided goal-first layout for admin, settings and setup pages."
+    }
+  ]
+}

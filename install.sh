@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Installs the goal-first-design skill into ~/.claude/skills/goal-first-design.
 # An existing copy is moved to ~/.claude/skill-backups, never deleted.
+# To get automatic updates, install it as a plugin instead (see README).
 # Everything runs inside main, so a cut-off download cannot run half a script.
 set -euo pipefail
 
 main() {
   local repo="https://github.com/innerpi/goal-first-design"
-  local ref="${GOAL_FIRST_REF:-v1.1.0}"
+  local ref="${GOAL_FIRST_REF:-v1.2.0}"
   local dest="${CLAUDE_SKILLS_DIR:-$HOME/.claude/skills}/goal-first-design"
   local backup_dir="${GOAL_FIRST_BACKUP_DIR:-$HOME/.claude/skill-backups}"
   local backup=""
@@ -19,7 +20,7 @@ main() {
   echo "Downloading goal-first-design ($ref)..."
   mkdir "$tmp/repo"
   curl -fsSL "$repo/archive/$ref.tar.gz" | tar -xz -C "$tmp/repo" --strip-components=1
-  [ -f "$tmp/repo/goal-first-design/SKILL.md" ] || { echo "Download is missing SKILL.md. Nothing was changed." >&2; exit 1; }
+  [ -f "$tmp/repo/skills/goal-first-design/SKILL.md" ] || { echo "Download is missing SKILL.md. Nothing was changed." >&2; exit 1; }
 
   mkdir -p "$(dirname "$dest")"
   if [ -e "$dest" ]; then
@@ -29,7 +30,7 @@ main() {
     mv "$dest" "$backup"
   fi
 
-  if ! cp -R "$tmp/repo/goal-first-design" "$dest"; then
+  if ! cp -R "$tmp/repo/skills/goal-first-design" "$dest"; then
     rm -rf "$dest"
     if [ -n "$backup" ]; then
       mv "$backup" "$dest"

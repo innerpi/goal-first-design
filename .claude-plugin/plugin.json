@@ -1,0 +1,10 @@
+{
+  "name": "goal-first-design",
+  "version": "1.2.0",
+  "description": "Guided goal-first layout for admin, settings and setup pages: one main decision, a plain status sentence, readiness checks and a live preview.",
+  "author": { "name": "Dan Goneau", "url": "https://github.com/innerpi" },
+  "homepage": "https://innerpi.github.io/goal-first-design/",
+  "repository": "https://github.com/innerpi/goal-first-design",
+  "license": "MIT",
+  "keywords": ["skill", "ux", "settings", "admin", "design"]
+}
