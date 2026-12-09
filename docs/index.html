@@ -233,7 +233,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></span>
       Goal-first design
     </a>
-    <p class="ver">v1.1.0 · Dec 2026</p>
+    <p class="ver">v1.2.0 · Dec 2026</p>
     <nav>
       <ol class="toc">
         <li><a href="#overview"><span class="n">01</span>Overview</a></li>
@@ -264,7 +264,7 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
       <p class="lede">Settings pages usually ask owners to configure a system. A goal-first page asks what they want to happen to their customer, shows what will actually happen, and checks what is ready before anyone hits Save.</p>
       <dl class="meta">
         <div><dt>Author</dt><dd>Dan Goneau</dd></div>
-        <div><dt>Version</dt><dd>1.1.0</dd></div>
+        <div><dt>Version</dt><dd>1.2.0</dd></div>
         <div><dt>Applies to</dt><dd>Admin, settings, setup</dd></div>
         <div><dt>License</dt><dd>MIT</dd></div>
       </dl>
@@ -498,14 +498,18 @@ footer{padding:40px 0 0;color:var(--ink3);font-size:14px}
     <section id="install" aria-labelledby="h-install">
       <div class="sec-head"><span class="sec-num">10</span><h2 id="h-install">Install</h2></div>
       <div class="col">
-        <p class="intro">You need <a href="https://claude.com/claude-code">Claude Code</a>. The skill installs into <code>~/.claude/skills/goal-first-design</code>.</p>
-        <h3>One line</h3>
+        <p class="intro">You need <a href="https://claude.com/claude-code">Claude Code</a> 2.1.275 or later.</p>
+        <h3>As a plugin (can update itself)</h3>
+        <p>Run this inside Claude Code:</p>
+        <div class="codeblock"><div class="code-head"><span>Claude Code</span><button class="copy" type="button">Copy</button></div><pre class="nowrap" tabindex="0">/plugin install goal-first-design --marketplace innerpi/goal-first-design</pre></div>
+        <p>For automatic updates, open <code>/plugin</code>, go to the <strong>Marketplaces</strong> tab, select <code>goal-first-design</code> and turn on auto-update. It is off by default for marketplaces Anthropic does not run. Updates arrive when a new version is released, and load the next time Claude Code starts.</p>
+        <h3>As a plain skill (one line)</h3>
         <div class="codeblock"><div class="code-head"><span>bash</span><button class="copy" type="button">Copy</button></div><pre class="nowrap" tabindex="0">curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/install.sh | bash</pre></div>
-        <p>The installer downloads the tagged release. If you already have a copy, it moves it to <code>~/.claude/skill-backups/</code> with a date in its name instead of deleting it.</p>
+        <p>The installer downloads the tagged release into <code>~/.claude/skills/goal-first-design</code>. If you already have a copy, it moves it to <code>~/.claude/skill-backups/</code> with a date in its name instead of deleting it. It updates only when you run it again. Use the plugin or the installer, not both, or Claude Code has two copies of the skill.</p>
         <h3>Manual copy</h3>
         <div class="codeblock"><div class="code-head"><span>bash</span><button class="copy" type="button">Copy</button></div><pre>git clone https://github.com/innerpi/goal-first-design.git
 mkdir -p ~/.claude/skills
-cp -R goal-first-design/goal-first-design ~/.claude/skills/</pre></div>
+cp -R goal-first-design/skills/goal-first-design ~/.claude/skills/</pre></div>
         <h3>Make it your default</h3>
         <p>Add this line to <code>~/.claude/CLAUDE.md</code>, then restart Claude Code:</p>
         <div class="codeblock"><div class="code-head"><span>CLAUDE.md</span><button class="copy" type="button">Copy</button></div><pre>When building or redesigning a settings, admin or setup page, use the `goal-first-design` skill. Not for bug fixes.</pre></div>

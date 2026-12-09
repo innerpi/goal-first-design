@@ -2,6 +2,16 @@
 
 All notable changes to this skill are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-08
+
+### Added
+
+- The repo is now a Claude Code plugin and its own marketplace (`.claude-plugin/plugin.json` and `marketplace.json`). Install with `/plugin install goal-first-design --marketplace innerpi/goal-first-design`. With auto-update turned on for the marketplace, Claude Code picks up each new release by itself.
+
+### Changed
+
+- The skill folder moved from `goal-first-design/` to `skills/goal-first-design/`, the layout plugins require. The one-line installer and the manual copy steps use the new path. The skill's content is unchanged.
+
 ## [1.1.0] - 2026-12-07
 
 ### Changed
@@ -33,5 +43,6 @@ First public release.
 - Showcase site on GitHub Pages with the live mockup.
 - One-line installer.
 
+[1.2.0]: https://github.com/innerpi/goal-first-design/releases/tag/v1.2.0
 [1.1.0]: https://github.com/innerpi/goal-first-design/releases/tag/v1.1.0
 [1.0.0]: https://github.com/innerpi/goal-first-design/commit/de5140b

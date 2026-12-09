@@ -56,7 +56,7 @@ Use only the parts a page needs.
 
 Two rules hold across all six. Grey out an option the owner can fix, with the reason and a fix link, and hide one that can never apply. And never put anything in Advanced that can silently stop the outcome.
 
-Full detail: [`references/six-parts.md`](goal-first-design/references/six-parts.md).
+Full detail: [`references/six-parts.md`](skills/goal-first-design/references/six-parts.md).
 
 ## When to use it, and when not
 
@@ -71,7 +71,7 @@ The test: **does a choice on this page change what someone else experiences?**
 | Kiosk operator settings behind the PIN | Store product pages (the theme's variant picker is right) |
 | Integration settings (only the checks and a sync status sentence) | Guest-facing kiosk screens |
 
-Full table, including record editors, confirm dialogs, destructive actions and read-only views: [`references/page-types.md`](goal-first-design/references/page-types.md).
+Full table, including record editors, confirm dialogs, destructive actions and read-only views: [`references/page-types.md`](skills/goal-first-design/references/page-types.md).
 
 ## Edge cases it handles
 
@@ -84,7 +84,7 @@ The skill covers 17 edge cases. The ones that come up most:
 - **Bulk edits.** Preview one real sample and state the count: "Applies to 20 albums. 3 have problems."
 - **Empty, loading and error states.** Defaults pre-chosen, layout kept while loading, errors as one sentence with a fix button.
 
-All 17: [`references/edge-cases.md`](goal-first-design/references/edge-cases.md).
+All 17: [`references/edge-cases.md`](skills/goal-first-design/references/edge-cases.md).
 
 ## Trade-offs
 
@@ -124,9 +124,21 @@ The pattern applies well-established ideas from interaction design to admin page
 
 ## Install
 
-You need [Claude Code](https://claude.com/claude-code). Skills live in `~/.claude/skills/`.
+You need [Claude Code](https://claude.com/claude-code) 2.1.275 or later.
 
-**One line:**
+**As a plugin (recommended, can update itself):**
+
+```
+/plugin install goal-first-design --marketplace innerpi/goal-first-design
+```
+
+Run it inside Claude Code. From a terminal, use `claude plugin install goal-first-design --marketplace innerpi/goal-first-design`.
+
+To get new versions automatically, open `/plugin`, go to the **Marketplaces** tab, select `goal-first-design` and turn on auto-update. Claude Code then checks in the background during a session and loads the new version the next time it starts. Auto-update is off by default for marketplaces Anthropic does not run, so this step is needed once. To update by hand instead, run `claude plugin update goal-first-design@goal-first-design`.
+
+Updates arrive only when a new version is released, not on every commit.
+
+**As a plain skill (updates only when you run it again):**
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/install.sh | bash
@@ -134,13 +146,15 @@ curl -fsSL https://raw.githubusercontent.com/innerpi/goal-first-design/main/inst
 
 The installer downloads the tagged release into `~/.claude/skills/goal-first-design`. If you already have a copy, it moves the old one to `~/.claude/skill-backups/` with a date in its name instead of deleting it. To install the latest unreleased version, run it with `GOAL_FIRST_REF=main`.
 
-**Manual copy:**
+To copy it by hand instead:
 
 ```bash
 git clone https://github.com/innerpi/goal-first-design.git
 mkdir -p ~/.claude/skills
-cp -R goal-first-design/goal-first-design ~/.claude/skills/
+cp -R goal-first-design/skills/goal-first-design ~/.claude/skills/
 ```
+
+Use one method, not both, or Claude Code has two copies of the skill. If you used the installer before and switch to the plugin, move `~/.claude/skills/goal-first-design` out of that folder.
 
 Restart Claude Code. To make it your default, add this line to `~/.claude/CLAUDE.md`:
 
@@ -151,7 +165,8 @@ When building or redesigning a settings, admin or setup page, use the `goal-firs
 ## What's in this repo
 
 ```
-goal-first-design/              The skill (this folder is what gets installed)
+.claude-plugin/                 Plugin and marketplace manifests
+skills/goal-first-design/       The skill (this folder is what gets installed)
   SKILL.md                      Scope check, the six parts, layout order, checklist
   references/
     six-parts.md                Each part in depth: job, use, skip, mistakes
